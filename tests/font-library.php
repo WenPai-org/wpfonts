@@ -335,7 +335,7 @@ $assert( in_array( WPFonts_Library::PACKAGES_SLUG, $GLOBALS['wpfonts_unregistere
 $assert( in_array( WPFonts_Library::CLOUD_SLUG, $GLOBALS['wpfonts_unregistered'], true ), 'missing catalog was not deregistered' );
 $assert( ! isset( WP_Font_Library::get_instance()->slugs[ WPFonts_Library::PACKAGES_SLUG ] ), 'deleted package stayed in the registry' );
 
-$library_src = file_get_contents( dirname( __DIR__ ) . '/includes/class-wpfonts-library.php' );
+$library_src = implode( "\n", array_map( 'file_get_contents', array_merge( array( dirname( __DIR__ ) . '/includes/class-wpfonts-library.php' ), glob( dirname( __DIR__ ) . '/includes/library/*.php' ) ?: array() ) ) );
 $editor_src  = file_get_contents( dirname( __DIR__ ) . '/includes/class-wpfonts-editor.php' );
 $editor_js   = file_get_contents( dirname( __DIR__ ) . '/assets/js/wpfonts-editor.js' );
 $assert( false === strpos( $library_src, 'wp_global_styles' ), 'library writes global styles' );

@@ -149,7 +149,7 @@ $assert( false !== strpos( $main, '系统 · 中文' ), 'Chinese system collecti
 $assert( false !== strpos( $main, '系统 · 英文' ), 'English system collection was not renamed.' );
 $assert( false !== strpos( $main, '系统 · 日文' ), 'Japanese system collection was not renamed.' );
 $assert( false !== strpos( $main, '系统 · 韩文' ), 'Korean system collection was not renamed.' );
-$library = file_get_contents( $root . '/includes/class-wpfonts-library.php' );
+$library = implode( "\n", array_map( 'file_get_contents', array_merge( array( $root . '/includes/class-wpfonts-library.php' ), glob( $root . '/includes/library/*.php' ) ?: array() ) ) );
 $assert( false !== strpos( $library, "add_action( 'init', array( __CLASS__, 'register' ), 20 )" ), '文风字体 collections must register at priority 20.' );
 $assert( false !== strpos( $library, "__( 'Windfonts', 'wpfonts' )" ), 'Font Library package collection must use the Windfonts label.' );
 $assert( false === strpos( $library, "__( '文风', 'wpfonts' )" ), 'Font Library package collection is still named 文风.' );

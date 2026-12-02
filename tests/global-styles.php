@@ -736,8 +736,8 @@ foreach ( $created['settings']['typography']['fontFamilies']['custom'] as $item 
 $assert( in_array( 'wpfonts-pkg-demo', $created_slugs, true ), 'created post missed the enabled package' );
 $assert( false === strpos( wp_unslash( $inserted['post_content'] ), 'theme.json' ), 'created post mentions a theme file' );
 
-$gs_src      = file_get_contents( dirname( __DIR__ ) . '/includes/class-wpfonts-global-styles.php' );
-$library_src = file_get_contents( dirname( __DIR__ ) . '/includes/class-wpfonts-library.php' );
+$gs_src      = implode( "\n", array_map( 'file_get_contents', array_merge( array( dirname( __DIR__ ) . '/includes/class-wpfonts-global-styles.php' ), glob( dirname( __DIR__ ) . '/includes/global-styles/*.php' ) ?: array() ) ) );
+$library_src = implode( "\n", array_map( 'file_get_contents', array_merge( array( dirname( __DIR__ ) . '/includes/class-wpfonts-library.php' ), glob( dirname( __DIR__ ) . '/includes/library/*.php' ) ?: array() ) ) );
 $main_src    = file_get_contents( dirname( __DIR__ ) . '/wpfonts.php' );
 $admin_src   = implode( "\n", array_map( 'file_get_contents', array_merge( array( dirname( __DIR__ ) . '/includes/class-wpfonts-admin.php' ), glob( dirname( __DIR__ ) . '/includes/admin/*.php' ) ?: array() ) ) );
 $uninstall   = file_get_contents( dirname( __DIR__ ) . '/uninstall.php' );
