@@ -428,7 +428,7 @@ $assert( array( 'wenfeng-fzss' ) === $early['option_ids'], 'list was cleared bef
 $assert( array() === WPFonts_Packages::all(), 'list kept the package after the empty delete' );
 
 $root     = dirname( __DIR__ );
-$packages = (string) file_get_contents( $root . '/includes/class-wpfonts-packages.php' );
+$packages = implode( "\n", array_map( 'file_get_contents', array_merge( array( $root . '/includes/class-wpfonts-packages.php' ), glob( $root . '/includes/packages/*.php' ) ?: array() ) ) );
 $cli      = (string) file_get_contents( $root . '/includes/class-wpfonts-cli.php' );
 $main     = (string) file_get_contents( $root . '/wpfonts.php' );
 $upload_at = strpos( $packages, 'function install_uploaded_file' );

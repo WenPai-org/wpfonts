@@ -782,7 +782,7 @@ WPFonts_Catalog::run_bootstrap();
 $assert( $boot_saved === (string) file_get_contents( WPFONTS_CATALOG_PATH ), 'bootstrap replaced a good snapshot' );
 $GLOBALS['wp_doing_cron'] = false;
 
-$admin     = file_get_contents( dirname( __DIR__ ) . '/includes/class-wpfonts-admin.php' );
+$admin     = implode( "\n", array_map( 'file_get_contents', array_merge( array( dirname( __DIR__ ) . '/includes/class-wpfonts-admin.php' ), glob( dirname( __DIR__ ) . '/includes/admin/*.php' ) ?: array() ) ) );
 $js        = file_get_contents( dirname( __DIR__ ) . '/assets/js/wpfonts-admin.js' );
 $embed     = file_get_contents( dirname( __DIR__ ) . '/includes/class-wpfonts-embed.php' );
 $link      = file_get_contents( dirname( __DIR__ ) . '/includes/class-wpfonts-link.php' );
@@ -820,7 +820,7 @@ $assert( false !== strpos( $js, 'fonts-packages' ), 'catalog script does not ren
 $assert( false !== strpos( $js, 'body.append("refresh", "1")' ), 'refresh button does not post refresh=1' );
 $assert( false !== strpos( $js, 'data-updating' ), 'refresh progress attribute missing' );
 $assert( false !== strpos( $js, 'data-stale' ), 'stale refresh attribute missing' );
-$catalog_src = file_get_contents( dirname( __DIR__ ) . '/includes/class-wpfonts-catalog.php' );
+$catalog_src = implode( "\n", array_map( 'file_get_contents', array_merge( array( dirname( __DIR__ ) . '/includes/class-wpfonts-catalog.php' ), glob( dirname( __DIR__ ) . '/includes/catalog/*.php' ) ?: array() ) ) );
 $assert( false === strpos( $catalog_src, 'cardPreviewUrl' ), 'snapshot started storing preview URLs' );
 $assert( false !== strpos( $catalog_src, "const CRON_HOOK = 'wpfonts_catalog_refresh'" ), 'cron hook name drifted' );
 $assert( false !== strpos( $main, 'WPFonts_Catalog::CRON_HOOK' ), 'cron hook is not registered' );

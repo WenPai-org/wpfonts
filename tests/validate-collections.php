@@ -156,7 +156,7 @@ $assert( false === strpos( $library, "__( '文风', 'wpfonts' )" ), 'Font Librar
 $assert( false !== strpos( $library, "__( '文风云', 'wpfonts' )" ), 'Font Library cloud collection must stay 文风云.' );
 $zh = file_get_contents( $root . '/languages/wpfonts-zh_CN.po' );
 $assert( false !== strpos( $zh, "msgid \"Windfonts\"\nmsgstr \"文风字体\"" ), 'zh_CN must translate Windfonts to 文风字体.' );
-$admin = file_get_contents( $root . '/includes/class-wpfonts-admin.php' );
+$admin = implode( "\n", array_map( 'file_get_contents', array_merge( array( $root . '/includes/class-wpfonts-admin.php' ), glob( $root . '/includes/admin/*.php' ) ?: array() ) ) );
 $embed = file_get_contents( $root . '/includes/class-wpfonts-embed.php' );
 $assert( false !== strpos( $admin, "'admin_menu'" ), 'Admin screen must register under admin_menu.' );
 $assert( false !== strpos( $admin, 'Wenpai_Admin_Shell::open' ), 'Admin screen must open Wenpai_Admin_Shell.' );

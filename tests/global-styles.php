@@ -739,7 +739,7 @@ $assert( false === strpos( wp_unslash( $inserted['post_content'] ), 'theme.json'
 $gs_src      = file_get_contents( dirname( __DIR__ ) . '/includes/class-wpfonts-global-styles.php' );
 $library_src = file_get_contents( dirname( __DIR__ ) . '/includes/class-wpfonts-library.php' );
 $main_src    = file_get_contents( dirname( __DIR__ ) . '/wpfonts.php' );
-$admin_src   = file_get_contents( dirname( __DIR__ ) . '/includes/class-wpfonts-admin.php' );
+$admin_src   = implode( "\n", array_map( 'file_get_contents', array_merge( array( dirname( __DIR__ ) . '/includes/class-wpfonts-admin.php' ), glob( dirname( __DIR__ ) . '/includes/admin/*.php' ) ?: array() ) ) );
 $uninstall   = file_get_contents( dirname( __DIR__ ) . '/uninstall.php' );
 $assert( false === strpos( $gs_src, 'file_put_contents' ), 'global styles helper writes a file' );
 $assert( false === strpos( $gs_src, 'theme.json' ), 'global styles helper mentions theme.json' );

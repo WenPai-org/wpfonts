@@ -446,7 +446,7 @@ $noted = WPFonts_Library::describe_packages( array( $xxzt_family ), true );
 $assert( false !== strpos( $noted['description'], '本包按字符切片托管，前台会自动按需加载；字体库里每个字重只显示一条即可。' ), 'sliced collection lost the install note' );
 $plain_args = WPFonts_Library::describe_packages( array( $xxzt_family ), false );
 $assert( '本站已启用的文风字体包。关闭或删除后，全站样式里也不再出现。' === $plain_args['description'], 'unsliced collection description changed' );
-$packages_src = file_get_contents( dirname( __DIR__ ) . '/includes/class-wpfonts-packages.php' );
+$packages_src = implode( "\n", array_map( 'file_get_contents', array_merge( array( dirname( __DIR__ ) . '/includes/class-wpfonts-packages.php' ), glob( dirname( __DIR__ ) . '/includes/packages/*.php' ) ?: array() ) ) );
 $assert( false !== strpos( $packages_src, "\$url = \$base . \$package['id'] . '/local.css';" ), 'package runtime stopped loading local.css' );
 $assert( false === strpos( $packages_src, 'faces_from_css' ), 'package runtime started copying font library faces' );
 $xxzt_list = WPFonts_Library::package_families(

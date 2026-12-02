@@ -180,7 +180,7 @@ $assert( false !== strpos( $off['text'], '字体包' ), 'empty overview did not 
 $assert( false !== strpos( $off['text'], '文风云' ), 'empty overview did not mention 文风云' );
 $assert( false !== strpos( $off['text'], '设置' ), 'empty overview did not point at settings' );
 $assert( false === strpos( $off['text'], '未指定。启用字体包或文风云后，可在设置里选。' ), 'empty overview kept the old sentence' );
-$admin_copy = (string) file_get_contents( dirname( __DIR__ ) . '/includes/class-wpfonts-admin.php' );
+$admin_copy = implode( "\n", array_map( 'file_get_contents', array_merge( array( dirname( __DIR__ ) . '/includes/class-wpfonts-admin.php' ), glob( dirname( __DIR__ ) . '/includes/admin/*.php' ) ?: array() ) ) );
 $assert( false === strpos( $admin_copy, '未指定。启用字体包或文风云后，可在设置里选。' ), 'settings still use the old empty Chinese sentence' );
 $assert( false !== strpos( $admin_copy, '还没有可以选的中文。安装文风字体包或开启文风云并确认后，就能在这里指定中文回退。' ), 'settings empty Chinese hint drifted' );
 

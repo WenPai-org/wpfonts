@@ -386,7 +386,7 @@ $assert( ! empty( $by_id['demo']['enabled'] ), 'import did not keep the installe
 unset( $before_faces );
 
 $root = dirname( __DIR__ );
-$admin = (string) file_get_contents( $root . '/includes/class-wpfonts-admin.php' );
+$admin = implode( "\n", array_map( 'file_get_contents', array_merge( array( $root . '/includes/class-wpfonts-admin.php' ), glob( $root . '/includes/admin/*.php' ) ?: array() ) ) );
 $main  = (string) file_get_contents( $root . '/wpfonts.php' );
 $editor_js = (string) file_get_contents( $root . '/assets/js/wpfonts-editor.js' );
 $assert( false !== strpos( $admin, '侧栏里的「文派字库」作用于当前区块。已启用的文风字体包和已确认的文风云会进入全站样式，可在外观 → 样式 → 排版里选用。' ), 'help lost the two sentences' );
