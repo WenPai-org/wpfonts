@@ -228,7 +228,7 @@ trait WPFonts_Link_Specimens_Trait {
 	/**
 	 * License page URL for one wenfeng-* family on wenfeng.org.
 	 *
-	 * The path uses package_norm() — the storefront short — because
+	 * The path uses package_norm() (the storefront short) because
 	 * wenfeng.org /license/{norm}/ is keyed by the shop short code, not the
 	 * OSS package directory (package_cdn_norm()). Empty when the slug is not
 	 * a wenfeng-* token.

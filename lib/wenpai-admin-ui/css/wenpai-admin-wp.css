@@ -31,7 +31,7 @@ body.wenpai-ui-page #wpfooter {
   display: none;
 }
 
-/* Core WP version nag is site chrome, not product UI — hide on 4.0 shell pages. */
+/* Core WP version nag is site chrome, not product UI; hide on 4.0 shell pages. */
 body.wenpai-ui-page #wpbody-content > .update-nag,
 body.wenpai-ui-page .wenpai-app .wenpai-main > .update-nag {
   display: none !important;

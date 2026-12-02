@@ -3602,7 +3602,7 @@ if ( ! class_exists( 'Wenpai_Admin_Settings' ) ) {
 		 * Repeater control (Track D / E08): existing rows + one empty row;
 		 * each row fieldset + legend「第 N 项」; delete「删除第 N 项」.
 		 * presentation=card wraps the row body with existing .card classes
-		 * (Card composition — never EndpointCard / ModuleCard / StrategyCard).
+		 * (Card composition, never EndpointCard / ModuleCard / StrategyCard).
 		 *
 		 * @param string $id   Field id.
 		 * @param array  $f    Schema.
@@ -4019,7 +4019,7 @@ if ( ! class_exists( 'Wenpai_Admin_Settings' ) ) {
 		 * data-wenpai-dep-hidden' is added when it fails, so the block is right
 		 * without JS. Hand-written blocks only get hide mode on the server; put
 		 * fields with mode=disable|exclude through render_field(). For exclude,
-		 * kit JS disables the block's controls on boot — without JS they would
+		 * kit JS disables the block's controls on boot; without JS they would
 		 * still submit, so hand-written forms must validate server-side anyway.
 		 *
 		 * @param array $depends_on Same shape as the schema key.

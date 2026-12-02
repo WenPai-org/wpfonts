@@ -8,7 +8,7 @@
  * requires the highest VERSION. A copy registered after that is ignored;
  * with WP_DEBUG on, _doing_it_wrong names the plugin that registered late.
  * wenpai_admin_ui_info() tells which copy is active. Do not require the
- * class-*.php files from the product plugin — that would declare classes
+ * class-*.php files from the product plugin; that would declare classes
  * from a losing copy.
  *
  * A copy older than 0.2.5 (e.g. 0.2.3, shipped by wpsss) defines boot() with

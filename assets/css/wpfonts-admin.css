@@ -29,7 +29,7 @@
 	display: none;
 }
 
-/* Cloud face list: compact rows — checkbox, thumb, text column. */
+/* Cloud face list: compact rows: checkbox, thumb, text column. */
 .wenpai-app .wpfonts-catalog-list .choice {
 	align-items: center;
 	padding: var(--wenpai-space-3) 14px;

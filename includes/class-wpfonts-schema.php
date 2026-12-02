@@ -191,7 +191,7 @@ class WPFonts_Schema {
 				),
 				// families[] is the catalog picker input name; sanitize_form()
 				// normalizes it into faces[]. Registered as a declaration
-				// only — the picker, families_form sentinel and
+				// only; the picker, families_form sentinel and
 				// #wpfonts-family-holds hidden backfill stay custom.
 				'families'     => array(
 					'type'       => 'multicheck',

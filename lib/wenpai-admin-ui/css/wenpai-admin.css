@@ -1,4 +1,4 @@
-/* wenpai-admin-ui — extracted from WPSSS 0.9.2 assets/css/e.css
+/* wenpai-admin-ui: extracted from WPSSS 0.9.2 assets/css/e.css
  * .wenpai-* → .wenpai-*; .wenpai-app → .wenpai-app; leaf console stripped.
  * RemixIcon pin: 4.8.0 (@iconify/json 2.2.527 / motuicons).
  * No raw colors here: every color comes from a --wenpai-* token (lint enforces).
@@ -499,7 +499,7 @@ a.simple-row:focus-visible { outline: var(--wenpai-focus-width) solid var(--wenp
    horizontally instead of breaking the page layout (layout.md §2). */
 .wenpai-table-wrap { overflow-x: auto; }
 
-/* Track 0.4-list — WP_List_Table skin (D-22). Do not restyle pagination semantics. */
+/* Track 0.4-list: WP_List_Table skin (D-22). Do not restyle pagination semantics. */
 .list-table { margin: 0 0 var(--wenpai-space-6); }
 .list-table .subsubsub {
   display: flex;
@@ -744,7 +744,7 @@ pre.wenpai-code code {
 /* Field action: input + button on row 1, receipt on a full-width row 2 (hand design, 2026-11-19).
    Grid so the input shrinks beside the button inside control-max (~28rem); flex-wrap alone
    let the input's higher-specificity `flex: 1 1 auto` fill the line and push the button down.
-   Empty receipts stay display:none. At ≤600px: one column — input, then button, then receipt. */
+   Empty receipts stay display:none. At ≤600px: one column: input, then button, then receipt. */
 .field-ctl-row.wenpai-field__row { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--wenpai-space-2); max-width: var(--wenpai-size-control-max); }
 .wenpai-field__row > :first-child { min-width: 0; max-width: none; }
 .wenpai-field__row > :first-child input { width: 100%; max-width: none; }
@@ -811,7 +811,7 @@ pre.wenpai-code code {
 
 /* ≤1100 (tokens breakpoints.wide): grids only. Field rows stay at field=960; choice
    cards use container width (38rem / 26rem) plus the ≤960 / ≤782 overrides below.
-   field 与 wide 分列——#41 曾把栅格并进 960，此处拨回。 */
+   field 与 wide 分列，#41 曾把栅格并进 960，此处拨回。 */
 @media (max-width: 1100px) {
   .wenpai-grid-2 { grid-template-columns: 1fr; }
   .wenpai-grid-3 { grid-template-columns: 1fr; }
@@ -827,7 +827,7 @@ pre.wenpai-code code {
 }
 
 
-/* P2-charts — StatArea + Area (freeze 2026-10-24). Area only; no Chart.js.
+/* P2-charts: StatArea + Area (freeze 2026-10-24). Area only; no Chart.js.
    Delta: --wenpai-ok-ink (not hard-coded hex). Short classes under .wenpai-app. */
 .wenpai-app .stat-a .k {
   display: flex;
@@ -907,7 +907,7 @@ pre.wenpai-code code {
   font-size: var(--wenpai-text-meta);
 }
 
-/* Track D / E08 — repeater (fieldset rows; optional Card composition via .wenpai-repeater--cards) */
+/* Track D / E08: repeater (fieldset rows; optional Card composition via .wenpai-repeater--cards) */
 .wenpai-repeater { display: grid; gap: var(--wenpai-space-4); min-width: 0; }
 .wenpai-repeater__rows { display: grid; gap: var(--wenpai-space-4); }
 .wenpai-repeater__row {
@@ -928,7 +928,7 @@ pre.wenpai-code code {
   font-weight: var(--wenpai-weight-regular);
 }
 .wenpai-repeater--cards .wenpai-repeater__row.card {
-  /* Card composition only — ban EndpointCard / ModuleCard / StrategyCard */
+  /* Card composition only: ban EndpointCard / ModuleCard / StrategyCard */
   padding: var(--wenpai-space-6) var(--wenpai-space-7) var(--wenpai-space-4);
   border-color: var(--wenpai-line-card);
   background: var(--wenpai-card);
@@ -974,7 +974,7 @@ pre.wenpai-code code {
   .wenpai-repeater__row-actions .btn { flex: 1 1 auto; }
 }
 
-/* Track E / E14 — progressbar (P2x). Ban ProgressCard. Not StatArea. Wizard step connectors stay .steps .bar. */
+/* Track E / E14: progressbar (P2x). Ban ProgressCard. Not StatArea. Wizard step connectors stay .steps .bar. */
 .progress-wrap { display: flex; align-items: center; gap: var(--wenpai-space-2); min-width: 0; max-width: var(--wenpai-size-control-max); }
 .progress {
   flex: 1 1 auto;
@@ -1006,7 +1006,7 @@ pre.wenpai-code code {
   .progress i { transition: none; }
 }
 
-/* Track E / E18 — Field addon ($ / ¥ / %). Ban InputGroup. */
+/* Track E / E18: Field addon ($ / ¥ / %). Ban InputGroup. */
 .field-addon {
   display: flex;
   align-items: center;
@@ -1097,7 +1097,7 @@ body.wenpai-ui-page .wenpai-native-bulk select { width: auto; min-width: 10em; m
 .wenpai-dialog .card-foot { margin-top: var(--wenpai-space-4); padding-top: var(--wenpai-space-3); }
 .wenpai-dialog.is-danger h3 { color: var(--wenpai-bad-ink); }
 
-/* Track 0.5-fields — date / color / media / group field types (compare sheet 5). */
+/* Track 0.5-fields: date / color / media / group field types (compare sheet 5). */
 .wenpai-color-row { display: inline-flex; gap: var(--wenpai-space-2); align-items: center; }
 .wenpai-color-row input[type="color"] {
   width: var(--wenpai-size-control);
@@ -1133,7 +1133,7 @@ fieldset.wenpai-group > legend { padding: 0; margin: 0 0 var(--wenpai-space-2); 
   padding-inline-start: var(--wenpai-space-4);
 }
 
-/* 0.7 — list_bar / row_actions / checkgroup / catalog / suggest / preview / help / pane. */
+/* 0.7: list_bar / row_actions / checkgroup / catalog / suggest / preview / help / pane. */
 .wenpai-list-bar { display: flex; align-items: center; gap: var(--wenpai-space-3); margin-bottom: var(--wenpai-space-3); flex-wrap: wrap; }
 .wenpai-list-bar .wenpai-filter { display: inline-flex; align-items: center; gap: var(--wenpai-space-2); }
 .wenpai-list-bar .wenpai-filter select { max-width: 16em; }
@@ -1218,7 +1218,7 @@ fieldset.wenpai-group > legend { padding: 0; margin: 0 0 var(--wenpai-space-2); 
 .wenpai-pane__head h4 { margin: 0; font-size: var(--wenpai-text-body); }
 .wenpai-pane__tag { display: none; font-size: var(--wenpai-text-caption); color: var(--wenpai-ink-3); border: 1px solid var(--wenpai-line-card); border-radius: 999px; padding: 1px var(--wenpai-space-2); }
 
-/* 0.8 — entity picker / file upload / tags / schedule / icon / range /
+/* 0.8: entity picker / file upload / tags / schedule / icon / range /
    copy button / code block / status_list / license_card / dashboard_widget /
    quick_edit rows. All tokens, logical properties. */
 
@@ -1606,7 +1606,7 @@ div.wenpai-code code { font-family: inherit; font-size: var(--wenpai-text-meta);
 /* forced-colors (Windows 高对比度): author colors are stripped, so every
    state that relied on a background tint or accent border gets a system-color
    equivalent. Status dots and the subnav badge keep their semantic colors via
-   forced-color-adjust:none — they are the double-coding for pill/notice states
+   forced-color-adjust:none: they are the double-coding for pill/notice states
    whose text is already forced to CanvasText. */
 @media (forced-colors: active) {
   .pill::before,

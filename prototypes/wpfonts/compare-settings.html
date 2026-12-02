@@ -33,10 +33,10 @@
 <body>
 <div class="cmp wenpai-app">
 	<h1>wpfonts 设置页 · schema 迁移比对稿</h1>
-	<p class="lede">工作单：linuxjoy <code>docs/design/wenpai-admin-ui/wpfonts-settings-migration.md</code>。schema 已注册（不改渲染，已提交）；本页比对的是<b>下一步可选的渲染迁移</b>：region / subset / family 三个字段换 <code>field_html()</code>。右栏是 kit 0.10.5 <code>field_html()</code> 的真实 PHP 输出（wpfonts 存根环境渲染，非手写），已加载 kit JS——顶部「文风云」开关拨动时两侧 depends_on 联动可见。其余字段（cdn 状态行、系统字体 checkgroup、中文三项、字体目录、API Key、项目名、样式链接）按工作单<b>保持自定义渲染</b>，不在本页。</p>
+	<p class="lede">工作单：linuxjoy <code>docs/design/wenpai-admin-ui/wpfonts-settings-migration.md</code>。schema 已注册（不改渲染，已提交）；本页比对的是<b>下一步可选的渲染迁移</b>：region / subset / family 三个字段换 <code>field_html()</code>。右栏是 kit 0.10.5 <code>field_html()</code> 的真实 PHP 输出（wpfonts 存根环境渲染，非手写），已加载 kit JS：顶部「文风云」开关拨动时两侧 depends_on 联动可见。其余字段（cdn 状态行、系统字体 checkgroup、中文三项、字体目录、API Key、项目名、样式链接）按工作单<b>保持自定义渲染</b>，不在本页。</p>
 
 	<div class="callout">
-		<b>先说结论：</b>region 和 subset 换 <code>field_html()</code> 视觉几乎无损（卡片内部结构同为 <code>.choice-cards &gt; .choice &gt; .t/.d</code>）；family 有两个真实代价——input id 会变（<code>wpfonts-admin.js</code> 的目录联动按 <code>#wpfonts-family</code> 找它），且 kit text 控件不支持 placeholder / spellcheck。
+		<b>先说结论：</b>region 和 subset 换 <code>field_html()</code> 视觉几乎无损（卡片内部结构同为 <code>.choice-cards &gt; .choice &gt; .t/.d</code>）；family 有两个真实代价：input id 会变（<code>wpfonts-admin.js</code> 的目录联动按 <code>#wpfonts-family</code> 找它），且 kit text 控件不支持 placeholder / spellcheck。
 	</div>
 
 	<div class="cmp-form">
@@ -95,7 +95,7 @@
 				</div>
 			</div>
 		</div>
-		<p class="delta"><b>差异（真实代价）：</b>① input id 变了——<code>assets/js/wpfonts-admin.js</code> 目录联动用 <code>getElementById("wpfonts-family")</code> 写入选中字体，迁移必须同步改 JS（或给 schema 字段找回旧 id，kit 不支持自定义 id）；② placeholder「wenfeng-ibmps」和 spellcheck=false 丢失（kit text 无此 schema 键）；③ desc 仍在控件下方，视觉基本一致。建议：<b>可迁，但要带 JS 一行修改</b>；若想零改动也可以留自定义（注册不渲染）。</p>
+		<p class="delta"><b>差异（真实代价）：</b>① input id 变了：<code>assets/js/wpfonts-admin.js</code> 目录联动用 <code>getElementById("wpfonts-family")</code> 写入选中字体，迁移必须同步改 JS（或给 schema 字段找回旧 id，kit 不支持自定义 id）；② placeholder「wenfeng-ibmps」和 spellcheck=false 丢失（kit text 无此 schema 键）；③ desc 仍在控件下方，视觉基本一致。建议：<b>可迁，但要带 JS 一行修改</b>；若想零改动也可以留自定义（注册不渲染）。</p>
 	</section>
 
 	<section class="cmp-sec">
@@ -112,11 +112,11 @@
 				<li><b>surface</b> hidden 与 <b>样式链接</b>只读预览：不进 schema，保持现状。</li>
 			</ul>
 		</div>
-		<p class="delta"><b>已完成（本提交）：</b><code>includes/class-wpfonts-schema.php</code> 注册全部键（含 faces/key_status/key_checked/css_status/css_face 内部状态键与 api_key），kit <code>register_setting</code> 已 remove——实测 <code>sanitize_option_wpfonts_settings</code> 上只剩 <code>WPFonts_Settings::sanitize</code>。渲染零变化（除 catalog 搜索框 aria-label）。tests 全绿、lint PASS findings=0、Studio :8899 simple/advanced 均 200、哨兵齐全。</p>
+		<p class="delta"><b>已完成（本提交）：</b><code>includes/class-wpfonts-schema.php</code> 注册全部键（含 faces/key_status/key_checked/css_status/css_face 内部状态键与 api_key），kit <code>register_setting</code> 已 remove：实测 <code>sanitize_option_wpfonts_settings</code> 上只剩 <code>WPFonts_Settings::sanitize</code>。渲染零变化（除 catalog 搜索框 aria-label）。tests 全绿、lint PASS findings=0、Studio :8899 simple/advanced 均 200、哨兵齐全。</p>
 	</section>
 
 	<section class="cmp-sec">
-		<h2>⑤ 拍板结果（已实施）</h2>
+		<h2>⑤ 确认结果（已实施）</h2>
 		<div class="cmp-form">
 			<ol style="margin:0;padding-left:20px;font-size:13px;line-height:1.9">
 				<li>region → <code>field_html()</code>：<b>已迁</b>。</li>
