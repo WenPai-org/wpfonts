@@ -5,6 +5,7 @@
  * Description: 中文、英文、日文、韩文系统字体。文风云默认关闭，开启后每条已确认的文风云字体各加载一条样式。
  * Version: 2.0.0-rc.22
  * Requires at least: 6.5
+ * Tested up to: 7.1
  * Requires PHP: 7.4
  * Author: WPFonts.com
  * Author URI: https://wpcy.com/
