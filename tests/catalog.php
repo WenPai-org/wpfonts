@@ -783,7 +783,7 @@ $assert( $boot_saved === (string) file_get_contents( WPFONTS_CATALOG_PATH ), 'bo
 $GLOBALS['wp_doing_cron'] = false;
 
 $admin     = implode( "\n", array_map( 'file_get_contents', array_merge( array( dirname( __DIR__ ) . '/includes/class-wpfonts-admin.php' ), glob( dirname( __DIR__ ) . '/includes/admin/*.php' ) ?: array() ) ) );
-$js        = file_get_contents( dirname( __DIR__ ) . '/assets/js/wpfonts-admin.js' );
+$js        = implode( "\n", array_map( 'file_get_contents', array_merge( array( dirname( __DIR__ ) . '/assets/js/wpfonts-admin.js' ), glob( dirname( __DIR__ ) . '/assets/js/wpfonts-admin-parts/*.js' ) ?: array() ) ) );
 $embed     = file_get_contents( dirname( __DIR__ ) . '/includes/class-wpfonts-embed.php' );
 $link      = implode( "\n", array_map( 'file_get_contents', array_merge( array( dirname( __DIR__ ) . '/includes/class-wpfonts-link.php' ), glob( dirname( __DIR__ ) . '/includes/link/*.php' ) ?: array() ) ) );
 $main      = file_get_contents( dirname( __DIR__ ) . '/wpfonts.php' );

@@ -356,7 +356,7 @@ function wpfonts_fixture_document( $title, $body ) {
 		. esc_html( $title )
 		. '</title><link rel="stylesheet" href="' . $css . 'wenpai-tokens.css"><link rel="stylesheet" href="' . $css . 'wenpai-admin.css"><link rel="stylesheet" href="' . $css . 'wenpai-admin-wp.css"><link rel="stylesheet" href="../../assets/css/wpfonts-admin.css"></head><body class="wenpai-ui-page wpfonts-admin"><div id="wpcontent"><div id="wpbody"><div id="wpbody-content">'
 		. $body
-		. '</div></div></div><script src="' . $js . '"></script><script src="../../assets/js/wpfonts-admin.js"></script></body></html>';
+		. '</div></div></div><script src="' . $js . '"></script><script src="../../assets/js/wpfonts-admin-parts/01-utils-and-glyphs.js"></script><script src="../../assets/js/wpfonts-admin-parts/02-catalog-render.js"></script><script src="../../assets/js/wpfonts-admin.js"></script></body></html>';
 }
 
 /**

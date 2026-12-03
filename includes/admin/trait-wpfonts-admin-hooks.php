@@ -192,10 +192,24 @@ trait WPFonts_Admin_Hooks_Trait {
 			array( 'wenpai-admin-ui' ),
 			WPFONTS_VERSION
 		);
+		wp_register_script(
+			'wpfonts-admin-part-01',
+			WPFONTS_DIR_URL . 'assets/js/wpfonts-admin-parts/01-utils-and-glyphs.js',
+			array(),
+			WPFONTS_VERSION,
+			true
+		);
+		wp_register_script(
+			'wpfonts-admin-part-02',
+			WPFONTS_DIR_URL . 'assets/js/wpfonts-admin-parts/02-catalog-render.js',
+			array( 'wpfonts-admin-part-01' ),
+			WPFONTS_VERSION,
+			true
+		);
 		wp_enqueue_script(
 			'wpfonts-admin',
 			WPFONTS_DIR_URL . 'assets/js/wpfonts-admin.js',
-			array(),
+			array( 'wpfonts-admin-part-01', 'wpfonts-admin-part-02' ),
 			WPFONTS_VERSION,
 			true
 		);
