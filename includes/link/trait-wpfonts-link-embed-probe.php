@@ -178,7 +178,7 @@ trait WPFonts_Link_Embed_Probe_Trait {
 		}
 		return self::CDN_LICENSE_NOTE . "\n"
 			. '<link rel="preconnect" href="' . $origin . '" crossorigin>' . "\n"
-			. '<link rel="stylesheet" href="' . $url . '">'; // phpcs:ignore WordPress.WP.EnqueuedResources.NonEnqueuedStylesheet -- Copyable preview text. The front enqueues this URL.
+			. '<link rel="stylesheet" href="' . $url . '" ' . self::CDN_LICENSE_ATTR . '>'; // phpcs:ignore WordPress.WP.EnqueuedResources.NonEnqueuedStylesheet -- Copyable preview text. The front enqueues this URL.
 	}
 
 	/**

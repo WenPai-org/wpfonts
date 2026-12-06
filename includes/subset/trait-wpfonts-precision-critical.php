@@ -131,7 +131,7 @@ trait WPFonts_Precision_Critical_Trait {
 		}
 
 		$href  = function_exists( 'esc_url' ) ? esc_url( $prepared['url'] ) : htmlspecialchars( $prepared['url'], ENT_QUOTES, 'UTF-8' );
-		$link  = '<link rel="preload" as="font" type="font/woff2" href="' . $href . '" crossorigin fetchpriority="high">';
+		$link  = '<link rel="preload" as="font" type="font/woff2" href="' . $href . '" crossorigin fetchpriority="high" ' . WPFonts_Link::CDN_LICENSE_ATTR . '>';
 		$decls = array(
 			'font-family:"' . $face . '"',
 			'font-display:swap',
@@ -189,7 +189,7 @@ trait WPFonts_Precision_Critical_Trait {
 		if ( '' === $built['url'] || '' === $built['preload_html'] || '' === $built['face_css'] ) {
 			return '';
 		}
-		return $built['preload_html'] . "\n" . '<style id="wpfonts-critical-face">' . $built['face_css'] . '</style>';
+		return $built['preload_html'] . "\n" . '<style id="wpfonts-critical-face">' . WPFonts_Link::CDN_CSS_LICENSE_NOTE . $built['face_css'] . '</style>';
 	}
 
 	/**

@@ -33,8 +33,10 @@ foreach ( array( 'settings-catalog' => $catalog_html, 'settings-ok' => $ok_html 
 		$pre_at = strpos( $html, 'rel="preconnect" href="https://cn.windfonts.com" crossorigin', $from );
 	}
 	$css_at = strpos( $html, 'family=wenfeng-ibmps&amp;subset=zh-common', $from );
-	if ( false === $note_at || false === $pre_at || false === $css_at || $note_at > $pre_at || $pre_at > $css_at ) {
-		fwrite( STDERR, $name . " embed is missing the license note before preconnect and the stylesheet.\n" );
+	$attr_ok = false !== strpos( $html, 'data-windfonts-license=&quot;https://wenfeng.org/license&quot;', $from )
+		|| false !== strpos( $html, 'data-windfonts-license="https://wenfeng.org/license"', $from );
+	if ( false === $note_at || false === $pre_at || false === $css_at || ! $attr_ok || $note_at > $pre_at || $pre_at > $css_at ) {
+		fwrite( STDERR, $name . " embed is missing the license note, preconnect, or data-windfonts-license on the stylesheet.\n" );
 		exit( 1 );
 	}
 }

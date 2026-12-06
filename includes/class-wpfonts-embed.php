@@ -51,6 +51,7 @@ class WPFonts_Embed {
 		add_action( 'admin_bar_menu', array( __CLASS__, 'preview_admin_bar' ), 100 );
 		if ( function_exists( 'add_filter' ) ) {
 			add_filter( 'wp_resource_hints', array( __CLASS__, 'resource_hints' ), 10, 2 );
+			add_filter( 'style_loader_tag', array( __CLASS__, 'style_loader_tag' ), 10, 4 );
 		}
 	}
 
@@ -185,7 +186,7 @@ class WPFonts_Embed {
 		foreach ( $preloads as $preload_html ) {
 			echo $preload_html . "\n"; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Allowlisted URL escaped inside build_critical_preload_and_face().
 		}
-		echo '<style id="wpfonts-critical-face">' . implode( '', $faces ) . '</style>' . "\n"; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Sanitized @font-face declarations with allowlisted URLs.
+		echo '<style id="wpfonts-critical-face">' . WPFonts_Link::CDN_CSS_LICENSE_NOTE . implode( '', $faces ) . '</style>' . "\n"; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Fixed CSS bang comment and sanitized @font-face declarations with allowlisted URLs.
 	}
 
 	/**
@@ -250,6 +251,49 @@ class WPFonts_Embed {
 			}
 		}
 		WPFonts_Packages::enqueue_styles();
+	}
+
+	/**
+	 * Attach minifier-safe `data-windfonts-license` attribute to enqueued Windfonts stylesheets.
+	 *
+	 * @param string $html   Rendered `<link>` HTML tag from WordPress.
+	 * @param string $handle Enqueued stylesheet handle.
+	 * @param string $href   Stylesheet URL.
+	 * @param string $media  Media attribute.
+	 * @return string
+	 */
+	public static function style_loader_tag( $html, $handle, $href = '', $media = '' ) {
+		unset( $media );
+		if ( ! is_string( $html ) || '' === $html ) {
+			return $html;
+		}
+		$handle = (string) $handle;
+		$is_cdn = (
+			'wpfonts-cdn' === $handle ||
+			0 === strpos( $handle, 'wpfonts-cdn-' ) ||
+			'wpfonts-preview' === $handle ||
+			0 === strpos( $handle, 'wpfonts-catalog-' )
+		);
+		if ( ! $is_cdn ) {
+			return $html;
+		}
+		$clean_href = html_entity_decode( (string) $href, ENT_QUOTES, 'UTF-8' );
+		if ( '' !== $clean_href && ! WPFonts_Link::is_allowlisted( $clean_href ) ) {
+			return $html;
+		}
+		if ( false !== stripos( $html, 'data-windfonts-license=' ) ) {
+			return $html;
+		}
+		$attr = WPFonts_Link::CDN_LICENSE_ATTR;
+		return (string) preg_replace_callback(
+			'/(<link\b[^>]*?)\s*(\/?>)/i',
+			static function ( $matches ) use ( $attr ) {
+				$close = ( '/>' === $matches[2] ) ? ' />' : '>';
+				return $matches[1] . ' ' . $attr . $close;
+			},
+			$html,
+			1
+		);
 	}
 }
 

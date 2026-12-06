@@ -170,6 +170,7 @@ $assert( 0 === strpos( $res_ok['url'], 'https://hk.windfonts.com/subset/ddjbt/cs
 $assert( false !== strpos( $res_ok['url'], 'sig=' . $expected_sig ), 'HMAC-SHA256 sig mismatch in subset URL' );
 $assert( false !== strpos( $res_ok['url'], 'exp=' . $exp ), 'exp parameter missing in subset URL' );
 $assert( WPFonts_Link::CDN_LICENSE_NOTE === $res_ok['license_note'], 'subset resolution dropped CDN_LICENSE_NOTE' );
+$assert( WPFonts_Link::CDN_LICENSE_ATTR === $res_ok['license_attr'], 'subset resolution dropped CDN_LICENSE_ATTR' );
 $assert( WPFonts_Link::is_allowlisted( $res_ok['url'] ), 'valid subset CSS URL rejected by allowlist' );
 
 // Exact 300 unique CJK codepoints passes; 301 falls back to static CDN CSS.
@@ -205,6 +206,7 @@ WPFonts_Precision_Subset::reset_breaker();
 $embed_html = WPFonts_Precision_Subset::render_embed_html( $res_ok['url'] );
 $assert( 0 === strpos( $embed_html, WPFonts_Link::CDN_LICENSE_NOTE ), 'subset embed HTML missing leading CDN_LICENSE_NOTE' );
 $assert( false !== strpos( $embed_html, '<link rel="preconnect" href="https://hk.windfonts.com" crossorigin>' ), 'subset embed HTML missing crossorigin preconnect' );
+$assert( false !== strpos( $embed_html, WPFonts_Link::CDN_LICENSE_ATTR ), 'subset embed HTML missing minifier-safe data-windfonts-license attribute' );
 $assert( ! WPFonts_Link::is_allowlisted( 'https://evil.example/subset/ddjbt/css?text=a&sig=b&exp=1' ), 'foreign subset host passed allowlist' );
 $assert( ! WPFonts_Link::is_allowlisted( 'https://cn.windfonts.com/subset/../../etc/css?text=a' ), 'traversal subset path passed allowlist' );
 $assert( ! WPFonts_Link::is_allowlisted( 'https://cn.windfonts.com/subset/ddjbt/css?text=a&secret=leak' ), 'secret query param passed allowlist' );
@@ -270,10 +272,18 @@ $head_note = (string) ob_get_clean();
 $assert( 1 === substr_count( $head_note, WPFonts_Link::CDN_LICENSE_NOTE ), 'front head must emit CDN_LICENSE_NOTE exactly once when 1-RTT subset prints' );
 $assert( false === strpos( $head_note, 'rel="preconnect"' ), 'print_critical_subsets/print_license_note duplicated preconnect after wp_resource_hints already ran' );
 $assert( false !== strpos( $head_note, '<link rel="preload" as="font" type="font/woff2" href="https://jp.windfonts.com/subset/ddjbt.woff2?' ), 'front head omitted 1-RTT woff2 preload link' );
-$assert( false !== strpos( $head_note, 'crossorigin fetchpriority="high">' ), '1-RTT preload link missing crossorigin fetchpriority="high"' );
-$assert( false !== strpos( $head_note, '<style id="wpfonts-critical-face">' ), 'front head omitted inline critical @font-face style' );
+$assert( false !== strpos( $head_note, 'crossorigin fetchpriority="high" ' . WPFonts_Link::CDN_LICENSE_ATTR . '>' ), '1-RTT preload link missing crossorigin fetchpriority="high" or data-windfonts-license' );
+$assert( false !== strpos( $head_note, '<style id="wpfonts-critical-face">' . WPFonts_Link::CDN_CSS_LICENSE_NOTE ), 'front head inline critical @font-face style missing minifier-safe CSS bang license comment' );
 $assert( false !== strpos( $head_note, 'font-family:"windfonts-ddjbt"' ), 'inline critical @font-face missing family name' );
 $assert( false !== strpos( $head_note, 'font-display:swap' ), 'inline critical @font-face missing font-display:swap' );
+$style_tag_hooked = false;
+foreach ( $GLOBALS['wpfonts_hooks'] as $h ) {
+	if ( 'filter' === $h[0] && 'style_loader_tag' === $h[1] ) {
+		$style_tag_hooked = true;
+		break;
+	}
+}
+$assert( $style_tag_hooked, 'WPFonts_Embed::init() did not register style_loader_tag filter' );
 
 // Unused page under conditional_load = 1 -> zero stylesheets, zero preconnect, zero license note.
 $GLOBALS['wpfonts_post_content'] = '<p>纯系统字体段落，未引用任何艺术字。</p>';

@@ -48,8 +48,8 @@ $critical_html = WPFonts_Precision_Subset::render_critical_preload_and_face(
 	$exp,
 	false
 );
-$assert( false !== strpos( $critical_html, '<link rel="preload" as="font" type="font/woff2" href="' . $woff2_h . '" crossorigin fetchpriority="high">' ), 'critical preload tag mismatch' );
-$assert( false !== strpos( $critical_html, '<style id="wpfonts-critical-face">' ), 'critical style id mismatch' );
+$assert( false !== strpos( $critical_html, '<link rel="preload" as="font" type="font/woff2" href="' . $woff2_h . '" crossorigin fetchpriority="high" ' . WPFonts_Link::CDN_LICENSE_ATTR . '>' ), 'critical preload tag mismatch' );
+$assert( false !== strpos( $critical_html, '<style id="wpfonts-critical-face">' . WPFonts_Link::CDN_CSS_LICENSE_NOTE ), 'critical style missing id or minifier-safe CSS bang license comment' );
 $assert( false !== strpos( $critical_html, 'font-family:"windfonts-ddjbt"' ), 'critical @font-face missing family name' );
 $assert( false !== strpos( $critical_html, "src:url('" . $woff2_h . "') format('woff2')" ), 'critical @font-face src URL mismatch' );
 $assert( false !== strpos( $critical_html, 'font-display:swap' ), 'critical @font-face missing font-display:swap' );
@@ -84,6 +84,20 @@ WPFonts_Embed::print_license_note();
 $trip_head = (string) ob_get_clean();
 $assert( false === strpos( $trip_head, 'rel="preload"' ) && false === strpos( $trip_head, 'wpfonts-critical-face' ), 'tripped breaker still emitted 1-RTT preload/style' );
 $assert( 1 === substr_count( $trip_head, WPFonts_Link::CDN_LICENSE_NOTE ), 'breaker fallback omitted CDN_LICENSE_NOTE' );
+$trip_link = WPFonts_Embed::style_loader_tag(
+	"<link rel='stylesheet' id='wpfonts-cdn-css' href='" . $GLOBALS['wpfonts_enqueued']['wpfonts-cdn'] . "' media='all' />",
+	'wpfonts-cdn',
+	$GLOBALS['wpfonts_enqueued']['wpfonts-cdn'],
+	'all'
+);
+$assert( false !== strpos( $trip_link, WPFonts_Link::CDN_LICENSE_ATTR ), 'breaker fallback stylesheet link omitted data-windfonts-license' );
+$subset_link = WPFonts_Embed::style_loader_tag(
+	'<link rel="stylesheet" id="wpfonts-cdn-css" href="' . $res_ok['url'] . '" media="all">',
+	'wpfonts-cdn',
+	$res_ok['url'],
+	'all'
+);
+$assert( false !== strpos( $subset_link, WPFonts_Link::CDN_LICENSE_ATTR ), 'precision subset stylesheet link omitted data-windfonts-license' );
 WPFonts_Precision_Subset::reset_breaker();
 
 // 9. Canonical HTML extractor cache-splitting parity (logged-in editor vs anonymous + ZWSP/NBSP).

@@ -150,28 +150,29 @@ class WPFonts_Precision_Subset {
 	 * @param string          $css_family      CSS `@font-face` name.
 	 * @param string|null     $secret          Optional explicit HMAC secret.
 	 * @param int|null        $exp             Optional explicit expiration timestamp.
-	 * @return array{url:string,mode:string,count:int,license_note:string}
+	 * @return array{url:string,mode:string,count:int,license_note:string,license_attr:string}
 	 */
 	public static function resolve_stylesheet_url( array $settings, $family_token, $inputs, $subset_override = '', $css_family = '', $secret = null, $exp = null ) {
 		$note = class_exists( 'WPFonts_Link', false ) ? WPFonts_Link::CDN_LICENSE_NOTE : '';
+		$attr = class_exists( 'WPFonts_Link', false ) ? WPFonts_Link::CDN_LICENSE_ATTR : '';
 		if ( empty( $settings['cdn_enabled'] ) || ! class_exists( 'WPFonts_Link', false ) ) {
-			return array( 'url' => '', 'mode' => 'none', 'count' => 0, 'license_note' => $note );
+			return array( 'url' => '', 'mode' => 'none', 'count' => 0, 'license_note' => $note, 'license_attr' => $attr );
 		}
 		$static = WPFonts_Link::family_stylesheet_url( $settings, $family_token, $subset_override );
 		if ( '' === $static || ! WPFonts_Link::is_allowlisted( $static ) ) {
-			return array( 'url' => '', 'mode' => 'none', 'count' => 0, 'license_note' => $note );
+			return array( 'url' => '', 'mode' => 'none', 'count' => 0, 'license_note' => $note, 'license_attr' => $attr );
 		}
 		$canon = self::canonicalize( $inputs, true );
 		if ( empty( $settings['precision_subset'] ) ) {
-			return array( 'url' => $static, 'mode' => 'static', 'count' => $canon['count'], 'license_note' => $note );
+			return array( 'url' => $static, 'mode' => 'static', 'count' => $canon['count'], 'license_note' => $note, 'license_attr' => $attr );
 		}
 		$slug       = self::normalize_subset_slug( $family_token );
 		$fam        = '' !== trim( (string) $css_family ) ? $css_family : $family_token;
 		$subset_url = self::build_subset_css_url( $settings, $slug, $canon['text'], $fam, $secret, $exp );
 		if ( '' === $subset_url ) {
-			return array( 'url' => $static, 'mode' => 'static', 'count' => $canon['count'], 'license_note' => $note );
+			return array( 'url' => $static, 'mode' => 'static', 'count' => $canon['count'], 'license_note' => $note, 'license_attr' => $attr );
 		}
-		return array( 'url' => $subset_url, 'mode' => 'subset', 'count' => $canon['count'], 'license_note' => $note );
+		return array( 'url' => $subset_url, 'mode' => 'subset', 'count' => $canon['count'], 'license_note' => $note, 'license_attr' => $attr );
 	}
 
 	/**

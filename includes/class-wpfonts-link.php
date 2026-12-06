@@ -64,6 +64,29 @@ class WPFonts_Link {
 	const CDN_LICENSE_NOTE = '<!-- 此中文网页字体由文风字体（Windfonts）免费提供，您可以自由引用，请务必保留此授权许可标注 https://wenfeng.org/license -->';
 
 	/**
+	 * Canonical Windfonts license URL for minifier-safe attribution.
+	 *
+	 * @var string
+	 */
+	const CDN_LICENSE_URL = 'https://wenfeng.org/license';
+
+	/**
+	 * Minifier-safe HTML attribute attached to every Windfonts CDN link tag.
+	 *
+	 * @var string
+	 */
+	const CDN_LICENSE_ATTR = 'data-windfonts-license="https://wenfeng.org/license"';
+
+	/**
+	 * Minifier-safe CSS bang comment for inline Windfonts font-face blocks.
+	 *
+	 * Storefront constant WFProto.CDN_CSS_LICENSE_NOTE. Do not paraphrase.
+	 *
+	 * @var string
+	 */
+	const CDN_CSS_LICENSE_NOTE = '/*! 本页嵌入的字体由文风字体（Windfonts）提供，可自由使用；请保留本授权标注 https://wenfeng.org/license */';
+
+	/**
 	 * Console where fonts are uploaded. The plugin does not upload.
 	 *
 	 * @var string
