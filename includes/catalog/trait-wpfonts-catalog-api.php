@@ -58,13 +58,13 @@ trait WPFonts_Catalog_API_Trait {
 	}
 
 	/**
-	 * Download every catalog page and replace the snapshot.
+	 * Download the catalog (slim single-file first, paginated fallback second) and replace the snapshot.
 	 *
-	 * Manual calls require an admin and wait out the cooldown. Cron calls
-	 * ignore the cooldown. A failure returns the previous snapshot when one
-	 * exists and does not write over it.
+	 * Manual calls require an admin and wait out the cooldown. Automated calls
+	 * honor durable exponential failure backoff. Concurrent calls coalesce on
+	 * the atomic in-flight lock.
 	 *
-	 * @param bool $manual True for the settings button. False for WP-Cron.
+	 * @param bool $manual True for the settings button. False for WP-Cron/CLI.
 	 * @return array{ok:bool,fonts:array<int,array{name:string,fontFamily:string}>,page:int,pageTotal:int,total:int,code:int,cached:bool,cooling:bool,stale:bool,updated_at:int}
 	 */
 	public static function refresh( $manual = false ) {
@@ -75,29 +75,70 @@ trait WPFonts_Catalog_API_Trait {
 			if ( self::refresh_cooling() ) {
 				return self::cooled();
 			}
-			self::mark_refresh();
-		} elseif ( ! self::cron_context() ) {
-			return self::failed();
+		} else {
+			if ( ! self::cron_context() ) {
+				return self::failed();
+			}
+			if ( self::backoff_active() ) {
+				return self::keep_or_fail( self::failed() );
+			}
 		}
 
-		$fresh = self::fetch_all();
-		if ( empty( $fresh['ok'] ) ) {
-			return self::keep_or_fail( $fresh );
+		if ( ! self::acquire_inflight_lock() ) {
+			return self::cooled();
 		}
-		$updated = self::save_snapshot( $fresh['fonts'] );
-		if ( ! is_int( $updated ) ) {
-			return self::keep_or_fail( self::failed() );
+
+		if ( $manual ) {
+			self::mark_refresh();
 		}
-		$fresh['updated_at'] = $updated;
-		return $fresh;
+
+		try {
+			$existing = self::load_snapshot();
+			if ( ! self::shield_ready() ) {
+				self::record_backoff( 0 );
+				return self::keep_or_fail( self::failed(), $existing );
+			}
+
+			$fresh = self::fetch_all( $existing );
+			if ( empty( $fresh['ok'] ) ) {
+				self::record_backoff( isset( $fresh['code'] ) ? (int) $fresh['code'] : 0 );
+				return self::keep_or_fail( $fresh, $existing );
+			}
+
+			if ( ! empty( $fresh['not_modified'] ) && null !== $existing ) {
+				self::clear_backoff();
+				return self::payload_from_snapshot(
+					$existing,
+					array(
+						'cached' => true,
+						'code'   => 304,
+					)
+				);
+			}
+
+			$updated = self::save_snapshot( $fresh['fonts'] );
+			if ( ! is_int( $updated ) ) {
+				self::record_backoff( 0 );
+				return self::keep_or_fail( self::failed(), $existing );
+			}
+
+			if ( isset( $fresh['source'] ) && 'slim' === $fresh['source'] && ! empty( $fresh['etag'] ) ) {
+				self::save_etag( (string) $fresh['etag'] );
+			} else {
+				self::clear_etag();
+			}
+
+			self::clear_backoff();
+			unset( $fresh['etag'], $fresh['source'], $fresh['not_modified'] );
+			$fresh['updated_at'] = $updated;
+			return $fresh;
+		} finally {
+			self::release_inflight_lock();
+		}
 	}
 
 	/**
-	 * Parse a catalog body. Public so tests can check fontFamily without HTTP.
-	 *
-	 * A row with a status other than published is dropped. Storefront aliases
-	 * are applied, then any fontFamily that is not on the vendored allowlist
-	 * is dropped. The manual family field does not use this.
+	 * Parse a paginated catalog body. Public so tests can check fontFamily without HTTP.
 	 *
 	 * @param string $body Response body.
 	 * @return array{ok:bool,fonts:array<int,array{name:string,fontFamily:string}>,page:int,pageTotal:int,total:int,code:int,cached:bool,cooling:bool,stale:bool,updated_at:int}
@@ -133,10 +174,64 @@ trait WPFonts_Catalog_API_Trait {
 	}
 
 	/**
-	 * Add the monthly schedule when WordPress does not already have one.
+	 * Parse a single-file slim catalog body (array of rows, {fonts:[...]}, or {code:200,data:{dataList:[...]}}).
 	 *
-	 * A shorter schedule under the same name is replaced so this plugin does
-	 * not refresh more often than about once a month.
+	 * @param string $body Decompressed JSON response body.
+	 * @return array{ok:bool,fonts:array<int,array{name:string,fontFamily:string}>,page:int,pageTotal:int,total:int,code:int,cached:bool,cooling:bool,stale:bool,updated_at:int}
+	 */
+	public static function parse_slim_body( $body ) {
+		$empty = self::failed( 1, 0 );
+		if ( ! is_string( $body ) || '' === $body ) {
+			return $empty;
+		}
+		$json = json_decode( $body, true );
+		if ( ! is_array( $json ) ) {
+			return $empty;
+		}
+
+		$list = null;
+		if ( isset( $json['fonts'] ) && is_array( $json['fonts'] ) ) {
+			$list = $json['fonts'];
+		} elseif ( isset( $json['items'] ) && is_array( $json['items'] ) ) {
+			$list = $json['items'];
+		} elseif ( isset( $json['code'] ) ) {
+			if ( 200 !== (int) $json['code'] ) {
+				return $empty;
+			}
+			if ( isset( $json['data']['dataList'] ) && is_array( $json['data']['dataList'] ) ) {
+				$list = $json['data']['dataList'];
+			} elseif ( isset( $json['data'] ) && is_array( $json['data'] ) ) {
+				$list = $json['data'];
+			}
+		} elseif ( array() === $json || isset( $json[0] ) ) {
+			$list = $json;
+		}
+
+		if ( ! is_array( $list ) || array() === $list ) {
+			return $empty;
+		}
+
+		$fonts = self::rows_from_api( $list );
+		if ( array() === $fonts ) {
+			return $empty;
+		}
+
+		return array(
+			'ok'         => true,
+			'fonts'      => $fonts,
+			'page'       => 1,
+			'pageTotal'  => 1,
+			'total'      => count( $fonts ),
+			'code'       => 200,
+			'cached'     => false,
+			'cooling'    => false,
+			'stale'      => false,
+			'updated_at' => 0,
+		);
+	}
+
+	/**
+	 * Add the monthly schedule when WordPress does not already have one.
 	 *
 	 * @param array $schedules Registered schedules.
 	 * @return array
@@ -160,17 +255,19 @@ trait WPFonts_Catalog_API_Trait {
 	}
 
 	/**
-	 * Schedule the monthly refresh. Activation and later requests both call this.
+	 * Schedule the monthly refresh and optional bootstrap in admin/cron/CLI only.
 	 *
-	 * The monthly run waits a month. Opening settings does not fetch the directory.
-	 * A site with no readable snapshot also gets one immediate bootstrap event.
-	 * That event is not an HTTP call; a failed fetch cannot break this method.
+	 * Anonymous front-end requests return immediately without touching disk,
+	 * options, or WP-Cron.
 	 *
 	 * @return void
 	 */
 	public static function ensure_schedule() {
+		if ( ! self::schedule_context() ) {
+			return;
+		}
 		if ( function_exists( 'wp_next_scheduled' ) && function_exists( 'wp_schedule_event' ) && ! wp_next_scheduled( self::CRON_HOOK ) ) {
-			wp_schedule_event( time() + self::MONTH_INTERVAL, 'monthly', self::CRON_HOOK );
+			wp_schedule_event( self::now() + self::MONTH_INTERVAL, 'monthly', self::CRON_HOOK );
 		}
 		self::maybe_bootstrap();
 	}
@@ -194,6 +291,7 @@ trait WPFonts_Catalog_API_Trait {
 			wp_clear_scheduled_hook( self::CRON_HOOK );
 			wp_clear_scheduled_hook( self::BOOTSTRAP_HOOK );
 		}
+		self::release_inflight_lock();
 	}
 
 	/**
@@ -206,7 +304,7 @@ trait WPFonts_Catalog_API_Trait {
 	}
 
 	/**
-	 * Whether a readable snapshot is already on disk.
+	 * Whether a readable snapshot is already stored on disk or in the fallback option.
 	 *
 	 * @return bool
 	 */
@@ -215,9 +313,7 @@ trait WPFonts_Catalog_API_Trait {
 	}
 
 	/**
-	 * Font rows from the snapshot. Empty when the file is missing or unusable.
-	 *
-	 * Does not call the directory.
+	 * Font rows from the snapshot. Empty when no usable snapshot exists.
 	 *
 	 * @return array<int,array{name:string,fontFamily:string}>
 	 */
@@ -231,8 +327,6 @@ trait WPFonts_Catalog_API_Trait {
 
 	/**
 	 * Font rows for the block editor search. At most 40 matches.
-	 *
-	 * Callers must already have checked that the user can edit posts.
 	 *
 	 * @param string $search Optional local filter.
 	 * @return array{fonts:array<int,array{name:string,fontFamily:string}>,total:int,truncated:bool}
@@ -258,12 +352,22 @@ trait WPFonts_Catalog_API_Trait {
 	/**
 	 * Queue one immediate refresh when the snapshot is missing.
 	 *
-	 * Safe to call on every request. It does not fetch the directory.
+	 * Never runs on anonymous front-end requests, while a refresh is in flight,
+	 * or while failure backoff / bootstrap debounce is active.
 	 *
 	 * @return void
 	 */
 	public static function maybe_bootstrap() {
+		if ( ! self::bootstrap_context() ) {
+			return;
+		}
+		if ( self::is_running_catalog_hook() ) {
+			return;
+		}
 		if ( self::has_snapshot() ) {
+			return;
+		}
+		if ( self::is_inflight() || self::backoff_active() || self::bootstrap_debounced() ) {
 			return;
 		}
 		if ( ! function_exists( 'wp_next_scheduled' ) || ! function_exists( 'wp_schedule_single_event' ) ) {
@@ -272,22 +376,17 @@ trait WPFonts_Catalog_API_Trait {
 		if ( wp_next_scheduled( self::BOOTSTRAP_HOOK ) ) {
 			return;
 		}
-		if ( function_exists( 'get_transient' ) && get_transient( self::BOOTSTRAP_LOCK ) ) {
-			return;
-		}
-		if ( function_exists( 'set_transient' ) ) {
-			set_transient( self::BOOTSTRAP_LOCK, time(), self::BOOTSTRAP_RETRY );
-		}
-		wp_schedule_single_event( time(), self::BOOTSTRAP_HOOK );
+		self::mark_bootstrap_queued();
+		wp_schedule_single_event( self::now(), self::BOOTSTRAP_HOOK );
 	}
 
 	/**
-	 * Bootstrap cron callback. A failure leaves any good snapshot untouched.
+	 * Bootstrap cron callback. Honors existing snapshot, backoff, and in-flight mutex.
 	 *
 	 * @return void
 	 */
 	public static function run_bootstrap() {
-		if ( self::has_snapshot() ) {
+		if ( self::has_snapshot() || self::backoff_active() || self::is_inflight() ) {
 			return;
 		}
 		self::refresh( false );
@@ -295,8 +394,6 @@ trait WPFonts_Catalog_API_Trait {
 
 	/**
 	 * Absolute snapshot path, or empty when uploads are unavailable.
-	 *
-	 * Tests may set WPFONTS_CATALOG_PATH.
 	 *
 	 * @return string
 	 */
@@ -317,5 +414,28 @@ trait WPFonts_Catalog_API_Trait {
 			return trailingslashit( $base ) . self::SNAPSHOT_RELATIVE;
 		}
 		return rtrim( $base, '/\\' ) . '/' . self::SNAPSHOT_RELATIVE;
+	}
+
+	/**
+	 * Resolved HTTPS URL for the single-file slim catalog, or empty when disabled.
+	 *
+	 * @return string
+	 */
+	public static function slim_url() {
+		$url = self::SLIM_URL;
+		if ( defined( 'WPFONTS_SLIM_CATALOG_URL' ) && is_string( WPFONTS_SLIM_CATALOG_URL ) ) {
+			$url = WPFONTS_SLIM_CATALOG_URL;
+		}
+		if ( function_exists( 'apply_filters' ) ) {
+			$url = apply_filters( 'wpfonts_slim_catalog_url', $url );
+		}
+		if ( ! is_string( $url ) ) {
+			return '';
+		}
+		$url = trim( $url );
+		if ( '' === $url || 0 !== strpos( $url, 'https://' ) ) {
+			return '';
+		}
+		return $url;
 	}
 }

@@ -153,6 +153,37 @@ function wp_schedule_single_event( $timestamp, $hook ) {
 	return true;
 }
 
+/**
+ * @param string $hook  Filter name.
+ * @param mixed  $value Value.
+ * @return mixed
+ */
+function apply_filters( $hook, $value ) {
+	if ( 'wpfonts_slim_catalog_url' === $hook && array_key_exists( 'wpfonts_slim_url_override', $GLOBALS ) ) {
+		return $GLOBALS['wpfonts_slim_url_override'];
+	}
+	return $value;
+}
+
+/**
+ * @param array  $response Response.
+ * @param string $header   Header name.
+ * @return string
+ */
+function wp_remote_retrieve_header( $response, $header ) {
+	if ( ! is_array( $response ) || ! isset( $response['headers'] ) || ! is_array( $response['headers'] ) ) {
+		return '';
+	}
+	foreach ( $response['headers'] as $key => $val ) {
+		if ( strtolower( (string) $key ) === strtolower( $header ) ) {
+			return (string) $val;
+		}
+	}
+	return '';
+}
+
+$GLOBALS['wpfonts_slim_url_override'] = '';
+
 $catalog_dir = sys_get_temp_dir() . '/wpfonts-catalog-' . getmypid();
 if ( ! is_dir( $catalog_dir ) && ! mkdir( $catalog_dir, 0777, true ) && ! is_dir( $catalog_dir ) ) {
 	fwrite( STDERR, "Could not create catalog temp dir.\n" );

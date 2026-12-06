@@ -34,9 +34,9 @@ trait WPFonts_Catalog_Parse_Trait {
 	}
 
 	/**
-	 * API rows to name + fontFamily. Aliases, then the storefront allowlist.
+	 * API or slim catalog rows to name + fontFamily. Aliases, then the storefront allowlist.
 	 *
-	 * @param array $rows dataList.
+	 * @param array $rows Raw rows.
 	 * @return array<int,array{name:string,fontFamily:string}>
 	 */
 	private static function rows_from_api( array $rows ) {
@@ -56,10 +56,10 @@ trait WPFonts_Catalog_Parse_Trait {
 	/**
 	 * Drop unpublished rows, apply storefront aliases, then keep one row per family.
 	 *
-	 * The first remaining row wins when an alias and the canonical family both
-	 * appear. A name is kept from that row. This does not restrict the manual field.
+	 * Supports both `fontFamily` (paginated API / stored snapshot) and `family`
+	 * (storefront slim `fonts-list.json`).
 	 *
-	 * @param array $rows API or snapshot rows.
+	 * @param array $rows API, slim catalog, or snapshot rows.
 	 * @return array<int,array{name:string,fontFamily:string}>
 	 */
 	private static function clean_rows( array $rows ) {
@@ -72,7 +72,13 @@ trait WPFonts_Catalog_Parse_Trait {
 			if ( ! self::row_is_published( $row ) ) {
 				continue;
 			}
-			$family = self::accepted_family( isset( $row['fontFamily'] ) ? $row['fontFamily'] : '' );
+			$raw_family = '';
+			if ( isset( $row['fontFamily'] ) && '' !== (string) $row['fontFamily'] ) {
+				$raw_family = $row['fontFamily'];
+			} elseif ( isset( $row['family'] ) ) {
+				$raw_family = $row['family'];
+			}
+			$family = self::accepted_family( $raw_family );
 			if ( '' === $family || isset( $seen[ $family ] ) ) {
 				continue;
 			}
@@ -109,10 +115,6 @@ trait WPFonts_Catalog_Parse_Trait {
 	/**
 	 * fontFamily that is safe to store and to offer in the catalog picker.
 	 *
-	 * Aliases run first. The result must be on the vendored storefront list.
-	 * An unreadable allowlist drops every row. The manual family field does
-	 * not call this.
-	 *
 	 * @param mixed $value Raw family.
 	 * @return string
 	 */
@@ -129,6 +131,19 @@ trait WPFonts_Catalog_Parse_Trait {
 			return '';
 		}
 		return $family;
+	}
+
+	/**
+	 * Whether the vendored storefront allowlist loaded at least one family.
+	 *
+	 * Prevents downloading remote catalog pages when data/catalog-allowlist.json
+	 * is missing from a broken deployment.
+	 *
+	 * @return bool
+	 */
+	private static function shield_ready() {
+		$shield = self::shield();
+		return ! empty( $shield['families'] );
 	}
 
 	/**
@@ -347,10 +362,10 @@ trait WPFonts_Catalog_Parse_Trait {
 			return false;
 		}
 		$stamp = get_transient( self::REFRESH_KEY );
-		if ( ! is_numeric( $stamp ) ) {
+		if ( ! is_numeric( $stamp ) || (int) $stamp <= 0 ) {
 			return false;
 		}
-		return ( time() - (int) $stamp ) < self::REFRESH_COOLDOWN;
+		return ( self::now() - (int) $stamp ) < self::REFRESH_COOLDOWN;
 	}
 
 	/**
@@ -360,7 +375,7 @@ trait WPFonts_Catalog_Parse_Trait {
 	 */
 	private static function mark_refresh() {
 		if ( function_exists( 'set_transient' ) ) {
-			set_transient( self::REFRESH_KEY, time(), self::REFRESH_COOLDOWN );
+			set_transient( self::REFRESH_KEY, self::now(), self::REFRESH_COOLDOWN );
 		}
 	}
 }

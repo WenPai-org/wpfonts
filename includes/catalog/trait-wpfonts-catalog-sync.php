@@ -1,6 +1,6 @@
 <?php
 /**
- * WPFonts Catalog remote fetching and snapshot filesystem persistence.
+ * WPFonts Catalog remote fetching (slim catalog + ETag 304 + paginated fallback).
  *
  * @package WPFonts
  */
@@ -10,36 +10,6 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 trait WPFonts_Catalog_Sync_Trait {
-
-	/**
-	 * Whether this request must not touch the snapshot or the directory.
-	 *
-	 * @return bool
-	 */
-	private static function denied() {
-		if ( function_exists( 'is_admin' ) && ! is_admin() ) {
-			return true;
-		}
-		if ( function_exists( 'current_user_can' ) && ! current_user_can( 'manage_options' ) ) {
-			return true;
-		}
-		return false;
-	}
-
-	/**
-	 * True when a non-manual refresh is allowed to call the directory.
-	 *
-	 * @return bool
-	 */
-	private static function cron_context() {
-		if ( function_exists( 'wp_doing_cron' ) && wp_doing_cron() ) {
-			return true;
-		}
-		if ( defined( 'WP_CLI' ) && WP_CLI ) {
-			return true;
-		}
-		return false;
-	}
 
 	/**
 	 * Whether an interval is about thirty days.
@@ -55,11 +25,101 @@ trait WPFonts_Catalog_Sync_Trait {
 	}
 
 	/**
-	 * Pull every page. One failed page discards the partial list.
+	 * Fetch the single-file slim catalog first, falling back to paginated /v1/fonts only on miss.
 	 *
-	 * @return array{ok:bool,fonts:array<int,array{name:string,fontFamily:string}>,page:int,pageTotal:int,total:int,code:int,cached:bool,cooling:bool,stale:bool,updated_at:int}
+	 * @param array{updated_at:int,fonts:array<int,array{name:string,fontFamily:string}>}|null $existing Existing local snapshot, if any.
+	 * @return array{ok:bool,fonts:array<int,array{name:string,fontFamily:string}>,page:int,pageTotal:int,total:int,code:int,cached:bool,cooling:bool,stale:bool,updated_at:int,etag?:string,source?:string,not_modified?:bool}
 	 */
-	private static function fetch_all() {
+	private static function fetch_all( $existing = null ) {
+		$slim_url = self::slim_url();
+		if ( '' !== $slim_url ) {
+			$slim = self::fetch_slim( $slim_url, is_array( $existing ) ? $existing : null );
+			if ( ! empty( $slim['ok'] ) ) {
+				return $slim;
+			}
+		}
+		return self::fetch_paginated();
+	}
+
+	/**
+	 * Fetch the single-file slim JSON catalog with gzip and optional If-None-Match ETag.
+	 *
+	 * @param string                                                                           $url      HTTPS slim catalog URL.
+	 * @param array{updated_at:int,fonts:array<int,array{name:string,fontFamily:string}>}|null $existing Existing local snapshot.
+	 * @return array{ok:bool,fonts:array<int,array{name:string,fontFamily:string}>,page:int,pageTotal:int,total:int,code:int,cached:bool,cooling:bool,stale:bool,updated_at:int,etag?:string,source?:string,not_modified?:bool}
+	 */
+	private static function fetch_slim( $url, ?array $existing = null ) {
+		if ( ! function_exists( 'wp_remote_get' ) ) {
+			return self::failed( 1, 0 );
+		}
+
+		$headers = array(
+			'Accept'          => 'application/json',
+			'Accept-Encoding' => 'gzip',
+		);
+
+		$etag = self::stored_etag();
+		if ( '' !== $etag && null !== $existing && ! empty( $existing['fonts'] ) ) {
+			$headers['If-None-Match'] = $etag;
+		}
+
+		$response = wp_remote_get(
+			$url,
+			array(
+				'timeout'             => self::TIMEOUT,
+				'redirection'         => 0,
+				'decompress'          => true,
+				'limit_response_size' => self::SLIM_MAX_BYTES,
+				'headers'             => $headers,
+			)
+		);
+
+		if ( is_wp_error( $response ) ) {
+			return self::failed( 1, 0 );
+		}
+
+		$code = (int) wp_remote_retrieve_response_code( $response );
+		if ( 304 === $code && null !== $existing && ! empty( $existing['fonts'] ) ) {
+			return array(
+				'ok'           => true,
+				'not_modified' => true,
+				'fonts'        => $existing['fonts'],
+				'page'         => 1,
+				'pageTotal'    => 1,
+				'total'        => count( $existing['fonts'] ),
+				'code'         => 304,
+				'cached'       => true,
+				'cooling'      => false,
+				'stale'        => false,
+				'updated_at'   => $existing['updated_at'],
+				'etag'         => $etag,
+				'source'       => 'slim',
+			);
+		}
+
+		if ( $code < 200 || $code >= 300 ) {
+			return self::failed( 1, $code );
+		}
+
+		$raw    = self::decode_http_body( (string) wp_remote_retrieve_body( $response ) );
+		$parsed = self::parse_slim_body( $raw );
+		if ( empty( $parsed['ok'] ) || array() === $parsed['fonts'] ) {
+			$failed         = self::failed( 1, $code );
+			$failed['code'] = $code;
+			return $failed;
+		}
+
+		$parsed['etag']   = self::clean_etag( self::response_header( $response, 'etag' ) );
+		$parsed['source'] = 'slim';
+		return $parsed;
+	}
+
+	/**
+	 * Pull every page from the paginated API fallback. One failed page discards the partial list.
+	 *
+	 * @return array{ok:bool,fonts:array<int,array{name:string,fontFamily:string}>,page:int,pageTotal:int,total:int,code:int,cached:bool,cooling:bool,stale:bool,updated_at:int,source?:string}
+	 */
+	private static function fetch_paginated() {
 		$page       = 1;
 		$page_total = 1;
 		$fonts      = array();
@@ -107,6 +167,7 @@ trait WPFonts_Catalog_Sync_Trait {
 			'cooling'    => false,
 			'stale'      => false,
 			'updated_at' => 0,
+			'source'     => 'paginated',
 		);
 	}
 
@@ -138,7 +199,7 @@ trait WPFonts_Catalog_Sync_Trait {
 	}
 
 	/**
-	 * One HTTP GET. Requests this page of published fonts. The key is a header, never part of the URL.
+	 * One HTTP GET to the paginated API. Requests published fonts with gzip compression.
 	 *
 	 * @param int    $page Page number.
 	 * @param string $key  API key, or empty for an anonymous read.
@@ -156,7 +217,8 @@ trait WPFonts_Catalog_Sync_Trait {
 			self::FONTS_URL
 		);
 		$headers = array(
-			'Accept' => 'application/json',
+			'Accept'          => 'application/json',
+			'Accept-Encoding' => 'gzip',
 		);
 		if ( '' !== $key ) {
 			$headers['X-API-Key'] = $key;
@@ -166,6 +228,7 @@ trait WPFonts_Catalog_Sync_Trait {
 			array(
 				'timeout'             => self::TIMEOUT,
 				'redirection'         => 0,
+				'decompress'          => true,
 				'limit_response_size' => 2097152,
 				'headers'             => $headers,
 			)
@@ -177,12 +240,61 @@ trait WPFonts_Catalog_Sync_Trait {
 		if ( $code < 200 || $code >= 300 ) {
 			return self::failed( $page, $code );
 		}
-		$parsed = self::parse_body( (string) wp_remote_retrieve_body( $response ) );
+		$body   = self::decode_http_body( (string) wp_remote_retrieve_body( $response ) );
+		$parsed = self::parse_body( $body );
 		if ( empty( $parsed['ok'] ) ) {
 			$parsed['page'] = self::page_number( $page );
 			$parsed['code'] = $code;
 		}
 		return $parsed;
+	}
+
+	/**
+	 * Ensure gzip-encoded HTTP payloads are decoded even if a custom transport skipped decompression.
+	 *
+	 * @param string $body Raw body from wp_remote_retrieve_body().
+	 * @return string
+	 */
+	private static function decode_http_body( $body ) {
+		if ( ! is_string( $body ) || strlen( $body ) < 2 ) {
+			return '';
+		}
+		if ( "\x1f\x8b" === substr( $body, 0, 2 ) && function_exists( 'gzdecode' ) ) {
+			// phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- Guard corrupted gzip streams cleanly.
+			$decoded = @gzdecode( $body );
+			return is_string( $decoded ) ? $decoded : '';
+		}
+		return $body;
+	}
+
+	/**
+	 * Read a single HTTP response header case-insensitively.
+	 *
+	 * @param mixed  $response Response from wp_remote_get().
+	 * @param string $name     Lowercase header name.
+	 * @return string
+	 */
+	private static function response_header( $response, $name ) {
+		if ( function_exists( 'wp_remote_retrieve_header' ) ) {
+			$val = wp_remote_retrieve_header( $response, $name );
+			if ( is_string( $val ) && '' !== $val ) {
+				return $val;
+			}
+		}
+		if ( is_array( $response ) && isset( $response['headers'] ) ) {
+			$headers = $response['headers'];
+			if ( is_object( $headers ) && method_exists( $headers, 'getAll' ) ) {
+				$headers = $headers->getAll();
+			}
+			if ( is_array( $headers ) ) {
+				foreach ( $headers as $key => $val ) {
+					if ( strtolower( (string) $key ) === strtolower( $name ) && is_scalar( $val ) ) {
+						return (string) $val;
+					}
+				}
+			}
+		}
+		return '';
 	}
 
 	/**
@@ -201,11 +313,14 @@ trait WPFonts_Catalog_Sync_Trait {
 	/**
 	 * Keep the previous snapshot after a failed pull.
 	 *
-	 * @param array $failed Failed pull.
+	 * @param array      $failed   Failed pull.
+	 * @param array|null $existing Preloaded snapshot when already read.
 	 * @return array{ok:bool,fonts:array<int,array{name:string,fontFamily:string}>,page:int,pageTotal:int,total:int,code:int,cached:bool,cooling:bool,stale:bool,updated_at:int}
 	 */
-	private static function keep_or_fail( array $failed ) {
-		$existing = self::load_snapshot();
+	private static function keep_or_fail( array $failed, ?array $existing = null ) {
+		if ( null === $existing ) {
+			$existing = self::load_snapshot();
+		}
 		if ( null === $existing ) {
 			$failed['fonts'] = array();
 			return self::normalize( $failed );
@@ -221,7 +336,7 @@ trait WPFonts_Catalog_Sync_Trait {
 	}
 
 	/**
-	 * Cooldown response. No directory request.
+	 * Cooldown or coalesced in-flight response. No directory request.
 	 *
 	 * @return array{ok:bool,fonts:array<int,array{name:string,fontFamily:string}>,page:int,pageTotal:int,total:int,code:int,cached:bool,cooling:bool,stale:bool,updated_at:int}
 	 */
@@ -239,143 +354,5 @@ trait WPFonts_Catalog_Sync_Trait {
 				'cooling' => true,
 			)
 		);
-	}
-
-	/**
-	 * Read and clean the snapshot. Null when there is no usable file.
-	 *
-	 * @return array{updated_at:int,fonts:array<int,array{name:string,fontFamily:string}>}|null
-	 */
-	private static function load_snapshot() {
-		$path = self::snapshot_path();
-		if ( '' === $path || ! is_readable( $path ) ) {
-			return null;
-		}
-		$raw = self::read_file( $path );
-		if ( '' === $raw ) {
-			return null;
-		}
-		$json = json_decode( $raw, true );
-		if ( ! is_array( $json ) || ! isset( $json['fonts'] ) || ! is_array( $json['fonts'] ) ) {
-			return null;
-		}
-		$fonts = self::rows_from_stored( $json['fonts'] );
-		if ( array() === $fonts ) {
-			return null;
-		}
-		return array(
-			'updated_at' => isset( $json['updated_at'] ) ? (int) $json['updated_at'] : 0,
-			'fonts'      => $fonts,
-		);
-	}
-
-	/**
-	 * Write the snapshot atomically. Returns the unix time, or false.
-	 *
-	 * @param array<int,array{name:string,fontFamily:string}> $fonts Clean rows.
-	 * @return int|false
-	 */
-	private static function save_snapshot( array $fonts ) {
-		$path = self::snapshot_path();
-		if ( '' === $path || array() === $fonts || ! function_exists( 'wp_json_encode' ) ) {
-			return false;
-		}
-		$dir = dirname( $path );
-		if ( ! self::ensure_dir( $dir ) ) {
-			return false;
-		}
-		$updated = time();
-		$payload = array(
-			'updated_at' => $updated,
-			'fonts'      => array_values( $fonts ),
-		);
-		$flags   = JSON_UNESCAPED_UNICODE;
-		if ( defined( 'JSON_UNESCAPED_SLASHES' ) ) {
-			$flags |= JSON_UNESCAPED_SLASHES;
-		}
-		$json = wp_json_encode( $payload, $flags );
-		if ( ! is_string( $json ) || '' === $json ) {
-			return false;
-		}
-		$tmp = $path . '.tmp';
-		if ( ! self::put_file( $tmp, $json . "\n" ) ) {
-			return false;
-		}
-		if ( ! self::replace_file( $tmp, $path ) ) {
-			self::delete_file( $tmp );
-			return false;
-		}
-		return $updated;
-	}
-
-	/**
-	 * Create the uploads subdirectory.
-	 *
-	 * @param string $dir Directory.
-	 * @return bool
-	 */
-	private static function ensure_dir( $dir ) {
-		if ( is_dir( $dir ) ) {
-			return true;
-		}
-		if ( function_exists( 'wp_mkdir_p' ) ) {
-			return (bool) wp_mkdir_p( $dir );
-		}
-		// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_mkdir -- CLI tests have no wp_mkdir_p().
-		return mkdir( $dir, 0755, true );
-	}
-
-	/**
-	 * Read a local file.
-	 *
-	 * @param string $path Path.
-	 * @return string
-	 */
-	private static function read_file( $path ) {
-		// phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- Local snapshot only. WP_Filesystem may prompt for FTP during cron.
-		$raw = file_get_contents( $path );
-		return is_string( $raw ) ? $raw : '';
-	}
-
-	/**
-	 * Write a local file.
-	 *
-	 * @param string $path     Path.
-	 * @param string $contents Body.
-	 * @return bool
-	 */
-	private static function put_file( $path, $contents ) {
-		// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents -- Local snapshot only. WP_Filesystem may prompt for FTP during cron.
-		return false !== file_put_contents( $path, $contents, LOCK_EX );
-	}
-
-	/**
-	 * Replace the snapshot with the temp file.
-	 *
-	 * @param string $from Temp path.
-	 * @param string $to   Snapshot path.
-	 * @return bool
-	 */
-	private static function replace_file( $from, $to ) {
-		// phpcs:ignore WordPress.WP.AlternativeFunctions.rename_rename -- Atomic replace in the same uploads directory.
-		return rename( $from, $to );
-	}
-
-	/**
-	 * Remove a temp file.
-	 *
-	 * @param string $path Path.
-	 * @return void
-	 */
-	private static function delete_file( $path ) {
-		if ( ! is_file( $path ) ) {
-			return;
-		}
-		if ( function_exists( 'wp_delete_file' ) ) {
-			wp_delete_file( $path );
-			return;
-		}
-		// phpcs:ignore WordPress.WP.AlternativeFunctions.unlink_unlink -- CLI tests have no wp_delete_file().
-		unlink( $path );
 	}
 }

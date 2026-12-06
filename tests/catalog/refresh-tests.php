@@ -365,6 +365,10 @@ $GLOBALS['http_queue'] = array(
 	),
 );
 WPFonts_Catalog::run_bootstrap();
+$assert( array() === $GLOBALS['http_log'], 'failed bootstrap did not honor 1h exponential backoff' );
+$GLOBALS['wpfonts_test_now'] = time() + 3601;
+WPFonts_Catalog::run_bootstrap();
+unset( $GLOBALS['wpfonts_test_now'] );
 $assert( is_file( WPFONTS_CATALOG_PATH ), 'bootstrap did not write a snapshot' );
 $boot_saved = (string) file_get_contents( WPFONTS_CATALOG_PATH );
 $assert( false !== strpos( $boot_saved, 'wenfeng-ibmps' ), 'bootstrap snapshot dropped fontFamily' );
@@ -378,3 +382,25 @@ $GLOBALS['http_queue'] = array(
 WPFonts_Catalog::run_bootstrap();
 $assert( $boot_saved === (string) file_get_contents( WPFONTS_CATALOG_PATH ), 'bootstrap replaced a good snapshot' );
 $GLOBALS['wp_doing_cron'] = false;
+
+// Default SLIM_URL check without override: fetches single-file slim catalog first with gzip.
+unset( $GLOBALS['wpfonts_slim_url_override'] );
+$reset();
+$GLOBALS['http_queue'] = array(
+	array(
+		'code'    => 200,
+		'headers' => array( 'ETag' => '"slim-default-1"' ),
+		'body'    => (string) json_encode(
+			array(
+				array(
+					'name'   => 'IBM Plex 无衬线简体中文',
+					'family' => 'wenfeng-ibmps',
+				),
+			)
+		),
+	),
+);
+$slim_default = WPFonts_Catalog::refresh( true );
+$assert( ! empty( $slim_default['ok'] ) && 1 === count( $GLOBALS['http_log'] ), 'default refresh did not succeed via single-file SLIM_URL' );
+$assert( WPFonts_Catalog::SLIM_URL === $GLOBALS['http_log'][0]['url'], 'default refresh did not request SLIM_URL first' );
+$assert( 'gzip' === $GLOBALS['http_log'][0]['args']['headers']['Accept-Encoding'], 'default slim request omitted Accept-Encoding: gzip' );
