@@ -1,6 +1,6 @@
 <?php
 /**
- * WPFonts CJK frontend/editor CSS composition, enqueueing, and stack parser.
+ * WPFonts CJK frontend/editor CSS composition and enqueueing.
  *
  * @package WPFonts
  */
@@ -18,8 +18,8 @@ trait WPFonts_CJK_CSS_Trait {
 	 * fallback inserted and `!important` kept. Null reads the live stylesheet
 	 * when WordPress provides it.
 	 *
-	 * @param string|null    $global_css Global stylesheet, or null to read it.
-	 * @param array|null     $roles      Resolved families. Null reads settings.
+	 * @param string|null $global_css Global stylesheet, or null to read it.
+	 * @param array|null  $roles      Resolved families. Null reads settings.
 	 * @return string
 	 */
 	public static function frontend_css( $global_css = null, $roles = null ) {
@@ -39,7 +39,7 @@ trait WPFonts_CJK_CSS_Trait {
 	}
 
 	/**
-	 * Body, heading, and `.has-*-font-family` rules for one assignment.
+	 * Body, heading, metric-matched local `@font-face` rules, and `.has-*-font-family` rules.
 	 *
 	 * @param array  $roles      Resolved families.
 	 * @param string $global_css Global stylesheet text. May be empty.
@@ -52,11 +52,27 @@ trait WPFonts_CJK_CSS_Trait {
 		$body_override    = ! empty( $roles['body_override'] ) && '' !== $body && $body !== $fallback;
 		$heading_override = ! empty( $roles['heading_override'] ) && '' !== $heading && $heading !== $fallback;
 		$chunks           = array();
-		if ( '' !== $body && ! $body_override ) {
-			$chunks[] = ':where(body,.wp-site-blocks,.entry-content,.wp-block-post-content,.editor-styles-wrapper){font-family:' . self::quote_family( $body ) . ',sans-serif;}';
+
+		$seen_faces = array();
+		foreach ( array( $body, $heading ) as $active_family ) {
+			if ( '' === $active_family || isset( $seen_faces[ $active_family ] ) ) {
+				continue;
+			}
+			$seen_faces[ $active_family ] = true;
+			$face_rule                    = self::fallback_face_rule( $active_family );
+			if ( '' !== $face_rule ) {
+				$chunks[] = $face_rule;
+			}
 		}
-		if ( '' !== $heading && ! $heading_override ) {
-			$chunks[] = ':where(h1,h2,h3,h4,h5,h6,.wp-block-heading,.wp-block-post-title,.entry-title,.wp-block-site-title){font-family:' . self::quote_family( $heading ) . ',sans-serif;}';
+
+		$body_stack    = '' !== $body ? self::family_with_local_fallback( $body ) : '';
+		$heading_stack = '' !== $heading ? self::family_with_local_fallback( $heading ) : '';
+
+		if ( '' !== $body_stack && ! $body_override ) {
+			$chunks[] = ':where(body,.wp-site-blocks,.entry-content,.wp-block-post-content,.editor-styles-wrapper){font-family:' . $body_stack . ';}';
+		}
+		if ( '' !== $heading_stack && ! $heading_override ) {
+			$chunks[] = ':where(h1,h2,h3,h4,h5,h6,.wp-block-heading,.wp-block-post-title,.entry-title,.wp-block-site-title){font-family:' . $heading_stack . ';}';
 		}
 		if ( '' !== $fallback && is_string( $global_css ) && '' !== $global_css ) {
 			$overrides = self::has_font_family_overrides( $global_css, $fallback );
@@ -64,13 +80,12 @@ trait WPFonts_CJK_CSS_Trait {
 				$chunks[] = $overrides;
 			}
 		}
-		if ( $body_override ) {
-			$chunks[] = 'body,.wp-site-blocks,.entry-content,.wp-block-post-content,.editor-styles-wrapper{font-family:' . self::quote_family( $body ) . ',sans-serif !important;}';
+		if ( $body_override && '' !== $body_stack ) {
+			$chunks[] = 'body,.wp-site-blocks,.entry-content,.wp-block-post-content,.editor-styles-wrapper{font-family:' . $body_stack . ' !important;}';
 		}
-		if ( $heading_override ) {
-			$quoted   = self::quote_family( $heading );
-			$chunks[] = 'h1,h2,h3,h4,h5,h6,.wp-block-heading,.wp-block-post-title,.entry-title,.wp-block-site-title{font-family:' . $quoted . ',sans-serif !important;}';
-			$chunks[] = ':is(h1,h2,h3,h4,h5,h6,.wp-block-heading,.wp-block-post-title,.entry-title,.wp-block-site-title)[class*="-font-family"]{font-family:' . $quoted . ',sans-serif !important;}';
+		if ( $heading_override && '' !== $heading_stack ) {
+			$chunks[] = 'h1,h2,h3,h4,h5,h6,.wp-block-heading,.wp-block-post-title,.entry-title,.wp-block-site-title{font-family:' . $heading_stack . ' !important;}';
+			$chunks[] = ':is(h1,h2,h3,h4,h5,h6,.wp-block-heading,.wp-block-post-title,.entry-title,.wp-block-site-title)[class*="-font-family"]{font-family:' . $heading_stack . ' !important;}';
 		}
 		if ( array() === $chunks ) {
 			return '';
@@ -149,7 +164,7 @@ trait WPFonts_CJK_CSS_Trait {
 	}
 
 	/**
-	 * Editor canvas. enqueue_block_assets also runs on the front.
+	 * Editor canvas. `enqueue_block_assets` also runs on the front.
 	 *
 	 * @return void
 	 */
@@ -185,7 +200,7 @@ trait WPFonts_CJK_CSS_Trait {
 	/**
 	 * Replace preset variables in a stack with the values from the same sheet.
 	 *
-	 * @param string $value Stack, possibly with !important.
+	 * @param string $value Stack, possibly with `!important`.
 	 * @param array  $vars  Custom property name => value.
 	 * @return string
 	 */
@@ -236,157 +251,5 @@ trait WPFonts_CJK_CSS_Trait {
 			}
 		}
 		return false;
-	}
-
-	/**
-	 * Split a font stack on commas that are not inside quotes or parentheses.
-	 *
-	 * @param string $value Stack without !important.
-	 * @return string[]
-	 */
-	private static function split_stack( $value ) {
-		$parts = array();
-		$buf   = '';
-		$quote = '';
-		$depth = 0;
-		$len   = strlen( (string) $value );
-		for ( $i = 0; $i < $len; $i++ ) {
-			$ch = $value[ $i ];
-			if ( '' !== $quote ) {
-				$buf .= $ch;
-				if ( $ch === $quote && ( 0 === $i || '\\' !== $value[ $i - 1 ] ) ) {
-					$quote = '';
-				}
-				continue;
-			}
-			if ( '"' === $ch || "'" === $ch ) {
-				$quote = $ch;
-				$buf  .= $ch;
-				continue;
-			}
-			if ( '(' === $ch ) {
-				++$depth;
-				$buf .= $ch;
-				continue;
-			}
-			if ( ')' === $ch && $depth > 0 ) {
-				--$depth;
-				$buf .= $ch;
-				continue;
-			}
-			if ( ',' === $ch && 0 === $depth ) {
-				$part = trim( $buf );
-				if ( '' !== $part ) {
-					$parts[] = $part;
-				}
-				$buf = '';
-				continue;
-			}
-			$buf .= $ch;
-		}
-		$part = trim( $buf );
-		if ( '' !== $part ) {
-			$parts[] = $part;
-		}
-		return $parts;
-	}
-
-	/**
-	 * Whether this token is a generic family or a CSS-wide keyword.
-	 *
-	 * @param string $part One stack token.
-	 * @return bool
-	 */
-	private static function is_generic( $part ) {
-		$part = self::unquote( $part );
-		$part = strtolower( $part );
-		$list = array(
-			'serif',
-			'sans-serif',
-			'monospace',
-			'cursive',
-			'fantasy',
-			'system-ui',
-			'ui-serif',
-			'ui-sans-serif',
-			'ui-monospace',
-			'ui-rounded',
-			'emoji',
-			'math',
-			'fangsong',
-			'inherit',
-			'initial',
-			'unset',
-			'revert',
-			'revert-layer',
-		);
-		return in_array( $part, $list, true );
-	}
-
-	/**
-	 * Whether this token is inherit, initial, unset, or revert.
-	 *
-	 * @param string $part One stack token.
-	 * @return bool
-	 */
-	private static function is_css_wide( $part ) {
-		$part = strtolower( self::unquote( $part ) );
-		return in_array( $part, array( 'inherit', 'initial', 'unset', 'revert', 'revert-layer' ), true );
-	}
-
-	/**
-	 * Whether two tokens name the same family.
-	 *
-	 * @param string $part   One stack token.
-	 * @param string $family CSS family name, unquoted.
-	 * @return bool
-	 */
-	private static function same_family( $part, $family ) {
-		return 0 === strcasecmp( self::unquote( $part ), (string) $family );
-	}
-
-	/**
-	 * Drop one pair of matching quotes.
-	 *
-	 * @param string $part Token.
-	 * @return string
-	 */
-	private static function unquote( $part ) {
-		$part = trim( (string) $part );
-		$len  = strlen( $part );
-		if ( $len >= 2 ) {
-			$quote = $part[0];
-			if ( ( '"' === $quote || "'" === $quote ) && $part[ $len - 1 ] === $quote ) {
-				return substr( $part, 1, -1 );
-			}
-		}
-		return $part;
-	}
-
-	/**
-	 * Family name safe to place in a stylesheet, or empty.
-	 *
-	 * @param string $family Raw family.
-	 * @return string
-	 */
-	private static function safe_family( $family ) {
-		if ( ! class_exists( 'WPFonts_Library', false ) ) {
-			return '';
-		}
-		$family = WPFonts_Library::plain_family( $family );
-		if ( '' === $family || false !== strpos( $family, ',' ) ) {
-			return '';
-		}
-		return $family;
-	}
-
-	/**
-	 * Double-quoted family.
-	 *
-	 * @param string $family Safe family name.
-	 * @return string
-	 */
-	private static function quote_family( $family ) {
-		return '"' . $family . '"';
 	}
 }

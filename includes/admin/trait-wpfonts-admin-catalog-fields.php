@@ -275,12 +275,12 @@ trait WPFonts_Admin_Catalog_Fields_Trait {
 		}
 		echo '</div>';
 		echo '<p class="hint" id="wpfonts-catalog-scope" hidden>' . esc_html( $messages['loaded'] ) . '</p>';
-		$json = function_exists( 'wp_json_encode' ) ? wp_json_encode( $fonts ) : false;
+		$json = function_exists( 'wp_json_encode' ) ? wp_json_encode( $fonts, JSON_HEX_TAG | JSON_HEX_AMP ) : false;
 		if ( ! is_string( $json ) ) {
 			$json = '[]';
 		}
 		echo '<script type="application/json" id="wpfonts-catalog-data">';
-		echo $json; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- wp_json_encode() hex-encodes tags and quotes.
+		echo $json; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- JSON_HEX_TAG | JSON_HEX_AMP prevents script break-out.
 		echo '</script>';
 		echo '</div></div></div>';
 	}

@@ -49,14 +49,33 @@ trait WPFonts_Embed_Preview_Trait {
 	}
 
 	/**
+	 * Prevent reverse proxies and CDNs from caching admin-only `?wpfonts_preview=` pages.
+	 *
+	 * @return void
+	 */
+	private static function maybe_send_preview_nocache() {
+		if ( ! headers_sent() && function_exists( 'nocache_headers' ) ) {
+			nocache_headers();
+		}
+	}
+
+	/**
 	 * CSS that applies the preview face to body text for this request only.
 	 *
-	 * @param string $face CSS font-family name.
+	 * @param string $face  CSS font-family name.
+	 * @param string $token Optional catalog token for metric-matched fallback stack.
 	 * @return string
 	 */
-	private static function preview_css( $face ) {
-		$family = '"' . $face . '"';
-		return 'body{font-family:' . $family . ',-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif!important}'
+	private static function preview_css( $face, $token = '' ) {
+		$safe = WPFonts_Link::face_name( $face );
+		if ( '' === $safe ) {
+			return '';
+		}
+		$fallback = ( class_exists( 'WPFonts_CJK', false ) && method_exists( 'WPFonts_CJK', 'fallback_stack' ) )
+			? WPFonts_CJK::fallback_stack( $safe, (string) $token )
+			: '-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif';
+		$family   = '"' . $safe . '"';
+		return 'body{font-family:' . $family . ',' . $fallback . '!important}'
 			. 'h1,h2,h3,h4,h5,h6{font-family:inherit!important}';
 	}
 
@@ -83,7 +102,7 @@ trait WPFonts_Embed_Preview_Trait {
 		$cached = get_transient( $key );
 		if ( is_string( $cached ) && '' !== $cached ) {
 			$parts = explode( '|', $cached, 2 );
-			return 'ok' === $parts[0] ? $parts[1] : '';
+			return ( 'ok' === $parts[0] && isset( $parts[1] ) ) ? WPFonts_Link::face_name( $parts[1] ) : '';
 		}
 		$probe = WPFonts_Link::probe_family( $settings, $token );
 		$ttl   = 'ok' === $probe['status'] ? DAY_IN_SECONDS : 10 * MINUTE_IN_SECONDS;

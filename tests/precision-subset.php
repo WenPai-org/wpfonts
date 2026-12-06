@@ -261,14 +261,19 @@ $assert( 1 === count( $hints ) && 'https://jp.windfonts.com' === $hints[0]['href
 $assert( array() === WPFonts_Embed::resource_hints( array(), 'dns-prefetch' ), 'non-preconnect relation should not receive preconnect entry' );
 
 WPFonts_Embed::enqueue();
-$assert( 1 === count( $GLOBALS['wpfonts_enqueued'] ), 'conditional_load should enqueue only the 1 used face, got ' . count( $GLOBALS['wpfonts_enqueued'] ) );
-$assert( 0 === strpos( $GLOBALS['wpfonts_enqueued']['wpfonts-cdn'], 'https://jp.windfonts.com/subset/ddjbt/css?' ), 'used heading face was not upgraded to precision subset URL' );
+$assert( array() === $GLOBALS['wpfonts_enqueued'], '1-RTT precision subset should not enqueue redundant 2-RTT CSS, got ' . count( $GLOBALS['wpfonts_enqueued'] ) );
 
 ob_start();
+WPFonts_Embed::print_critical_subsets();
 WPFonts_Embed::print_license_note();
 $head_note = (string) ob_get_clean();
-$assert( false !== strpos( $head_note, WPFonts_Link::CDN_LICENSE_NOTE ), 'front head omitted CDN_LICENSE_NOTE when subset CSS printed' );
-$assert( false === strpos( $head_note, 'rel="preconnect"' ), 'print_license_note duplicated preconnect after wp_resource_hints already ran' );
+$assert( 1 === substr_count( $head_note, WPFonts_Link::CDN_LICENSE_NOTE ), 'front head must emit CDN_LICENSE_NOTE exactly once when 1-RTT subset prints' );
+$assert( false === strpos( $head_note, 'rel="preconnect"' ), 'print_critical_subsets/print_license_note duplicated preconnect after wp_resource_hints already ran' );
+$assert( false !== strpos( $head_note, '<link rel="preload" as="font" type="font/woff2" href="https://jp.windfonts.com/subset/ddjbt.woff2?' ), 'front head omitted 1-RTT woff2 preload link' );
+$assert( false !== strpos( $head_note, 'crossorigin fetchpriority="high">' ), '1-RTT preload link missing crossorigin fetchpriority="high"' );
+$assert( false !== strpos( $head_note, '<style id="wpfonts-critical-face">' ), 'front head omitted inline critical @font-face style' );
+$assert( false !== strpos( $head_note, 'font-family:"windfonts-ddjbt"' ), 'inline critical @font-face missing family name' );
+$assert( false !== strpos( $head_note, 'font-display:swap' ), 'inline critical @font-face missing font-display:swap' );
 
 // Unused page under conditional_load = 1 -> zero stylesheets, zero preconnect, zero license note.
 $GLOBALS['wpfonts_post_content'] = '<p>纯系统字体段落，未引用任何艺术字。</p>';
@@ -278,9 +283,11 @@ $assert( array() === WPFonts_Embed::resource_hints( array(), 'preconnect' ), 'un
 WPFonts_Embed::enqueue();
 $assert( array() === $GLOBALS['wpfonts_enqueued'], 'unused page under conditional_load still enqueued CSS' );
 
+require __DIR__ . '/precision-subset/gold-cases.php';
+
 if ( array() !== $failures ) {
 	fwrite( STDERR, implode( "\n", $failures ) . "\n" );
 	exit( 1 );
 }
 
-echo "PASS: precision subset, HMAC-SHA256 signing, 300-char fallback, locale recommendations, conditional_load, and crossorigin preconnect verified.\n";
+echo "PASS: precision subset, 1-RTT preload+@font-face, canonical cache-key parity, windfonts-subsetd HMAC compatibility, fallback, and crossorigin preconnect verified.\n";

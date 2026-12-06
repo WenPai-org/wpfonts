@@ -18,6 +18,7 @@ delete_option( 'wpfonts_api_key' );
 delete_option( 'wpfonts_subset_secret' );
 delete_option( 'wpfonts_packages' );
 delete_option( 'wpfonts_gs_slugs' );
+delete_option( 'wpfonts_usage' );
 delete_option( 'wpfonts_catalog_snapshot' );
 delete_option( 'wpfonts_catalog_etag' );
 delete_option( 'wpfonts_catalog_backoff' );

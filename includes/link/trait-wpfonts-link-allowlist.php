@@ -80,9 +80,9 @@ trait WPFonts_Link_Allowlist_Trait {
 	}
 
 	/**
-	 * Whether a URL is an https stylesheet on one of the allowlisted WindFonts hosts.
+	 * Whether a URL is an https stylesheet or signed subset WOFF2 on allowlisted WindFonts hosts.
 	 *
-	 * Allows `/api/css`, `/p/{slug}/index.css`, and signed `/subset/{slug}/css`.
+	 * Allows `/api/css`, `/p/{slug}/index.css`, `/subset/{slug}/css`, and `/subset/{slug}.woff2`.
 	 *
 	 * @param string $url Absolute URL.
 	 * @return bool
@@ -107,15 +107,24 @@ trait WPFonts_Link_Allowlist_Trait {
 		if ( ! in_array( $host, self::HOSTS, true ) ) {
 			return false;
 		}
-		$path  = isset( $parts['path'] ) ? (string) $parts['path'] : '';
-		$query = isset( $parts['query'] ) ? (string) $parts['query'] : '';
-		if ( false !== strpos( $path, '..' ) || false !== strpos( $path, '\\' ) ) {
+		$path     = isset( $parts['path'] ) ? (string) $parts['path'] : '';
+		$low_path = strtolower( $path );
+		$query    = isset( $parts['query'] ) ? (string) $parts['query'] : '';
+		if (
+			false !== strpos( $path, '..' ) ||
+			false !== strpos( $path, '\\' ) ||
+			false !== strpos( $low_path, '%2e%2e' ) ||
+			false !== strpos( $low_path, '%2f' ) ||
+			false !== strpos( $low_path, '%5c' ) ||
+			false !== strpos( $low_path, '%00' )
+		) {
 			return false;
 		}
-		$public  = '/api/css' === $path;
-		$project = (bool) preg_match( '#^/p/[a-z0-9-]+/index\.css$#', $path );
-		$subset  = self::is_subset_css_path( $path, $query );
-		if ( ! $public && ! $project && ! $subset ) {
+		$public       = '/api/css' === $path;
+		$project      = (bool) preg_match( '#^/p/[a-z0-9-]+/index\.css$#', $path );
+		$subset_css   = self::is_subset_css_path( $path, $query );
+		$subset_woff2 = self::is_subset_woff2_path( $path, $query );
+		if ( ! $public && ! $project && ! $subset_css && ! $subset_woff2 ) {
 			return false;
 		}
 		if ( '' !== $query && preg_match( '/(^|&)(api[_-]?key|key|token|authorization|secret|subset[_-]?secret)=/i', $query ) ) {
@@ -135,10 +144,21 @@ trait WPFonts_Link_Allowlist_Trait {
 		if ( ! preg_match( '#^/subset/[A-Za-z0-9_-]{1,64}/css$#', (string) $path ) ) {
 			return false;
 		}
-		if ( '' === $query ) {
+		return '' !== $query && (bool) preg_match( '/(^|&)text=[^&]+/', $query );
+	}
+
+	/**
+	 * Check whether path and query match the 1-RTT `/subset/{font_slug}.woff2` endpoint.
+	 *
+	 * @param string $path  Parsed URL path.
+	 * @param string $query Parsed URL query.
+	 * @return bool
+	 */
+	public static function is_subset_woff2_path( $path, $query ) {
+		if ( ! preg_match( '#^/subset/[A-Za-z0-9_-]{1,64}\.woff2$#', (string) $path ) ) {
 			return false;
 		}
-		return (bool) preg_match( '/(^|&)text=[^&]+/', $query );
+		return '' !== $query && (bool) preg_match( '/(^|&)text=[^&]+/', $query );
 	}
 
 	/**

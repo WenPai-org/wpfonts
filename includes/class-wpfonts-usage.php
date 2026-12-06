@@ -46,7 +46,7 @@ class WPFonts_Usage {
 	 * @return void
 	 */
 	public static function record_front() {
-		if ( isset( $_GET['wpfonts_preview'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Preview requests are not counted.
+		if ( is_admin() || isset( $_GET['wpfonts_preview'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Preview and admin requests are not counted.
 			return;
 		}
 		$settings = WPFonts_Settings::get();
@@ -101,7 +101,7 @@ class WPFonts_Usage {
 		if ( false === get_option( self::OPTION ) ) {
 			add_option( self::OPTION, $row, '', 'no' );
 		} else {
-			update_option( self::OPTION, $row );
+			update_option( self::OPTION, $row, false );
 		}
 		$secure = is_ssl();
 		$domain = defined( 'COOKIE_DOMAIN' ) && COOKIE_DOMAIN ? COOKIE_DOMAIN : '';

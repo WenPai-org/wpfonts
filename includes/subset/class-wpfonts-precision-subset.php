@@ -2,8 +2,9 @@
 /**
  * Edge precision subsetting client for headings, navigation, and display faces.
  *
- * Signs `<font>|<sorted_hex>|<exp>` with HMAC-SHA256 for `windfonts-subsetd`
- * and falls back 100% to standard static CDN CSS whenever disabled, unkeyed,
+ * Signs `<font>|<sorted_hex>|<exp>` with HMAC-SHA256 for `windfonts-subsetd`,
+ * supports 1-RTT `.woff2` preload + inline `@font-face` as well as `/subset/{slug}/css`,
+ * and falls back 100% silently to standard static CDN CSS whenever disabled, unkeyed,
  * tripped by the circuit breaker, empty, or over 300 unique codepoints.
  *
  * @package WPFonts
@@ -14,10 +15,12 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 require_once __DIR__ . '/trait-wpfonts-precision-canonical.php';
+require_once __DIR__ . '/trait-wpfonts-precision-critical.php';
 
 class WPFonts_Precision_Subset {
 
 	use WPFonts_Precision_Canonical_Trait;
+	use WPFonts_Precision_Critical_Trait;
 
 	const MAX_UNIQUE_CHARS  = 300;
 	const DEFAULT_TTL       = 86400;
@@ -110,7 +113,7 @@ class WPFonts_Precision_Subset {
 	 * Build an allowlisted signed `/subset/{font_slug}/css` URL, or empty when ineligible.
 	 *
 	 * @param array           $settings   Public settings (supplies region).
-	 * @param string          $font_slug  Font slug (`syhtcn`, `wenfeng-ddjbt`, etc.).
+	 * @param string          $font_slug  Font slug (`syhtcn`, `ddjbt`, etc.).
 	 * @param string|string[] $inputs     Heading/navigation text or HTML fragments.
 	 * @param string          $css_family Optional `@font-face` family parameter.
 	 * @param string|null     $secret     Optional explicit secret; null reads stored secret.
@@ -118,7 +121,7 @@ class WPFonts_Precision_Subset {
 	 * @return string
 	 */
 	public static function build_subset_css_url( array $settings, $font_slug, $inputs, $css_family = '', $secret = null, $exp = null ) {
-		$slug = self::clean_font_slug( $font_slug );
+		$slug = self::normalize_subset_slug( $font_slug );
 		$key  = self::resolve_secret( $secret );
 		if ( '' === $slug || '' === $key || self::is_breaker_open() || ! class_exists( 'WPFonts_Link', false ) ) {
 			return '';
@@ -162,8 +165,7 @@ class WPFonts_Precision_Subset {
 		if ( empty( $settings['precision_subset'] ) ) {
 			return array( 'url' => $static, 'mode' => 'static', 'count' => $canon['count'], 'license_note' => $note );
 		}
-		$slug       = WPFonts_Link::package_cdn_norm( $family_token );
-		$slug       = '' !== $slug ? $slug : self::clean_font_slug( $family_token );
+		$slug       = self::normalize_subset_slug( $family_token );
 		$fam        = '' !== trim( (string) $css_family ) ? $css_family : $family_token;
 		$subset_url = self::build_subset_css_url( $settings, $slug, $canon['text'], $fam, $secret, $exp );
 		if ( '' === $subset_url ) {
@@ -183,7 +185,7 @@ class WPFonts_Precision_Subset {
 	}
 
 	/**
-	 * Collect heading, title, and navigation strings from front-end HTML.
+	 * Collect heading, title, and navigation strings from front-end HTML (excluding `#wpadminbar`).
 	 *
 	 * @param string $html Post and template HTML.
 	 * @return string[]
@@ -196,9 +198,12 @@ class WPFonts_Precision_Subset {
 		if ( function_exists( 'is_singular' ) && is_singular() && function_exists( 'get_the_title' ) ) {
 			$texts[] = (string) get_the_title();
 		}
-		if ( is_string( $html ) && '' !== $html && preg_match_all( '#<(h[1-6]|nav)\b[^>]*>.*?</\1>#is', $html, $matches ) ) {
-			foreach ( $matches[0] as $fragment ) {
-				$texts[] = $fragment;
+		if ( is_string( $html ) && '' !== $html ) {
+			$clean_html = self::strip_non_content_blocks( $html );
+			if ( '' !== $clean_html && preg_match_all( '#<(h[1-6]|nav)\b[^>]*>.*?</\1>#is', $clean_html, $matches ) ) {
+				foreach ( $matches[0] as $fragment ) {
+					$texts[] = $fragment;
+				}
 			}
 		}
 		if ( function_exists( 'apply_filters' ) ) {

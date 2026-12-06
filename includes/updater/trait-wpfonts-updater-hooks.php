@@ -294,12 +294,16 @@ trait WPFonts_Updater_Hooks_Trait {
 	 * @return false|object|array
 	 */
 	private function local_fallback_plugin_info( $default ) {
-		if ( ! defined( 'WP_PLUGIN_DIR' ) ) {
-			return $default;
+		$plugin_path = defined( 'WP_PLUGIN_DIR' )
+			? rtrim( (string) WP_PLUGIN_DIR, '/\\' ) . '/' . $this->plugin_file
+			: '';
+		if ( '' === $plugin_path || ! is_readable( $plugin_path ) ) {
+			$local = dirname( dirname( __DIR__ ) ) . '/wpfonts.php';
+			if ( is_readable( $local ) ) {
+				$plugin_path = $local;
+			}
 		}
-
-		$plugin_path = rtrim( (string) WP_PLUGIN_DIR, '/\\' ) . '/' . $this->plugin_file;
-		if ( ! is_readable( $plugin_path ) ) {
+		if ( '' === $plugin_path || ! is_readable( $plugin_path ) ) {
 			return $default;
 		}
 

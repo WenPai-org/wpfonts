@@ -12,6 +12,30 @@ if ( ! defined( 'ABSPATH' ) ) {
 trait WPFonts_Link_Embed_Probe_Trait {
 
 	/**
+	 * Per-request probe memo preventing duplicate HTTP GETs to the same stylesheet URL.
+	 *
+	 * @var array<string, array{status:string,face:string}>
+	 */
+	private static $probe_memo = array();
+
+	/**
+	 * Consecutive network transport failures in the current PHP request.
+	 *
+	 * @var int
+	 */
+	private static $probe_timeouts = 0;
+
+	/**
+	 * Reset in-memory stylesheet probe cache (used by CLI tests).
+	 *
+	 * @return void
+	 */
+	public static function reset_probe_cache() {
+		self::$probe_memo     = array();
+		self::$probe_timeouts = 0;
+	}
+
+	/**
 	 * Project slug, or empty.
 	 *
 	 * @param array $settings Settings row.
@@ -45,9 +69,6 @@ trait WPFonts_Link_Embed_Probe_Trait {
 
 	/**
 	 * Candidate stylesheet URL. Empty only when the host cannot be built.
-	 *
-	 * A public URL without a font short name is still returned so the admin
-	 * can explain it. embed_url() refuses to print that URL on the front.
 	 *
 	 * @param array $settings Settings row.
 	 * @return string
@@ -87,13 +108,7 @@ trait WPFonts_Link_Embed_Probe_Trait {
 	}
 
 	/**
-	 * Stylesheet URLs to print when the CDN is on.
-	 *
-	 * When `conditional_load` is off (default), or when called without page
-	 * context (editor / admin summary), every confirmed stylesheet is returned.
-	 * When `conditional_load` is on and page context (`$html` / `$globals`) is
-	 * supplied, only families referenced by CJK site roles, markup, or active
-	 * styles are included.
+	 * Stylesheet URLs to print when the CDN is on (deduplicated by URL and family token).
 	 *
 	 * @param array  $settings Saved public settings.
 	 * @param string $html     Post and template HTML, or empty.
@@ -107,12 +122,14 @@ trait WPFonts_Link_Embed_Probe_Trait {
 
 		$filter_unused = ! empty( $settings['conditional_load'] ) && func_num_args() >= 2;
 		$urls          = array();
+		$seen_families = array();
 		$primary       = self::embed_url( $settings );
+		$slug          = self::project_slug( $settings );
+		$primary_tok   = ( '' === $slug ) ? self::family( $settings ) : '';
+
 		if ( '' !== $primary ) {
 			$keep_primary = true;
 			if ( $filter_unused ) {
-				$slug         = self::project_slug( $settings );
-				$primary_tok  = ( '' === $slug ) ? self::family( $settings ) : '';
 				$primary_face = isset( $settings['css_face'] ) ? (string) $settings['css_face'] : '';
 				if ( '' !== $primary_tok || '' !== $primary_face ) {
 					$keep_primary = self::is_family_used( $primary_tok, $primary_face, $settings, $html, $globals );
@@ -120,12 +137,18 @@ trait WPFonts_Link_Embed_Probe_Trait {
 			}
 			if ( $keep_primary ) {
 				$urls[] = $primary;
+				if ( '' !== $primary_tok && 0 === strpos( $primary_tok, 'wenfeng-' ) ) {
+					$seen_families[ $primary_tok ] = true;
+				}
 			}
 		}
 
 		if ( class_exists( 'WPFonts_Settings', false ) ) {
 			foreach ( WPFonts_Settings::confirmed_faces( $settings ) as $face ) {
-				$face_tok = isset( $face['family'] ) ? (string) $face['family'] : '';
+				$face_tok = isset( $face['family'] ) ? strtolower( (string) $face['family'] ) : '';
+				if ( '' === $face_tok || isset( $seen_families[ $face_tok ] ) ) {
+					continue;
+				}
 				$face_css = isset( $face['css_face'] ) ? (string) $face['css_face'] : '';
 				if ( $filter_unused && ! self::is_family_used( $face_tok, $face_css, $settings, $html, $globals ) ) {
 					continue;
@@ -135,7 +158,8 @@ trait WPFonts_Link_Embed_Probe_Trait {
 				if ( '' === $url || ! self::is_allowlisted( $url ) || in_array( $url, $urls, true ) ) {
 					continue;
 				}
-				$urls[] = $url;
+				$seen_families[ $face_tok ] = true;
+				$urls[]                     = $url;
 			}
 		}
 		return $urls;
@@ -143,9 +167,6 @@ trait WPFonts_Link_Embed_Probe_Trait {
 
 	/**
 	 * Copyable embed: license comment, preconnect, then the stylesheet.
-	 *
-	 * Empty when the URL is not an allowlisted CDN stylesheet. The host is
-	 * taken from that URL, so preconnect cannot point anywhere else.
 	 *
 	 * @param string $url Stylesheet URL.
 	 * @return string
@@ -161,9 +182,9 @@ trait WPFonts_Link_Embed_Probe_Trait {
 	}
 
 	/**
-	 * https origin for an allowlisted stylesheet, or empty.
+	 * https origin for an allowlisted stylesheet or `.woff2` resource, or empty.
 	 *
-	 * @param string $url Stylesheet URL.
+	 * @param string $url Stylesheet or `.woff2` URL.
 	 * @return string
 	 */
 	public static function preconnect_origin( $url ) {
@@ -188,10 +209,7 @@ trait WPFonts_Link_Embed_Probe_Trait {
 	 * @return string
 	 */
 	public static function embed_url( array $settings ) {
-		if ( empty( $settings['cdn_enabled'] ) ) {
-			return '';
-		}
-		if ( ! self::has_target( $settings ) ) {
+		if ( empty( $settings['cdn_enabled'] ) || ! self::has_target( $settings ) ) {
 			return '';
 		}
 		$css_status = isset( $settings['css_status'] ) ? (string) $settings['css_status'] : '';
@@ -225,37 +243,73 @@ trait WPFonts_Link_Embed_Probe_Trait {
 	}
 
 	/**
-	 * GET one allowlisted stylesheet.
+	 * Guarded GET of one allowlisted stylesheet with request memo, in-flight lock, and timeout circuit.
 	 *
 	 * @param string $url Absolute URL.
 	 * @return array{status:string,face:string}
 	 */
 	private static function probe_url( $url ) {
-		if ( ! self::is_allowlisted( $url ) || ! function_exists( 'wp_remote_get' ) ) {
-			return array(
-				'status' => 'unchecked',
-				'face'   => '',
-			);
-		}
-		$response = wp_remote_get(
-			$url,
-			array(
-				'timeout'             => 6,
-				'redirection'         => 0,
-				'limit_response_size' => 65536,
-				'headers'             => array(
-					'Accept' => 'text/css',
-				),
-			)
+		$unchecked = array(
+			'status' => 'unchecked',
+			'face'   => '',
 		);
-		if ( is_wp_error( $response ) ) {
-			return array(
-				'status' => 'unchecked',
-				'face'   => '',
+		if ( ! self::is_allowlisted( $url ) || ! function_exists( 'wp_remote_get' ) ) {
+			return $unchecked;
+		}
+		if ( defined( 'WP_HTTP_BLOCK_EXTERNAL' ) && WP_HTTP_BLOCK_EXTERNAL ) {
+			return $unchecked;
+		}
+		if ( isset( self::$probe_memo[ $url ] ) ) {
+			return self::$probe_memo[ $url ];
+		}
+		if ( self::$probe_timeouts >= 2 ) {
+			return $unchecked;
+		}
+
+		$lock_key = 'wpfonts_probe_lock_' . substr( md5( $url ), 0, 16 );
+		$has_lock = function_exists( 'get_transient' ) && function_exists( 'set_transient' );
+		if ( $has_lock ) {
+			if ( '1' === (string) get_transient( $lock_key ) ) {
+				return $unchecked;
+			}
+			set_transient( $lock_key, '1', 15 );
+		}
+
+		try {
+			$response = wp_remote_get(
+				$url,
+				array(
+					'timeout'             => 4,
+					'redirection'         => 0,
+					'limit_response_size' => 65536,
+					'headers'             => array(
+						'Accept' => 'text/css',
+					),
+				)
 			);
+		} finally {
+			if ( $has_lock ) {
+				if ( function_exists( 'delete_transient' ) ) {
+					delete_transient( $lock_key );
+				} else {
+					set_transient( $lock_key, '0', 1 );
+				}
+			}
+		}
+
+		if ( is_wp_error( $response ) ) {
+			++self::$probe_timeouts;
+			return $unchecked;
 		}
 		$code = function_exists( 'wp_remote_retrieve_response_code' ) ? (int) wp_remote_retrieve_response_code( $response ) : 0;
-		$body = function_exists( 'wp_remote_retrieve_body' ) ? (string) wp_remote_retrieve_body( $response ) : '';
-		return self::interpret_stylesheet( $code, $body );
+		if ( 0 === $code ) {
+			++self::$probe_timeouts;
+			return $unchecked;
+		}
+		self::$probe_timeouts     = 0;
+		$body                     = function_exists( 'wp_remote_retrieve_body' ) ? (string) wp_remote_retrieve_body( $response ) : '';
+		$result                   = self::interpret_stylesheet( $code, $body );
+		self::$probe_memo[ $url ] = $result;
+		return $result;
 	}
 }
