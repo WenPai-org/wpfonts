@@ -58,14 +58,19 @@ trait WPFonts_Admin_Hooks_Trait {
 		$settings   = WPFonts_Settings::get();
 		$cdn_on     = ! empty( $settings['cdn_enabled'] );
 		$region     = WPFonts_Link::region( isset( $settings['region'] ) ? $settings['region'] : 'cn' );
-		$host       = WPFonts_Link::host( $region );
+		$host       = WPFonts_Link::host( $region, $settings );
 		$node_names = array(
-			'cn' => __( '中国大陆', 'wpfonts' ),
-			'hk' => __( '中国香港', 'wpfonts' ),
-			'en' => __( '国际', 'wpfonts' ),
-			'jp' => __( '日本', 'wpfonts' ),
+			'cn'   => __( '中国大陆', 'wpfonts' ),
+			'hk'   => __( '中国香港', 'wpfonts' ),
+			'en'   => __( '国际', 'wpfonts' ),
+			'jp'   => __( '日本', 'wpfonts' ),
+			'auto' => __( '智能全球双线', 'wpfonts' ),
+			'pro'  => __( '商业高速专线', 'wpfonts' ),
 		);
-		$node_label = isset( $node_names[ $region ] ) ? $node_names[ $region ] . '（' . $host . '）' : $host;
+		$custom     = WPFonts_Link::clean_custom_host( isset( $settings['custom_cdn_host'] ) ? $settings['custom_cdn_host'] : '' );
+		$node_label = '' !== $custom
+			? __( '自定义域名', 'wpfonts' ) . '（' . $host . '）'
+			: ( isset( $node_names[ $region ] ) ? $node_names[ $region ] . '（' . $host . '）' : $host );
 
 		$cloud_count = count( WPFonts_Link::front_stylesheets( $settings ) );
 		$pkg_count   = 0;
@@ -216,6 +221,13 @@ trait WPFonts_Admin_Hooks_Trait {
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only screen selector.
 		$tab = isset( $_GET['tab'] ) ? sanitize_key( wp_unslash( $_GET['tab'] ) ) : 'overview';
 		if ( 'settings' === $tab ) {
+			wp_enqueue_script(
+				'wpfonts-line-probe',
+				WPFONTS_DIR_URL . 'assets/js/wpfonts-admin-parts/03-line-probe.js',
+				array( 'wpfonts-admin' ),
+				WPFONTS_VERSION,
+				true
+			);
 			wp_localize_script(
 				'wpfonts-admin',
 				'wpfontsCatalog',

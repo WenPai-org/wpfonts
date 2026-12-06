@@ -84,10 +84,11 @@ trait WPFonts_Link_Allowlist_Trait {
 	 *
 	 * Allows `/api/css`, `/p/{slug}/index.css`, `/subset/{slug}/css`, and `/subset/{slug}.woff2`.
 	 *
-	 * @param string $url Absolute URL.
+	 * @param string     $url      Absolute URL.
+	 * @param array|null $settings Optional public settings row (may supply validated custom_cdn_host).
 	 * @return bool
 	 */
-	public static function is_allowlisted( $url ) {
+	public static function is_allowlisted( $url, $settings = null ) {
 		$raw = (string) $url;
 		if ( '' === $raw || 1 === preg_match( '/[\x00-\x20\x7F<>"\']/', $raw ) ) {
 			return false;
@@ -104,7 +105,7 @@ trait WPFonts_Link_Allowlist_Trait {
 			return false;
 		}
 		$host = strtolower( (string) $parts['host'] );
-		if ( ! in_array( $host, self::HOSTS, true ) ) {
+		if ( ! in_array( $host, self::allowed_hosts( $settings ), true ) ) {
 			return false;
 		}
 		$path     = isset( $parts['path'] ) ? (string) $parts['path'] : '';
@@ -131,6 +132,18 @@ trait WPFonts_Link_Allowlist_Trait {
 			return false;
 		}
 		return true;
+	}
+
+	/**
+	 * Check whether `$url` is a strict `https://{host}/...` allowlisted URL (never relative).
+	 *
+	 * @param string     $url      Candidate URL.
+	 * @param array|null $settings Optional public settings row.
+	 * @return bool
+	 */
+	public static function is_https_absolute_url( $url, $settings = null ) {
+		$raw = (string) $url;
+		return 0 === strpos( strtolower( $raw ), 'https://' ) && self::is_allowlisted( $raw, $settings );
 	}
 
 	/**
@@ -253,6 +266,9 @@ trait WPFonts_Link_Allowlist_Trait {
 		$next     = array(
 			'cdn_enabled'      => ( isset( $input['cdn_enabled'] ) && '1' === (string) $input['cdn_enabled'] ) ? 1 : 0,
 			'region'           => self::region( $advanced && isset( $input['region'] ) ? $input['region'] : ( isset( $prev['region'] ) ? $prev['region'] : '' ) ),
+			'custom_cdn_host'  => $advanced && array_key_exists( 'custom_cdn_host', $input )
+				? self::clean_custom_host( $input['custom_cdn_host'] )
+				: ( isset( $prev['custom_cdn_host'] ) ? self::clean_custom_host( $prev['custom_cdn_host'] ) : '' ),
 			'subset'           => self::subset( $advanced && isset( $input['subset'] ) ? $input['subset'] : ( isset( $prev['subset'] ) ? $prev['subset'] : '' ) ),
 			'project_slug'     => isset( $prev['project_slug'] ) ? self::token( $prev['project_slug'], 64 ) : '',
 			'family'           => isset( $prev['family'] ) ? self::token( $prev['family'], 80 ) : '',

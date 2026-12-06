@@ -134,10 +134,10 @@ class WPFonts_Precision_Subset {
 		$sig   = self::sign( $slug, $canon['hex'], $ts, $key );
 		$fam   = '' !== trim( (string) $css_family ) ? WPFonts_Link::face_name( $css_family ) : $slug;
 		$fam   = '' !== $fam ? $fam : $slug;
-		$host  = WPFonts_Link::host( isset( $settings['region'] ) ? $settings['region'] : 'cn' );
+		$host  = WPFonts_Link::host( isset( $settings['region'] ) ? $settings['region'] : 'cn', $settings );
 		$query = 'text=' . rawurlencode( $canon['text'] ) . '&family=' . rawurlencode( $fam ) . '&sig=' . rawurlencode( $sig ) . '&exp=' . rawurlencode( (string) $ts );
 		$url   = 'https://' . $host . '/subset/' . rawurlencode( $slug ) . '/css?' . $query;
-		return WPFonts_Link::is_allowlisted( $url ) ? $url : '';
+		return WPFonts_Link::is_allowlisted( $url, $settings ) ? $url : '';
 	}
 
 	/**
@@ -159,7 +159,7 @@ class WPFonts_Precision_Subset {
 			return array( 'url' => '', 'mode' => 'none', 'count' => 0, 'license_note' => $note, 'license_attr' => $attr );
 		}
 		$static = WPFonts_Link::family_stylesheet_url( $settings, $family_token, $subset_override );
-		if ( '' === $static || ! WPFonts_Link::is_allowlisted( $static ) ) {
+		if ( '' === $static || ! WPFonts_Link::is_allowlisted( $static, $settings ) ) {
 			return array( 'url' => '', 'mode' => 'none', 'count' => 0, 'license_note' => $note, 'license_attr' => $attr );
 		}
 		$canon = self::canonicalize( $inputs, true );

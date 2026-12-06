@@ -55,17 +55,6 @@ trait WPFonts_Link_Specimens_Trait {
 	}
 
 	/**
-	 * Hostname for a region id.
-	 *
-	 * @param mixed $region Region id.
-	 * @return string
-	 */
-	public static function host( $region ) {
-		$region = self::region( $region );
-		return self::HOSTS[ $region ];
-	}
-
-	/**
 	 * Lowercase short after wenfeng- for a package id.
 	 *
 	 * wenfeng-xxzt stays xxzt. The CSS id and the install id stay

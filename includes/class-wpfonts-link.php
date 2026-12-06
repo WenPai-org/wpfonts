@@ -2,7 +2,8 @@
 /**
  * Allowlisted Windfonts stylesheet URLs.
  *
- * Public CSS is https://{cn|hk|en|jp}.windfonts.com/api/css . The live API
+ * Public CSS is https://{cn|hk|en|jp|cdn|pro}.windfonts.com/api/css (or an
+ * allowlisted enterprise custom CNAME). The live API
  * returns JSON, not CSS, unless family is set, so a font short name or a
  * project slug is required before the front prints a link. The API key is
  * never read here.
@@ -18,12 +19,14 @@ if ( ! defined( 'ABSPATH' ) ) {
  * Builds and checks stylesheet URLs.
  */
 
+require_once __DIR__ . '/link/trait-wpfonts-link-hosts.php';
 require_once __DIR__ . '/link/trait-wpfonts-link-specimens.php';
 require_once __DIR__ . '/link/trait-wpfonts-link-allowlist.php';
 require_once __DIR__ . '/link/trait-wpfonts-link-embed-probe.php';
 
 class WPFonts_Link {
 
+	use WPFonts_Link_Hosts_Trait;
 	use WPFonts_Link_Specimens_Trait;
 	use WPFonts_Link_Allowlist_Trait;
 	use WPFonts_Link_Embed_Probe_Trait;
@@ -34,11 +37,20 @@ class WPFonts_Link {
 	 * @var array<string, string>
 	 */
 	const HOSTS = array(
-		'cn' => 'cn.windfonts.com',
-		'hk' => 'hk.windfonts.com',
-		'en' => 'en.windfonts.com',
-		'jp' => 'jp.windfonts.com',
+		'cn'   => 'cn.windfonts.com',
+		'hk'   => 'hk.windfonts.com',
+		'en'   => 'en.windfonts.com',
+		'jp'   => 'jp.windfonts.com',
+		'auto' => 'cdn.windfonts.com',
+		'pro'  => 'pro.windfonts.com',
 	);
+
+	/**
+	 * Built-in region ids enabled by default for the browser speed probe in Stage 1.
+	 *
+	 * @var string[]
+	 */
+	const DEFAULT_ENABLED_PROBE_REGIONS = array( 'cn', 'hk', 'en', 'jp' );
 
 	/**
 	 * Subset ids the public CSS API accepts.

@@ -278,6 +278,8 @@ trait WPFonts_Admin_Shell_Trait {
 			self::notice( 'bad', __( '刚才填写的 Key 没有保存。请到文风重新复制 Key。', 'wpfonts' ) );
 		} elseif ( 'subset_rejected' === $note ) {
 			self::notice( 'bad', __( '刚才填写的子集签发密钥格式有误，没有保存。请核对后再试。', 'wpfonts' ) );
+		} elseif ( 'custom_host_rejected' === $note ) {
+			self::notice( 'bad', __( '自定义域名格式无效，请填写不含路径、端口与内网后缀的公网域名。', 'wpfonts' ) );
 		}
 		if ( 'reset' === self::query_key( 'wpfonts_breaker', '' ) ) {
 			self::notice( 'ok', __( '已恢复子集服务连接尝试。', 'wpfonts' ) );

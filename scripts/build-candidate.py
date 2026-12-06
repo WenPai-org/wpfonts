@@ -17,8 +17,11 @@ RUNTIME_FILES = {'wpfonts.php', 'index.php', 'license.txt', 'readme.txt', 'unins
 REQUIRED_RUNTIME_PATHS = (
     MAIN_FILE,
     'data/catalog-allowlist.json',
+    'includes/link/trait-wpfonts-link-hosts.php',
     'includes/subset/class-wpfonts-precision-subset.php',
     'includes/admin/trait-wpfonts-admin-v2-fields.php',
+    'assets/js/wpfonts-admin-parts/03-line-probe.js',
+    'assets/js/wpfonts-async-css.js',
 )
 FORBIDDEN_PREFIXES = (
     "lib/plugin-update-checker/",

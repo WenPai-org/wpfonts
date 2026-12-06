@@ -36,7 +36,8 @@ trait WPFonts_Admin_Preview_Status_Trait {
 				}
 			}
 		}
-		$out = array();
+		$official = array_merge( $settings, array( 'custom_cdn_host' => '' ) );
+		$out      = array();
 		foreach ( $fonts as $font ) {
 			if ( ! is_array( $font ) || empty( $font['fontFamily'] ) ) {
 				continue;
@@ -50,7 +51,7 @@ trait WPFonts_Admin_Preview_Status_Trait {
 				$row['cssFace'] = $map[ $token ];
 			}
 			if ( class_exists( 'WPFonts_Link', false ) ) {
-				$url = WPFonts_Link::family_stylesheet_url( $settings, $token, isset( $settings['subset'] ) ? $settings['subset'] : '' );
+				$url = WPFonts_Link::family_stylesheet_url( $official, $token, isset( $official['subset'] ) ? $official['subset'] : '' );
 				if ( '' !== $url && WPFonts_Link::is_allowlisted( $url ) ) {
 					$row['cssUrl'] = $url;
 				}
@@ -141,9 +142,10 @@ trait WPFonts_Admin_Preview_Status_Trait {
 			return;
 		}
 		$settings = WPFonts_Settings::get();
+		$official = array_merge( $settings, array( 'custom_cdn_host' => '' ) );
 		$seen     = array();
 		foreach ( WPFonts_Settings::confirmed_faces( $settings ) as $face ) {
-			$url = WPFonts_Link::family_stylesheet_url( $settings, $face['family'], $face['subset'] );
+			$url = WPFonts_Link::family_stylesheet_url( $official, $face['family'], $face['subset'] );
 			if ( '' === $url || ! WPFonts_Link::is_allowlisted( $url ) || isset( $seen[ $url ] ) ) {
 				continue;
 			}
@@ -253,10 +255,10 @@ trait WPFonts_Admin_Preview_Status_Trait {
 		$css_status = isset( $settings['css_status'] ) ? (string) $settings['css_status'] : '';
 		if ( 'css_missing' === $state || 'missing' === $css_status ) {
 			self::notice( 'bad', __( '这条地址打不开，前台不会加载。换个字体，或改字符范围后再保存。', 'wpfonts' ) );
-			self::echo_embed_code( $url );
+			self::echo_embed_code( $url, $settings );
 			return;
 		}
-		self::echo_embed_code( $url );
+		self::echo_embed_code( $url, $settings );
 		$front_loads = '' !== WPFonts_Link::embed_url( $settings );
 		if ( $front_loads && 'ok' === $css_status ) {
 			echo '<p class="hint is-ok">' . esc_html__( '前台会加载这一条。链接中没有 API Key。', 'wpfonts' ) . '</p>';
@@ -287,11 +289,12 @@ trait WPFonts_Admin_Preview_Status_Trait {
 	/**
 	 * The copyable embed. License comment, preconnect, then the stylesheet.
 	 *
-	 * @param string $url Stylesheet URL.
+	 * @param string $url      Stylesheet URL.
+	 * @param array  $settings Optional public settings row.
 	 * @return void
 	 */
-	private static function echo_embed_code( $url ) {
-		$snippet = WPFonts_Link::embed_snippet( $url );
+	private static function echo_embed_code( $url, array $settings = array() ) {
+		$snippet = WPFonts_Link::embed_snippet( $url, $settings );
 		if ( '' === $snippet ) {
 			return;
 		}
@@ -322,7 +325,7 @@ trait WPFonts_Admin_Preview_Status_Trait {
 				isset( $face['family'] ) ? $face['family'] : '',
 				isset( $face['subset'] ) ? $face['subset'] : ''
 			);
-			if ( '' === $furl || ! WPFonts_Link::is_allowlisted( $furl ) ) {
+			if ( '' === $furl || ! WPFonts_Link::is_allowlisted( $furl, $settings ) ) {
 				continue;
 			}
 			$label = '' !== (string) ( $face['name'] ?? '' ) ? (string) $face['name'] : (string) $face['family'];

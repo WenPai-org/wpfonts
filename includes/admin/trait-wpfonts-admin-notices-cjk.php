@@ -36,7 +36,7 @@ trait WPFonts_Admin_Notices_CJK_Trait {
 		);
 		self::help_card(
 			__( '文风云', 'wpfonts' ),
-			__( '默认关闭。开启并保存后，每条已确认的文风云字体各加一条样式链接。服务器只有 cn.windfonts.com、hk.windfonts.com 和 en.windfonts.com。网页中不会出现 API Key。', 'wpfonts' )
+			__( '默认关闭。开启并保存后，每条已确认的文风云字体各加一条样式链接，可选中国大陆、中国香港、国际、日本、智能全球双线、商业高速专线或已绑定的企业自定义域名。网页中不会出现 API Key。', 'wpfonts' )
 		);
 		self::help_card(
 			__( '文风字体包', 'wpfonts' ),

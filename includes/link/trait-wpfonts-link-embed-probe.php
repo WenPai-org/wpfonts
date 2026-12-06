@@ -74,7 +74,7 @@ trait WPFonts_Link_Embed_Probe_Trait {
 	 * @return string
 	 */
 	public static function stylesheet_url( array $settings ) {
-		$host = self::host( isset( $settings['region'] ) ? $settings['region'] : 'cn' );
+		$host = self::host( isset( $settings['region'] ) ? $settings['region'] : 'cn', $settings );
 		$slug = self::project_slug( $settings );
 		if ( '' !== $slug ) {
 			return 'https://' . $host . '/p/' . rawurlencode( $slug ) . '/index.css';
@@ -102,7 +102,7 @@ trait WPFonts_Link_Embed_Probe_Trait {
 		if ( '' === $token || 0 !== strpos( $token, 'wenfeng-' ) ) {
 			return '';
 		}
-		$host   = self::host( isset( $settings['region'] ) ? $settings['region'] : 'cn' );
+		$host   = self::host( isset( $settings['region'] ) ? $settings['region'] : 'cn', $settings );
 		$subset = self::subset( '' !== (string) $subset ? $subset : ( isset( $settings['subset'] ) ? $settings['subset'] : 'zh-common' ) );
 		return 'https://' . $host . '/api/css?family=' . rawurlencode( $token ) . '&subset=' . rawurlencode( $subset );
 	}
@@ -155,7 +155,7 @@ trait WPFonts_Link_Embed_Probe_Trait {
 				}
 				$subset = isset( $face['subset'] ) ? (string) $face['subset'] : '';
 				$url    = self::family_stylesheet_url( $settings, $face_tok, $subset );
-				if ( '' === $url || ! self::is_allowlisted( $url ) || in_array( $url, $urls, true ) ) {
+				if ( '' === $url || ! self::is_allowlisted( $url, $settings ) || in_array( $url, $urls, true ) ) {
 					continue;
 				}
 				$seen_families[ $face_tok ] = true;
@@ -168,27 +168,30 @@ trait WPFonts_Link_Embed_Probe_Trait {
 	/**
 	 * Copyable embed: license comment, preconnect, then the stylesheet.
 	 *
-	 * @param string $url Stylesheet URL.
+	 * @param string     $url      Stylesheet URL.
+	 * @param array|null $settings Optional public settings row.
 	 * @return string
 	 */
-	public static function embed_snippet( $url ) {
-		$origin = self::preconnect_origin( $url );
+	public static function embed_snippet( $url, $settings = null ) {
+		$origin = self::preconnect_origin( $url, $settings );
 		if ( '' === $origin ) {
 			return '';
 		}
+		$cross = self::needs_crossorigin_stylesheet( $url, $settings ) ? 'crossorigin="anonymous" ' : '';
 		return self::CDN_LICENSE_NOTE . "\n"
 			. '<link rel="preconnect" href="' . $origin . '" crossorigin>' . "\n"
-			. '<link rel="stylesheet" href="' . $url . '" ' . self::CDN_LICENSE_ATTR . '>'; // phpcs:ignore WordPress.WP.EnqueuedResources.NonEnqueuedStylesheet -- Copyable preview text. The front enqueues this URL.
+			. '<link rel="stylesheet" href="' . $url . '" ' . $cross . self::CDN_LICENSE_ATTR . '>'; // phpcs:ignore WordPress.WP.EnqueuedResources.NonEnqueuedStylesheet -- Copyable preview text. The front enqueues this URL.
 	}
 
 	/**
 	 * https origin for an allowlisted stylesheet or `.woff2` resource, or empty.
 	 *
-	 * @param string $url Stylesheet or `.woff2` URL.
+	 * @param string     $url      Stylesheet or `.woff2` URL.
+	 * @param array|null $settings Optional public settings row.
 	 * @return string
 	 */
-	public static function preconnect_origin( $url ) {
-		if ( ! self::is_allowlisted( $url ) ) {
+	public static function preconnect_origin( $url, $settings = null ) {
+		if ( ! self::is_allowlisted( $url, $settings ) ) {
 			return '';
 		}
 		$parts = parse_url( (string) $url ); // phpcs:ignore WordPress.WP.AlternativeFunctions.parse_url_parse_url -- Same shape as is_allowlisted(). The CLI test has no WordPress.
@@ -196,7 +199,7 @@ trait WPFonts_Link_Embed_Probe_Trait {
 			return '';
 		}
 		$host = strtolower( (string) $parts['host'] );
-		if ( ! in_array( $host, self::HOSTS, true ) ) {
+		if ( ! in_array( $host, self::allowed_hosts( $settings ), true ) ) {
 			return '';
 		}
 		return 'https://' . $host;
@@ -217,7 +220,7 @@ trait WPFonts_Link_Embed_Probe_Trait {
 			return '';
 		}
 		$url = self::stylesheet_url( $settings );
-		return self::is_allowlisted( $url ) ? $url : '';
+		return self::is_allowlisted( $url, $settings ) ? $url : '';
 	}
 
 	/**
@@ -227,7 +230,7 @@ trait WPFonts_Link_Embed_Probe_Trait {
 	 * @return array{status:string,face:string}
 	 */
 	public static function probe_stylesheet( array $settings ) {
-		return self::probe_url( self::stylesheet_url( $settings ) );
+		return self::probe_url( self::stylesheet_url( $settings ), $settings );
 	}
 
 	/**
@@ -239,21 +242,41 @@ trait WPFonts_Link_Embed_Probe_Trait {
 	 * @return array{status:string,face:string}
 	 */
 	public static function probe_family( array $settings, $family, $subset = '' ) {
-		return self::probe_url( self::family_stylesheet_url( $settings, $family, $subset ) );
+		return self::probe_url( self::family_stylesheet_url( $settings, $family, $subset ), $settings );
 	}
 
 	/**
-	 * Guarded GET of one allowlisted stylesheet with request memo, in-flight lock, and timeout circuit.
+	 * Guarded GET of one allowlisted stylesheet with SSRF protection, memo, lock, and timeout circuit.
 	 *
-	 * @param string $url Absolute URL.
+	 * Non-official custom CNAME hosts strictly require `wp_safe_remote_get()` with
+	 * `'redirection' => 0` and `'reject_unsafe_urls' => true` to block DNS rebinding and intranet SSRF.
+	 *
+	 * @param string     $url      Absolute URL.
+	 * @param array|null $settings Optional public settings row.
 	 * @return array{status:string,face:string}
 	 */
-	private static function probe_url( $url ) {
+	public static function probe_url( $url, $settings = null ) {
 		$unchecked = array(
 			'status' => 'unchecked',
 			'face'   => '',
 		);
-		if ( ! self::is_allowlisted( $url ) || ! function_exists( 'wp_remote_get' ) ) {
+		if ( null === $settings && class_exists( 'WPFonts_Settings', false ) && function_exists( 'get_option' ) ) {
+			$settings = WPFonts_Settings::get();
+		}
+		if ( ! self::is_allowlisted( $url, $settings ) ) {
+			return $unchecked;
+		}
+		$parts = parse_url( (string) $url ); // phpcs:ignore WordPress.WP.AlternativeFunctions.parse_url_parse_url -- CLI test compatibility.
+		$host  = ( is_array( $parts ) && ! empty( $parts['host'] ) ) ? strtolower( (string) $parts['host'] ) : '';
+		if ( '' === $host ) {
+			return $unchecked;
+		}
+		$is_official = self::is_official_host( $host );
+		$has_safe    = function_exists( 'wp_safe_remote_get' );
+		if ( ! $is_official && ! $has_safe ) {
+			return $unchecked;
+		}
+		if ( ! $has_safe && ! function_exists( 'wp_remote_get' ) ) {
 			return $unchecked;
 		}
 		if ( defined( 'WP_HTTP_BLOCK_EXTERNAL' ) && WP_HTTP_BLOCK_EXTERNAL ) {
@@ -275,18 +298,20 @@ trait WPFonts_Link_Embed_Probe_Trait {
 			set_transient( $lock_key, '1', 15 );
 		}
 
+		$http_args = array(
+			'timeout'             => 4,
+			'redirection'         => 0,
+			'reject_unsafe_urls'  => true,
+			'limit_response_size' => 65536,
+			'headers'             => array(
+				'Accept' => 'text/css',
+			),
+		);
+
 		try {
-			$response = wp_remote_get(
-				$url,
-				array(
-					'timeout'             => 4,
-					'redirection'         => 0,
-					'limit_response_size' => 65536,
-					'headers'             => array(
-						'Accept' => 'text/css',
-					),
-				)
-			);
+			$response = $has_safe
+				? wp_safe_remote_get( $url, $http_args )
+				: wp_remote_get( $url, $http_args );
 		} finally {
 			if ( $has_lock ) {
 				if ( function_exists( 'delete_transient' ) ) {

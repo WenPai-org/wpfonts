@@ -12,6 +12,57 @@ if ( ! defined( 'ABSPATH' ) ) {
 trait WPFonts_Admin_V2_Fields_Trait {
 
 	/**
+	 * Lightweight browser-side latency probe toolbar rendered inside the `region` field.
+	 *
+	 * Only probes enabled built-in WindFonts CDN lines; never touches `custom_cdn_host`.
+	 *
+	 * @return string
+	 */
+	private static function line_probe_html() {
+		$lines = class_exists( 'WPFonts_Link', false ) ? WPFonts_Link::probe_lines() : array();
+		$json  = function_exists( 'wp_json_encode' ) ? wp_json_encode( $lines ) : json_encode( $lines ); // phpcs:ignore WordPress.WP.AlternativeFunctions.json_encode_json_encode -- Fallback in bare CLI tests.
+		if ( ! is_string( $json ) ) {
+			$json = '[]';
+		}
+		return '<div class="wpfonts-line-probe" id="wpfonts-line-probe"'
+			. ' data-lines="' . esc_attr( $json ) . '"'
+			. ' data-busy="' . esc_attr__( '正在测试已启用线路延迟…', 'wpfonts' ) . '"'
+			. ' data-fail="' . esc_attr__( '暂时无法完成线路测速，请稍后再试。', 'wpfonts' ) . '"'
+			. ' data-fastest="' . esc_attr__( '最快：%s', 'wpfonts' ) . '"'
+			. ' data-apply-tpl="' . esc_attr__( '选用最快线路（%s）', 'wpfonts' ) . '"'
+			. ' data-applied="' . esc_attr__( '已选中 %s，点击底部「保存设置」后生效。', 'wpfonts' ) . '">'
+			. '<div class="wpfonts-line-probe__actions">'
+			. '<button type="button" class="btn btn-secondary btn-sm" id="wpfonts-line-probe-btn">' . esc_html__( '测试各线路延迟', 'wpfonts' ) . '</button>'
+			. '<button type="button" class="btn btn-ghost btn-sm" id="wpfonts-line-probe-apply" hidden>' . esc_html__( '选用最快线路', 'wpfonts' ) . '</button>'
+			. '</div>'
+			. '<p class="hint wpfonts-line-probe__status" id="wpfonts-line-probe-status" role="status" aria-live="polite" hidden></p>'
+			. '</div>';
+	}
+
+	/**
+	 * Optional enterprise custom CNAME field (`custom_cdn_host`, advanced mode only).
+	 *
+	 * @param array $settings Public settings.
+	 * @return void
+	 */
+	private static function render_custom_cdn_field( array $settings ) {
+		$html = self::schema_field_html( 'custom_cdn_host' );
+		if ( '' !== $html ) {
+			echo $html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped by Wenpai_Admin_Settings::field_html().
+			return;
+		}
+		$val = isset( $settings['custom_cdn_host'] ) ? (string) $settings['custom_cdn_host'] : '';
+		echo '<div class="field" id="wpfonts-custom-cdn-field"';
+		self::cdn_depends();
+		echo '>';
+		echo '<label class="field-label" for="wpfonts-custom-cdn-host">' . esc_html__( '企业自定义域名', 'wpfonts' ) . '</label>';
+		echo '<div class="field-ctl">';
+		echo '<input type="text" id="wpfonts-custom-cdn-host" name="wpfonts_settings[custom_cdn_host]" value="' . esc_attr( $val ) . '" placeholder="fonts.example.com" autocomplete="off" spellcheck="false">';
+		echo '<p class="hint">' . esc_html__( '选填。仅支持已在文风控制台绑定并解析的纯 HTTPS 域名（不含路径或端口），留空则使用上方区域线路。', 'wpfonts' ) . '</p>';
+		echo '</div></div>';
+	}
+
+	/**
 	 * Lightweight single-line suggestion when a `zh_CN` site picked `wenfeng-syhtcjk`.
 	 *
 	 * Never shown on `zh_TW`, `zh_HK`, `ja`, or non-Simplified locales, and never

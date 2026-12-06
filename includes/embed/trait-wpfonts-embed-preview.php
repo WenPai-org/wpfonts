@@ -42,7 +42,7 @@ trait WPFonts_Embed_Preview_Trait {
 	private static function preview_url( array $settings, $token ) {
 		$subset = isset( $settings['subset'] ) ? (string) $settings['subset'] : 'zh-common';
 		$url    = WPFonts_Link::family_stylesheet_url( $settings, $token, $subset );
-		if ( '' === $url || ! WPFonts_Link::is_allowlisted( $url ) ) {
+		if ( '' === $url || ! WPFonts_Link::is_allowlisted( $url, $settings ) ) {
 			return '';
 		}
 		return $url;

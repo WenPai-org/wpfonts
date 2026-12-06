@@ -3,9 +3,9 @@
  * Front 1-RTT critical font preload, stylesheet enqueue, and `wp_resource_hints` preconnect.
  *
  * Emits 1-RTT `<link rel="preload" as="font" type="font/woff2" ... crossorigin fetchpriority="high">`
- * + inline `<style id="wpfonts-critical-face">` for eligible heading/navigation subsets, falls back
- * 100% silently to static CDN CSS otherwise, deduplicates `preconnect` with `crossorigin` per active
- * origin, and preserves `WPFonts_Link::CDN_LICENSE_NOTE`.
+ * + inline `<style id="wpfonts-critical-face">` (strictly absolute `https://` URLs) for eligible
+ * heading/navigation subsets, supports `pro` `crossorigin="anonymous"` and CSP-safe optional
+ * async stylesheet loading (`wpfonts_async_stylesheet`), and preserves `WPFonts_Link::CDN_LICENSE_NOTE`.
  *
  * @package WPFonts
  */
@@ -40,6 +40,13 @@ class WPFonts_Embed {
 	private static $license_printed = false;
 
 	/**
+	 * True when 1-RTT critical subset preloads are active on the current page.
+	 *
+	 * @var bool
+	 */
+	private static $critical_active = false;
+
+	/**
 	 * Hook the front 1-RTT head preload, enqueue, and resource hints.
 	 *
 	 * @return void
@@ -56,13 +63,14 @@ class WPFonts_Embed {
 	}
 
 	/**
-	 * Reset per-request resource-hint and license tracking (used by unit tests).
+	 * Reset per-request resource-hint, license, and critical tracking (used by unit tests).
 	 *
 	 * @return void
 	 */
 	public static function reset_hints() {
 		self::$hinted_origins  = array();
 		self::$license_printed = false;
+		self::$critical_active = false;
 	}
 
 	/**
@@ -78,13 +86,13 @@ class WPFonts_Embed {
 			return $urls;
 		}
 		$settings = WPFonts_Settings::get();
-		$needed   = self::active_origins( self::active_page_urls( $settings ) );
+		$needed   = self::active_origins( self::active_page_urls( $settings ), $settings );
 		$out      = array();
 		$emitted  = array();
 
 		foreach ( $urls as $entry ) {
 			$norm = self::normalize_hint_origin( $entry );
-			if ( '' !== $norm && self::is_windfonts_origin( $norm ) ) {
+			if ( '' !== $norm && self::is_windfonts_origin( $norm, $settings ) ) {
 				if ( ! isset( $needed[ $norm ] ) || isset( $emitted[ $norm ] ) ) {
 					continue;
 				}
@@ -161,6 +169,9 @@ class WPFonts_Embed {
 		$seen_urls = array();
 		$seen_css  = array();
 		foreach ( $plan['critical'] as $item ) {
+			if ( ! is_array( $item ) || ! self::is_safe_critical_item( $item, $settings ) ) {
+				continue;
+			}
 			$u = $item['url'];
 			if ( ! isset( $seen_urls[ $u ] ) ) {
 				$seen_urls[ $u ] = true;
@@ -172,21 +183,25 @@ class WPFonts_Embed {
 				$faces[]                       = $item['face_css'];
 			}
 		}
+		if ( array() === $preloads || array() === $faces ) {
+			return;
+		}
+		self::$critical_active = true;
 
 		if ( ! self::$license_printed ) {
 			echo "\n" . WPFonts_Link::CDN_LICENSE_NOTE . "\n"; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Fixed license comment.
 			self::$license_printed = true;
 		}
-		foreach ( array_keys( self::active_origins( $urls ) ) as $origin ) {
+		foreach ( array_keys( self::active_origins( $urls, $settings ) ) as $origin ) {
 			if ( empty( self::$hinted_origins[ $origin ] ) ) {
 				self::$hinted_origins[ $origin ] = true;
 				echo '<link rel="preconnect" href="' . esc_url( $origin ) . '" crossorigin>' . "\n"; // phpcs:ignore WordPress.WP.EnqueuedResources.NonEnqueuedStylesheet -- Fallback when wp_resource_hints was skipped.
 			}
 		}
 		foreach ( $preloads as $preload_html ) {
-			echo $preload_html . "\n"; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Allowlisted URL escaped inside build_critical_preload_and_face().
+			echo $preload_html . "\n"; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Allowlisted absolute https URL escaped inside build_critical_preload_and_face().
 		}
-		echo '<style id="wpfonts-critical-face">' . WPFonts_Link::CDN_CSS_LICENSE_NOTE . implode( '', $faces ) . '</style>' . "\n"; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Fixed CSS bang comment and sanitized @font-face declarations with allowlisted URLs.
+		echo '<style id="wpfonts-critical-face">' . WPFonts_Link::CDN_CSS_LICENSE_NOTE . implode( '', $faces ) . '</style>' . "\n"; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Fixed CSS bang comment and sanitized @font-face declarations with allowlisted absolute https URLs.
 	}
 
 	/**
@@ -199,7 +214,7 @@ class WPFonts_Embed {
 			return;
 		}
 		$settings = WPFonts_Settings::get();
-		$origins  = self::active_origins( self::active_page_urls( $settings ) );
+		$origins  = self::active_origins( self::active_page_urls( $settings ), $settings );
 		if ( array() === $origins ) {
 			return;
 		}
@@ -218,21 +233,23 @@ class WPFonts_Embed {
 	/**
 	 * Enqueue active WindFonts stylesheets (static or fallback) on public views.
 	 *
-	 * Faces already served via 1-RTT `print_critical_subsets()` skip external CSS enqueueing.
-	 *
 	 * @return void
 	 */
 	public static function enqueue() {
 		if ( is_admin() ) {
 			return;
 		}
-		$settings = WPFonts_Settings::get();
-		$plan     = self::resolve_front_plan( $settings );
-		$urls     = $plan['stylesheets'];
-		$total    = count( $urls );
+		$settings              = WPFonts_Settings::get();
+		$plan                  = self::resolve_front_plan( $settings );
+		self::$critical_active = ! empty( $plan['critical'] );
+		$urls                  = $plan['stylesheets'];
+		$total                 = count( $urls );
 		for ( $index = 0; $index < $total; $index++ ) {
 			$handle = ( 0 === $index ) ? 'wpfonts-cdn' : 'wpfonts-cdn-' . $index;
 			wp_enqueue_style( $handle, $urls[ $index ], array(), null ); // phpcs:ignore WordPress.WP.EnqueuedResourceParameters.MissingVersion -- Allowlisted URL must stay free of ver query arg.
+			if ( self::$critical_active && function_exists( 'apply_filters' ) && apply_filters( 'wpfonts_async_stylesheet', false, $handle, $settings ) ) {
+				self::enqueue_async_css_helper();
+			}
 		}
 		$token = self::preview_request();
 		if ( '' !== $token ) {
@@ -254,7 +271,7 @@ class WPFonts_Embed {
 	}
 
 	/**
-	 * Attach minifier-safe `data-windfonts-license` attribute to enqueued Windfonts stylesheets.
+	 * Attach license attribute, `pro` `crossorigin="anonymous"`, and optional CSP-safe async loading.
 	 *
 	 * @param string $html   Rendered `<link>` HTML tag from WordPress.
 	 * @param string $handle Enqueued stylesheet handle.
@@ -267,25 +284,52 @@ class WPFonts_Embed {
 		if ( ! is_string( $html ) || '' === $html ) {
 			return $html;
 		}
-		$handle = (string) $handle;
-		$is_cdn = (
-			'wpfonts-cdn' === $handle ||
-			0 === strpos( $handle, 'wpfonts-cdn-' ) ||
-			'wpfonts-preview' === $handle ||
-			0 === strpos( $handle, 'wpfonts-catalog-' )
-		);
+		$handle   = (string) $handle;
+		$is_front = ( 'wpfonts-cdn' === $handle || 0 === strpos( $handle, 'wpfonts-cdn-' ) );
+		$is_cdn   = $is_front || 'wpfonts-preview' === $handle || 0 === strpos( $handle, 'wpfonts-catalog-' );
 		if ( ! $is_cdn ) {
 			return $html;
 		}
+		$settings   = ( class_exists( 'WPFonts_Settings', false ) && method_exists( 'WPFonts_Settings', 'get' ) ) ? WPFonts_Settings::get() : array();
 		$clean_href = trim( html_entity_decode( (string) $href, ENT_QUOTES, 'UTF-8' ) );
-		if ( '' === $clean_href || ! WPFonts_Link::is_allowlisted( $clean_href ) ) {
+		if ( '' === $clean_href || ! WPFonts_Link::is_allowlisted( $clean_href, $settings ) ) {
 			return $html;
 		}
-		if ( false !== stripos( $html, 'data-windfonts-license=' ) ) {
+		$extras = array();
+		if ( WPFonts_Link::needs_crossorigin_stylesheet( $clean_href, $settings ) && false === stripos( $html, 'crossorigin' ) ) {
+			$extras[] = 'crossorigin="anonymous"';
+		}
+		if ( false === stripos( $html, 'data-windfonts-license=' ) ) {
+			$extras[] = WPFonts_Link::CDN_LICENSE_ATTR;
+		}
+		if ( array() !== $extras ) {
+			$extra_str = implode( ' ', $extras );
+			$out       = preg_replace( '/<link\b/i', '<link ' . $extra_str, $html, 1 );
+			if ( is_string( $out ) ) {
+				$html = $out;
+			}
+		}
+		if ( ! $is_front || is_admin() || ! self::has_critical_preload( $settings ) ) {
 			return $html;
 		}
-		$out = preg_replace( '/<link\b/i', '<link ' . WPFonts_Link::CDN_LICENSE_ATTR, $html, 1 );
-		return is_string( $out ) ? $out : $html;
+		$async = function_exists( 'apply_filters' ) ? (bool) apply_filters( 'wpfonts_async_stylesheet', false, $handle, $settings ) : false;
+		if ( ! $async ) {
+			return $html;
+		}
+		self::enqueue_async_css_helper();
+		$trail    = ( "\n" === substr( $html, -1 ) ) ? "\n" : '';
+		$sync_tag = trim( (string) preg_replace( '/\s+onload=(["\']).*?\1/i', '', $html ) );
+		$async_el = $sync_tag;
+		if ( 1 === preg_match( '/\bmedia=(["\'])[^"\']*\1/i', $async_el ) ) {
+			$async_el = (string) preg_replace( '/\bmedia=(["\'])[^"\']*\1/i', 'media="print"', $async_el, 1 );
+		} else {
+			$async_el = (string) preg_replace( '/(<link\b)/i', '$1 media="print"', $async_el, 1 );
+		}
+		$out_async = preg_replace( '/<link\b/i', '<link data-wpfonts-async-css="1"', $async_el, 1 );
+		if ( is_string( $out_async ) ) {
+			$async_el = $out_async;
+		}
+		return $async_el . '<noscript>' . $sync_tag . '</noscript>' . $trail;
 	}
 }
 

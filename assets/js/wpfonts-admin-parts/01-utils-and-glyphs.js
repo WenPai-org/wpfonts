@@ -10,11 +10,11 @@
 	}
 
 	function allowedCss(url) {
-		return /^https:\/\/(?:cn|hk|en)\.windfonts\.com\/api\/css\?family=wenfeng-[a-z0-9-]+&subset=(?:en|zh-common|zh|full)$/.test(url || "");
+		return /^https:\/\/(?:cn|hk|en|jp|cdn|pro)\.windfonts\.com\/api\/css\?family=wenfeng-[a-z0-9-]+&subset=(?:en|zh-common|zh|full)$/.test(url || "");
 	}
 
 	function allowedSpecimen(url) {
-		return /^https:\/\/(?:cn|hk|en)\.windfonts\.com\/fonts-packages\/[a-z0-9-]+\/preview\/(?:preview|card|og|fontpreview)\.(?:webp|png)$/.test(url || "");
+		return /^https:\/\/(?:cn|hk|en|jp|cdn|pro)\.windfonts\.com\/fonts-packages\/[a-z0-9-]+\/preview\/(?:preview|card|og|fontpreview)\.(?:webp|png)$/.test(url || "");
 	}
 
 	function allowedLicense(url) {

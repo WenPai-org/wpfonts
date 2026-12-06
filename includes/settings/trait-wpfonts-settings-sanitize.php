@@ -66,6 +66,7 @@ trait WPFonts_Settings_Sanitize_Trait {
 		$settings['conditional_load'] = empty( $input['conditional_load'] ) ? 0 : 1;
 		$settings['precision_subset'] = empty( $input['precision_subset'] ) ? 0 : 1;
 		$settings['region']           = WPFonts_Link::region( isset( $input['region'] ) ? $input['region'] : 'cn' );
+		$settings['custom_cdn_host']  = WPFonts_Link::clean_custom_host( isset( $input['custom_cdn_host'] ) ? $input['custom_cdn_host'] : '' );
 		$settings['subset']           = WPFonts_Link::subset( isset( $input['subset'] ) ? $input['subset'] : 'zh-common' );
 		$settings['project_slug']     = WPFonts_Link::token( isset( $input['project_slug'] ) ? $input['project_slug'] : '', 64 );
 		$settings['family']           = WPFonts_Link::token( isset( $input['family'] ) ? $input['family'] : '', 80 );
@@ -104,6 +105,9 @@ trait WPFonts_Settings_Sanitize_Trait {
 		}
 		$surface = isset( $input['surface'] ) ? (string) $input['surface'] : 'simple';
 		$next    = WPFonts_Link::merge_public( $prev, $input, $surface );
+		if ( 'advanced' === $surface && isset( $input['custom_cdn_host'] ) && '' !== trim( (string) $input['custom_cdn_host'] ) && '' === $next['custom_cdn_host'] ) {
+			self::note( 'custom_host_rejected' );
+		}
 		$key     = self::api_key();
 		$changed = false;
 

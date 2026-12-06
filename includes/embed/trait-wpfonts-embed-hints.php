@@ -119,13 +119,14 @@ trait WPFonts_Embed_Hints_Trait {
 	/**
 	 * Ordered unique allowlisted `https://{host}` origins from active URLs.
 	 *
-	 * @param string[] $urls Active URLs.
+	 * @param string[]   $urls     Active URLs.
+	 * @param array|null $settings Optional public settings row.
 	 * @return array<string, bool>
 	 */
-	private static function active_origins( array $urls ) {
+	private static function active_origins( array $urls, $settings = null ) {
 		$origins = array();
 		foreach ( $urls as $url ) {
-			$origin = WPFonts_Link::preconnect_origin( $url );
+			$origin = WPFonts_Link::preconnect_origin( $url, $settings );
 			if ( '' !== $origin ) {
 				$origins[ $origin ] = true;
 			}
@@ -151,14 +152,67 @@ trait WPFonts_Embed_Hints_Trait {
 	}
 
 	/**
-	 * Whether a normalized origin belongs to `WPFonts_Link::HOSTS`.
+	 * Whether a normalized origin belongs to `WPFonts_Link::HOSTS` or configured custom_cdn_host.
 	 *
-	 * @param string $origin Normalized `scheme://host`.
+	 * @param string     $origin   Normalized `scheme://host`.
+	 * @param array|null $settings Optional public settings row.
 	 * @return bool
 	 */
-	private static function is_windfonts_origin( $origin ) {
+	private static function is_windfonts_origin( $origin, $settings = null ) {
 		$host = (string) preg_replace( '#^https?://#', '', $origin );
-		return in_array( $host, WPFonts_Link::HOSTS, true );
+		return in_array( $host, WPFonts_Link::allowed_hosts( $settings ), true );
+	}
+
+	/**
+	 * Check that a critical item strictly uses `https://{host}/...` absolute URLs (never relative).
+	 *
+	 * @param array $item     Built critical item (`url`, `preload_html`, `face_css`).
+	 * @param array $settings Public settings row.
+	 * @return bool
+	 */
+	public static function is_safe_critical_item( array $item, array $settings = array() ) {
+		$url     = isset( $item['url'] ) ? (string) $item['url'] : '';
+		$preload = isset( $item['preload_html'] ) ? (string) $item['preload_html'] : '';
+		$css     = isset( $item['face_css'] ) ? (string) $item['face_css'] : '';
+		if ( '' === $url || '' === $preload || '' === $css || ! WPFonts_Link::is_https_absolute_url( $url, $settings ) ) {
+			return false;
+		}
+		if ( false === strpos( $preload, 'href="https://' ) || false !== strpos( $preload, 'href="/' ) ) {
+			return false;
+		}
+		if ( 1 === preg_match( '/url\(\s*[\'"]?(?:\/|http:|\\.\\.?\/)/i', $css ) || false === strpos( $css, "url('https://" ) ) {
+			return false;
+		}
+		return true;
+	}
+
+	/**
+	 * Whether 1-RTT critical subsets are active on the current page.
+	 *
+	 * @param array $settings Public settings row.
+	 * @return bool
+	 */
+	private static function has_critical_preload( array $settings ) {
+		if ( self::$critical_active ) {
+			return true;
+		}
+		if ( empty( $settings['precision_subset'] ) ) {
+			return false;
+		}
+		$plan = self::resolve_front_plan( $settings );
+		return ! empty( $plan['critical'] );
+	}
+
+	/**
+	 * Enqueue external CSP-friendly stylesheet promotion script (zero inline `onload`).
+	 *
+	 * @return void
+	 */
+	private static function enqueue_async_css_helper() {
+		if ( function_exists( 'wp_enqueue_script' ) && defined( 'WPFONTS_DIR_URL' ) ) {
+			$ver = defined( 'WPFONTS_VERSION' ) ? WPFONTS_VERSION : null;
+			wp_enqueue_script( 'wpfonts-async-css', WPFONTS_DIR_URL . 'assets/js/wpfonts-async-css.js', array(), $ver, true );
+		}
 	}
 
 	/**

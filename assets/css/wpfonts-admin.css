@@ -288,3 +288,21 @@ body.wenpai-ui-page .wenpai-app .wpfonts-catalog-list .choice input[type="checkb
 .wenpai-app .wpfonts-subset-secret .hint {
 	margin-top: 0;
 }
+
+.wenpai-app .wpfonts-line-probe {
+	margin-top: var(--wenpai-space-3);
+	display: grid;
+	gap: var(--wenpai-space-2);
+}
+
+.wenpai-app .wpfonts-line-probe__actions {
+	display: flex;
+	align-items: center;
+	flex-wrap: wrap;
+	gap: var(--wenpai-space-2);
+}
+
+.wenpai-app .wpfonts-line-probe__status {
+	margin: 0;
+	font-weight: var(--wenpai-weight-regular);
+}

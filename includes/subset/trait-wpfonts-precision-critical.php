@@ -118,7 +118,7 @@ trait WPFonts_Precision_Critical_Trait {
 			'unicode_range' => '',
 		);
 		$prepared = self::prepare_subset_woff2( $settings, $font_slug, $inputs, $secret, $exp, (bool) $vertical );
-		if ( '' === $prepared['url'] || ! class_exists( 'WPFonts_Link', false ) ) {
+		if ( '' === $prepared['url'] || ! class_exists( 'WPFonts_Link', false ) || ! WPFonts_Link::is_https_absolute_url( $prepared['url'], $settings ) ) {
 			$empty['count'] = $prepared['count'];
 			return $empty;
 		}
@@ -228,13 +228,13 @@ trait WPFonts_Precision_Critical_Trait {
 		}
 		$ts    = ( null !== $exp && (int) $exp > 0 ) ? (int) $exp : self::default_exp();
 		$sig   = self::sign( $slug, $canon['hex'], $ts, $key );
-		$host  = WPFonts_Link::host( isset( $settings['region'] ) ? $settings['region'] : 'cn' );
+		$host  = WPFonts_Link::host( isset( $settings['region'] ) ? $settings['region'] : 'cn', $settings );
 		$query = 'text=' . rawurlencode( $canon['text'] ) . '&exp=' . rawurlencode( (string) $ts ) . '&sig=' . rawurlencode( $sig );
 		if ( $vertical ) {
 			$query .= '&vertical=1';
 		}
 		$url = 'https://' . $host . '/subset/' . rawurlencode( $slug ) . '.woff2?' . $query;
-		if ( ! WPFonts_Link::is_allowlisted( $url ) ) {
+		if ( ! WPFonts_Link::is_https_absolute_url( $url, $settings ) ) {
 			return $empty;
 		}
 		return array(

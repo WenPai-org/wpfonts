@@ -29,6 +29,7 @@ trait WPFonts_Settings_Read_Trait {
 		return array(
 			'cdn_enabled'      => 0,
 			'region'           => 'cn',
+			'custom_cdn_host'  => '',
 			'subset'           => 'zh-common',
 			'project_slug'     => '',
 			'family'           => '',
@@ -63,6 +64,7 @@ trait WPFonts_Settings_Read_Trait {
 		$settings['conditional_load'] = empty( $settings['conditional_load'] ) ? 0 : 1;
 		$settings['precision_subset'] = empty( $settings['precision_subset'] ) ? 0 : 1;
 		$settings['region']           = WPFonts_Link::region( $settings['region'] );
+		$settings['custom_cdn_host']  = WPFonts_Link::clean_custom_host( isset( $settings['custom_cdn_host'] ) ? $settings['custom_cdn_host'] : '' );
 		$settings['subset']           = WPFonts_Link::subset( $settings['subset'] );
 		$settings['project_slug']     = WPFonts_Link::token( $settings['project_slug'], 64 );
 		$settings['family']           = WPFonts_Link::token( $settings['family'], 80 );
