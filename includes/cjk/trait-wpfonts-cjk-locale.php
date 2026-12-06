@@ -151,6 +151,28 @@ trait WPFonts_CJK_Locale_Trait {
 	}
 
 	/**
+	 * Whether the admin screen should show the one-line `wenfeng-syhtcn` tip.
+	 *
+	 * Triggers strictly on Simplified Chinese locales (`zh_CN`, `zh_Hans`, etc.)
+	 * when `wenfeng-syhtcjk` is currently selected, and never on `zh_TW`, `zh_HK`,
+	 * `ja`, or non-Simplified locales.
+	 *
+	 * @param array|null $settings Public settings row. Null reads stored settings.
+	 * @param string     $locale   Optional locale override.
+	 * @return bool
+	 */
+	public static function should_suggest_syhtcn( $settings = null, $locale = '' ) {
+		if ( 'wenfeng-syhtcn' !== self::recommended_sans_token( $locale ) ) {
+			return false;
+		}
+		if ( ! is_array( $settings ) ) {
+			$settings = class_exists( 'WPFonts_Settings', false ) ? WPFonts_Settings::get() : array();
+		}
+		$selected = self::collect_configured_tokens( $settings );
+		return in_array( 'wenfeng-syhtcjk', $selected, true );
+	}
+
+	/**
 	 * Resolve an explicit or runtime WordPress locale string.
 	 *
 	 * @param string $locale Explicit locale, or empty.
@@ -180,6 +202,13 @@ trait WPFonts_CJK_Locale_Trait {
 		$tokens = array();
 		if ( ! empty( $settings['family'] ) && is_string( $settings['family'] ) ) {
 			$tokens[] = strtolower( trim( $settings['family'] ) );
+		}
+		if ( ! empty( $settings['families'] ) && is_array( $settings['families'] ) ) {
+			foreach ( $settings['families'] as $item ) {
+				if ( is_string( $item ) && '' !== trim( $item ) ) {
+					$tokens[] = strtolower( trim( $item ) );
+				}
+			}
 		}
 		if ( class_exists( 'WPFonts_Settings', false ) ) {
 			foreach ( WPFonts_Settings::saved_faces( $settings ) as $face ) {

@@ -15,8 +15,10 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 require_once __DIR__ . '/admin/trait-wpfonts-admin-hooks.php';
 require_once __DIR__ . '/admin/trait-wpfonts-admin-shell.php';
+require_once __DIR__ . '/admin/trait-wpfonts-admin-tools.php';
 require_once __DIR__ . '/admin/trait-wpfonts-admin-notices-cjk.php';
 require_once __DIR__ . '/admin/trait-wpfonts-admin-catalog-fields.php';
+require_once __DIR__ . '/admin/trait-wpfonts-admin-v2-fields.php';
 require_once __DIR__ . '/admin/trait-wpfonts-admin-preview-status.php';
 require_once __DIR__ . '/admin/trait-wpfonts-admin-packages-actions.php';
 
@@ -24,8 +26,10 @@ class WPFonts_Admin {
 
 	use WPFonts_Admin_Hooks_Trait;
 	use WPFonts_Admin_Shell_Trait;
+	use WPFonts_Admin_Tools_Trait;
 	use WPFonts_Admin_Notices_CJK_Trait;
 	use WPFonts_Admin_Catalog_Fields_Trait;
+	use WPFonts_Admin_V2_Fields_Trait;
 	use WPFonts_Admin_Preview_Status_Trait;
 	use WPFonts_Admin_Packages_Actions_Trait;
 
@@ -39,6 +43,7 @@ class WPFonts_Admin {
 		add_action( 'admin_init', array( __CLASS__, 'register_settings' ) );
 		add_action( 'admin_enqueue_scripts', array( __CLASS__, 'enqueue' ) );
 		add_action( 'admin_post_wpfonts_recheck', array( __CLASS__, 'recheck' ) );
+		add_action( 'admin_post_wpfonts_reset_breaker', array( __CLASS__, 'reset_breaker' ) );
 		add_action( 'wp_ajax_wpfonts_catalog', array( __CLASS__, 'ajax_catalog' ) );
 		add_action( 'admin_post_wpfonts_install_package', array( __CLASS__, 'install_package' ) );
 		add_action( 'admin_post_wpfonts_package_toggle', array( __CLASS__, 'toggle_package' ) );

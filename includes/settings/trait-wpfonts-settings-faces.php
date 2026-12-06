@@ -224,4 +224,72 @@ trait WPFonts_Settings_Faces_Trait {
 		}
 		return $out;
 	}
+
+	/**
+	 * Apply explicit user click on the `wenfeng-syhtcjk` -> `wenfeng-syhtcn` tip.
+	 *
+	 * Never runs unless `switch_syhtcn=1` was explicitly posted.
+	 *
+	 * @param array $prev  Saved public settings.
+	 * @param array $input Submitted form input.
+	 * @return array Updated form input.
+	 */
+	private static function apply_syhtcn_switch( array $prev, array $input ) {
+		$cur_fam = array_key_exists( 'family', $input ) ? (string) $input['family'] : ( isset( $prev['family'] ) ? (string) $prev['family'] : '' );
+		if ( 'wenfeng-syhtcjk' === strtolower( trim( $cur_fam ) ) ) {
+			$input['family'] = 'wenfeng-syhtcn';
+		}
+		if ( isset( $input['families'] ) && is_array( $input['families'] ) ) {
+			foreach ( $input['families'] as $idx => $token ) {
+				if ( 'wenfeng-syhtcjk' === strtolower( trim( (string) $token ) ) ) {
+					$input['families'][ $idx ] = 'wenfeng-syhtcn';
+				}
+			}
+		}
+		$cjk_keys = array( 'cjk_fallback', 'cjk_body', 'cjk_heading' );
+		if ( empty( $input['cjk_form'] ) ) {
+			foreach ( $cjk_keys as $ck ) {
+				if ( isset( $prev[ $ck ] ) && 'cloud:wenfeng-syhtcjk' === strtolower( (string) $prev[ $ck ] ) ) {
+					$input['cjk_form'] = '1';
+					foreach ( $cjk_keys as $copy_k ) {
+						$input[ $copy_k ] = isset( $prev[ $copy_k ] ) ? (string) $prev[ $copy_k ] : '';
+					}
+					break;
+				}
+			}
+		}
+		foreach ( $cjk_keys as $ck ) {
+			if ( isset( $input[ $ck ] ) && 'cloud:wenfeng-syhtcjk' === strtolower( trim( (string) $input[ $ck ] ) ) ) {
+				$input[ $ck ] = 'cloud:wenfeng-syhtcn';
+			}
+		}
+		return $input;
+	}
+
+	/**
+	 * Swap `wenfeng-syhtcjk` to `wenfeng-syhtcn` in stored faces on explicit quick-switch.
+	 *
+	 * @param array  $faces  Stored face rows.
+	 * @param string $subset Target subset code.
+	 * @return array<int,array{family:string,name:string,css_face:string,subset:string}>
+	 */
+	private static function replace_syhtcjk_faces( array $faces, $subset ) {
+		$out = array();
+		foreach ( $faces as $face ) {
+			if ( ! is_array( $face ) || empty( $face['family'] ) ) {
+				continue;
+			}
+			if ( 'wenfeng-syhtcjk' === $face['family'] ) {
+				$out[] = array(
+					'family'   => 'wenfeng-syhtcn',
+					'name'     => self::catalog_name( 'wenfeng-syhtcn' ),
+					'css_face' => '',
+					'subset'   => $subset,
+				);
+				continue;
+			}
+			$out[] = $face;
+		}
+		return self::clean_stored_faces( $out );
+	}
 }

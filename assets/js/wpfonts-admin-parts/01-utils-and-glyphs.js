@@ -242,4 +242,18 @@
 	parts.specimenShowing = specimenShowing;
 	parts.ensureCssLink = ensureCssLink;
 	parts.createGlyphController = createGlyphController;
+
+	if (document && document.addEventListener) {
+		document.addEventListener("click", function (event) {
+			var btn = event.target && event.target.closest ? event.target.closest("[data-wpfonts-dismiss-tip]") : null;
+			if (!btn) {
+				return;
+			}
+			var tip = btn.closest(".wpfonts-locale-tip");
+			if (tip) {
+				event.preventDefault();
+				tip.hidden = true;
+			}
+		});
+	}
 })(window, document);

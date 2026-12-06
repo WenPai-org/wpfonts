@@ -30,6 +30,7 @@ require $root . '/includes/class-wpfonts-settings.php';
 require $root . '/includes/class-wpfonts-usage.php';
 require $root . '/includes/class-wpfonts-catalog.php';
 require $root . '/includes/class-wpfonts-packages.php';
+require $root . '/includes/subset/class-wpfonts-precision-subset.php';
 require $root . '/includes/class-wpfonts-library.php';
 require $root . '/includes/class-wpfonts-cjk.php';
 require $root . '/includes/class-wpfonts-embed.php';

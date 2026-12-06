@@ -97,7 +97,11 @@ trait WPFonts_Settings_Sanitize_Trait {
 	 * @return array
 	 */
 	private static function sanitize_form( array $input ) {
-		$prev    = self::get();
+		$prev          = self::get();
+		$switch_syhtcn = isset( $input['switch_syhtcn'] ) && '1' === (string) $input['switch_syhtcn'];
+		if ( $switch_syhtcn ) {
+			$input = self::apply_syhtcn_switch( $prev, $input );
+		}
 		$surface = isset( $input['surface'] ) ? (string) $input['surface'] : 'simple';
 		$next    = WPFonts_Link::merge_public( $prev, $input, $surface );
 		$key     = self::api_key();
@@ -126,10 +130,19 @@ trait WPFonts_Settings_Sanitize_Trait {
 			$clean_subset_key = self::clean_secret( $input['subset_secret'] );
 			if ( '' !== $clean_subset_key ) {
 				update_option( self::SUBSET_SECRET_OPTION, $clean_subset_key, false );
+			} else {
+				self::note( 'subset_rejected' );
 			}
 		}
 
+		if ( isset( $input['reset_subset_breaker'] ) && '1' === (string) $input['reset_subset_breaker'] && class_exists( 'WPFonts_Precision_Subset', false ) ) {
+			WPFonts_Precision_Subset::reset_breaker();
+		}
+
 		$next = self::apply_form_lists( $prev, $next, $input );
+		if ( $switch_syhtcn && empty( $input['families_form'] ) && isset( $next['faces'] ) && is_array( $next['faces'] ) ) {
+			$next['faces'] = self::replace_syhtcjk_faces( $next['faces'], $next['subset'] );
+		}
 
 		if ( '' === $key ) {
 			$next['key_status']  = '';

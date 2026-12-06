@@ -18,6 +18,7 @@ REQUIRED_RUNTIME_PATHS = (
     MAIN_FILE,
     'data/catalog-allowlist.json',
     'includes/subset/class-wpfonts-precision-subset.php',
+    'includes/admin/trait-wpfonts-admin-v2-fields.php',
 )
 FORBIDDEN_PREFIXES = (
     "lib/plugin-update-checker/",

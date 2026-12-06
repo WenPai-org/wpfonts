@@ -239,10 +239,10 @@ trait WPFonts_Link_Allowlist_Trait {
 			'key_status'       => $status,
 			'key_checked'      => isset( $prev['key_checked'] ) ? (int) $prev['key_checked'] : 0,
 			'conditional_load' => array_key_exists( 'conditional_load', $input )
-				? ( empty( $input['conditional_load'] ) ? 0 : 1 )
+				? ( ( '1' === (string) $input['conditional_load'] || true === $input['conditional_load'] ) ? 1 : 0 )
 				: ( empty( $prev['conditional_load'] ) ? 0 : 1 ),
 			'precision_subset' => array_key_exists( 'precision_subset', $input )
-				? ( empty( $input['precision_subset'] ) ? 0 : 1 )
+				? ( ( '1' === (string) $input['precision_subset'] || true === $input['precision_subset'] ) ? 1 : 0 )
 				: ( empty( $prev['precision_subset'] ) ? 0 : 1 ),
 		);
 		if ( $advanced ) {
