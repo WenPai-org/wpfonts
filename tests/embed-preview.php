@@ -418,12 +418,19 @@ if ( isset( $GLOBALS['wpfonts_inline']['wpfonts-cdn'] ) ) {
 // Minifier-safe style_loader_tag attribution on Windfonts CDN handles only.
 $xhtml_tag    = "<link rel='stylesheet' id='wpfonts-cdn-css' href='https://cn.windfonts.com/api/css?family=wenfeng-ibmps&amp;subset=zh-common' media='all' />\n";
 $filtered_cdn = WPFonts_Embed::style_loader_tag( $xhtml_tag, 'wpfonts-cdn', $expected_url, 'all' );
-$assert( false !== strpos( $filtered_cdn, WPFonts_Link::CDN_LICENSE_ATTR . ' />' ), 'wpfonts-cdn XHTML link missing data-windfonts-license attribute: ' . $filtered_cdn );
+$assert( 0 === strpos( $filtered_cdn, '<link ' . WPFonts_Link::CDN_LICENSE_ATTR . ' ' ), 'wpfonts-cdn XHTML link missing data-windfonts-license attribute: ' . $filtered_cdn );
+$assert( false !== strpos( $filtered_cdn, "media='all' />" ), 'wpfonts-cdn XHTML closing corrupted: ' . $filtered_cdn );
 $assert( $filtered_cdn === WPFonts_Embed::style_loader_tag( $filtered_cdn, 'wpfonts-cdn', $expected_url, 'all' ), 'style_loader_tag duplicated data-windfonts-license on second pass' );
 
 $html5_tag    = '<link rel="stylesheet" id="wpfonts-cdn-1-css" href="https://hk.windfonts.com/api/css?family=wenfeng-ibmps&amp;subset=zh-common" media="all">';
 $filtered_h5  = WPFonts_Embed::style_loader_tag( $html5_tag, 'wpfonts-cdn-1', 'https://hk.windfonts.com/api/css?family=wenfeng-ibmps&amp;subset=zh-common', 'all' );
-$assert( false !== strpos( $filtered_h5, WPFonts_Link::CDN_LICENSE_ATTR . '>' ), 'wpfonts-cdn-1 HTML5 link missing data-windfonts-license attribute: ' . $filtered_h5 );
+$assert( 0 === strpos( $filtered_h5, '<link ' . WPFonts_Link::CDN_LICENSE_ATTR . ' ' ), 'wpfonts-cdn-1 HTML5 link missing data-windfonts-license attribute: ' . $filtered_h5 );
+$assert( false !== strpos( $filtered_h5, 'media="all">' ), 'wpfonts-cdn-1 HTML5 closing corrupted: ' . $filtered_h5 );
+
+$onload_tag    = '<link rel="stylesheet" id="wpfonts-cdn-async-css" href="https://cn.windfonts.com/api/css?family=wenfeng-ibmps&amp;subset=zh-common" media="print" onload="if(w>0)this.media=\'all\'">';
+$filtered_load = WPFonts_Embed::style_loader_tag( $onload_tag, 'wpfonts-cdn-async', $expected_url, 'print' );
+$assert( 0 === strpos( $filtered_load, '<link ' . WPFonts_Link::CDN_LICENSE_ATTR . ' ' ), 'onload link missing data-windfonts-license attribute: ' . $filtered_load );
+$assert( false !== strpos( $filtered_load, 'onload="if(w>0)this.media=\'all\'">' ), 'literal > inside onload attribute was corrupted: ' . $filtered_load );
 
 $preview_tag  = "<link rel='stylesheet' id='wpfonts-preview-css' href='https://cn.windfonts.com/api/css?family=wenfeng-ibmps&amp;subset=zh-common' media='all' />";
 $filtered_pre = WPFonts_Embed::style_loader_tag( $preview_tag, 'wpfonts-preview', $expected_url, 'all' );
@@ -438,6 +445,8 @@ $assert( $local_tag === WPFonts_Embed::style_loader_tag( $local_tag, 'wpfonts-lo
 $assert( $local_tag === WPFonts_Embed::style_loader_tag( $local_tag, 'wpfonts-preview-ibmps', 'https://example.test/wp-content/uploads/wpfonts/ibmps/result.css', 'all' ), 'local package preview handle should not receive CDN license attribute' );
 $assert( $local_tag === WPFonts_Embed::style_loader_tag( $local_tag, 'theme-style', 'https://example.test/style.css', 'all' ), 'unrelated handle should not receive CDN license attribute' );
 $assert( $local_tag === WPFonts_Embed::style_loader_tag( $local_tag, 'wpfonts-cdn', 'https://evil.example/api/css?family=wenfeng-ibmps', 'all' ), 'non-allowlisted URL should not receive CDN license attribute' );
+$assert( $xhtml_tag === WPFonts_Embed::style_loader_tag( $xhtml_tag, 'wpfonts-cdn', '', 'all' ), 'empty href should not receive CDN license attribute' );
+$assert( $xhtml_tag === WPFonts_Embed::style_loader_tag( $xhtml_tag, 'wpfonts-cdn', '   ', 'all' ), 'whitespace href should not receive CDN license attribute' );
 
 if ( array() !== $failures ) {
 	foreach ( $failures as $failure ) {

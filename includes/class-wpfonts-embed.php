@@ -277,23 +277,15 @@ class WPFonts_Embed {
 		if ( ! $is_cdn ) {
 			return $html;
 		}
-		$clean_href = html_entity_decode( (string) $href, ENT_QUOTES, 'UTF-8' );
-		if ( '' !== $clean_href && ! WPFonts_Link::is_allowlisted( $clean_href ) ) {
+		$clean_href = trim( html_entity_decode( (string) $href, ENT_QUOTES, 'UTF-8' ) );
+		if ( '' === $clean_href || ! WPFonts_Link::is_allowlisted( $clean_href ) ) {
 			return $html;
 		}
 		if ( false !== stripos( $html, 'data-windfonts-license=' ) ) {
 			return $html;
 		}
-		$attr = WPFonts_Link::CDN_LICENSE_ATTR;
-		return (string) preg_replace_callback(
-			'/(<link\b[^>]*?)\s*(\/?>)/i',
-			static function ( $matches ) use ( $attr ) {
-				$close = ( '/>' === $matches[2] ) ? ' />' : '>';
-				return $matches[1] . ' ' . $attr . $close;
-			},
-			$html,
-			1
-		);
+		$out = preg_replace( '/<link\b/i', '<link ' . WPFonts_Link::CDN_LICENSE_ATTR, $html, 1 );
+		return is_string( $out ) ? $out : $html;
 	}
 }
 
