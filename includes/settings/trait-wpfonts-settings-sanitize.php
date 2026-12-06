@@ -1,6 +1,6 @@
 <?php
 /**
- * WPFonts Settings form sanitization, CSS refresh, and face probing.
+ * WPFonts Settings form sanitization and CSS refresh.
  *
  * @package WPFonts
  */
@@ -61,18 +61,20 @@ trait WPFonts_Settings_Sanitize_Trait {
 	 * @return array
 	 */
 	private static function sanitize_internal( array $input ) {
-		$settings                 = self::defaults();
-		$settings['cdn_enabled']  = ( isset( $input['cdn_enabled'] ) && '1' === (string) $input['cdn_enabled'] ) ? 1 : 0;
-		$settings['region']       = WPFonts_Link::region( isset( $input['region'] ) ? $input['region'] : 'cn' );
-		$settings['subset']       = WPFonts_Link::subset( isset( $input['subset'] ) ? $input['subset'] : 'zh-common' );
-		$settings['project_slug'] = WPFonts_Link::token( isset( $input['project_slug'] ) ? $input['project_slug'] : '', 64 );
-		$settings['family']       = WPFonts_Link::token( isset( $input['family'] ) ? $input['family'] : '', 80 );
-		$status                   = isset( $input['key_status'] ) ? (string) $input['key_status'] : '';
-		$settings['key_status']   = in_array( $status, array( '', 'valid', 'invalid', 'unreachable' ), true ) ? $status : '';
-		$settings['key_checked']  = isset( $input['key_checked'] ) ? (int) $input['key_checked'] : 0;
-		$css_status               = isset( $input['css_status'] ) ? (string) $input['css_status'] : '';
-		$settings['css_status']   = in_array( $css_status, array( '', 'ok', 'missing', 'unchecked' ), true ) ? $css_status : '';
-		$settings['css_face']     = WPFonts_Link::face_name( isset( $input['css_face'] ) ? $input['css_face'] : '' );
+		$settings                     = self::defaults();
+		$settings['cdn_enabled']      = ( isset( $input['cdn_enabled'] ) && '1' === (string) $input['cdn_enabled'] ) ? 1 : 0;
+		$settings['conditional_load'] = empty( $input['conditional_load'] ) ? 0 : 1;
+		$settings['precision_subset'] = empty( $input['precision_subset'] ) ? 0 : 1;
+		$settings['region']           = WPFonts_Link::region( isset( $input['region'] ) ? $input['region'] : 'cn' );
+		$settings['subset']           = WPFonts_Link::subset( isset( $input['subset'] ) ? $input['subset'] : 'zh-common' );
+		$settings['project_slug']     = WPFonts_Link::token( isset( $input['project_slug'] ) ? $input['project_slug'] : '', 64 );
+		$settings['family']           = WPFonts_Link::token( isset( $input['family'] ) ? $input['family'] : '', 80 );
+		$status                       = isset( $input['key_status'] ) ? (string) $input['key_status'] : '';
+		$settings['key_status']       = in_array( $status, array( '', 'valid', 'invalid', 'unreachable' ), true ) ? $status : '';
+		$settings['key_checked']      = isset( $input['key_checked'] ) ? (int) $input['key_checked'] : 0;
+		$css_status                   = isset( $input['css_status'] ) ? (string) $input['css_status'] : '';
+		$settings['css_status']       = in_array( $css_status, array( '', 'ok', 'missing', 'unchecked' ), true ) ? $css_status : '';
+		$settings['css_face']         = WPFonts_Link::face_name( isset( $input['css_face'] ) ? $input['css_face'] : '' );
 		foreach ( self::system_codes() as $code ) {
 			$key = 'system_' . $code;
 			if ( array_key_exists( $key, $input ) ) {
@@ -101,8 +103,6 @@ trait WPFonts_Settings_Sanitize_Trait {
 		$key     = self::api_key();
 		$changed = false;
 
-		// The key field renders on both surfaces now; presence of the input
-		// (or the clear checkbox) is the intent, not the mode.
 		if ( isset( $input['api_key'] ) || ! empty( $input['clear_api_key'] ) ) {
 			if ( ! empty( $input['clear_api_key'] ) ) {
 				$key     = '';
@@ -117,6 +117,15 @@ trait WPFonts_Settings_Sanitize_Trait {
 					$changed = true;
 					update_option( self::KEY_OPTION, $clean, false );
 				}
+			}
+		}
+
+		if ( ! empty( $input['clear_subset_secret'] ) ) {
+			delete_option( self::SUBSET_SECRET_OPTION );
+		} elseif ( isset( $input['subset_secret'] ) && '' !== trim( (string) $input['subset_secret'] ) ) {
+			$clean_subset_key = self::clean_secret( $input['subset_secret'] );
+			if ( '' !== $clean_subset_key ) {
+				update_option( self::SUBSET_SECRET_OPTION, $clean_subset_key, false );
 			}
 		}
 
@@ -207,9 +216,6 @@ trait WPFonts_Settings_Sanitize_Trait {
 	/**
 	 * Copy system toggles and the requested cloud faces onto a form save.
 	 *
-	 * The API key is not read here. A form that does not include the face
-	 * picker keeps the stored list, including an rc.6 row that has no `faces` key.
-	 *
 	 * @param array $prev  Saved public settings.
 	 * @param array $next  Sanitized public fields.
 	 * @param array $input Raw form input.
@@ -266,9 +272,6 @@ trait WPFonts_Settings_Sanitize_Trait {
 	/**
 	 * Stored Chinese assignment, or empty when it is not pkg: or cloud:.
 	 *
-	 * `pkg:{id}` is an enabled package. `cloud:{token}` is a wenfeng-* face.
-	 * The CSS name is resolved later, so a choice can outlive a temporary disable.
-	 *
 	 * @param mixed $value Raw value.
 	 * @return string
 	 */
@@ -304,128 +307,6 @@ trait WPFonts_Settings_Sanitize_Trait {
 				continue;
 			}
 			$out[] = $token;
-			if ( count( $out ) >= self::MAX_FACES ) {
-				break;
-			}
-		}
-		return $out;
-	}
-
-	/**
-	 * Probe each requested face. A miss is dropped. A timeout keeps a prior confirmation.
-	 *
-	 * @param array $settings Public settings. Must include faces.
-	 * @return array<int,array{family:string,name:string,css_face:string,subset:string}>
-	 */
-	private static function probe_face_list( array $settings ) {
-		$out   = array();
-		$seen  = array();
-		$rows  = is_array( $settings['faces'] ) ? $settings['faces'] : array();
-		$count = 0;
-		foreach ( $rows as $row ) {
-			$face = self::normalize_face( $row, false );
-			if ( null === $face || isset( $seen[ $face['family'] ] ) ) {
-				continue;
-			}
-			$seen[ $face['family'] ] = true;
-			if ( $count >= self::MAX_FACES ) {
-				break;
-			}
-			++$count;
-			$probe = WPFonts_Link::probe_family( $settings, $face['family'], $face['subset'] );
-			if ( 'ok' === $probe['status'] && '' !== $probe['face'] ) {
-				$face['css_face'] = $probe['face'];
-				$named            = self::catalog_name( $face['family'] );
-				if ( '' !== $named ) {
-					$face['name'] = $named;
-				}
-				if ( '' === $face['name'] ) {
-					$face['name'] = $face['css_face'];
-				}
-				$out[] = $face;
-				continue;
-			}
-			if ( 'unchecked' === $probe['status'] && '' !== $face['css_face'] ) {
-				if ( '' === $face['name'] ) {
-					$face['name'] = $face['css_face'];
-				}
-				$out[] = $face;
-			}
-		}
-		return $out;
-	}
-
-	/**
-	 * Display name from the local catalog snapshot, or empty.
-	 *
-	 * @param string $token wenfeng-* family.
-	 * @return string
-	 */
-	private static function catalog_name( $token ) {
-		if ( ! class_exists( 'WPFonts_Catalog', false ) ) {
-			return '';
-		}
-		foreach ( WPFonts_Catalog::stored_fonts() as $font ) {
-			if ( isset( $font['fontFamily'] ) && $font['fontFamily'] === $token && isset( $font['name'] ) ) {
-				$name = trim( (string) $font['name'] );
-				return $name;
-			}
-		}
-		return '';
-	}
-
-	/**
-	 * rc.6 confirmation: one wenfeng-* family whose stylesheet opened.
-	 *
-	 * @param array $settings Public settings.
-	 * @return array{family:string,name:string,css_face:string,subset:string}|null
-	 */
-	private static function legacy_face( array $settings ) {
-		$status = isset( $settings['css_status'] ) ? (string) $settings['css_status'] : '';
-		if ( 'ok' !== $status ) {
-			return null;
-		}
-		$face = self::normalize_face(
-			array(
-				'family'   => isset( $settings['family'] ) ? $settings['family'] : '',
-				'name'     => '',
-				'css_face' => isset( $settings['css_face'] ) ? $settings['css_face'] : '',
-				'subset'   => isset( $settings['subset'] ) ? $settings['subset'] : 'zh-common',
-			),
-			true
-		);
-		if ( null === $face ) {
-			return null;
-		}
-		$named = self::catalog_name( $face['family'] );
-		if ( '' !== $named ) {
-			$face['name'] = $named;
-		}
-		if ( '' === $face['name'] ) {
-			$face['name'] = $face['css_face'];
-		}
-		return $face;
-	}
-
-	/**
-	 * Deduped wenfeng-* rows. A CSS face may be empty.
-	 *
-	 * @param mixed $rows Raw list.
-	 * @return array<int,array{family:string,name:string,css_face:string,subset:string}>
-	 */
-	private static function clean_stored_faces( $rows ) {
-		$out  = array();
-		$seen = array();
-		if ( ! is_array( $rows ) ) {
-			return $out;
-		}
-		foreach ( $rows as $row ) {
-			$face = self::normalize_face( $row, false );
-			if ( null === $face || isset( $seen[ $face['family'] ] ) ) {
-				continue;
-			}
-			$seen[ $face['family'] ] = true;
-			$out[]                   = $face;
 			if ( count( $out ) >= self::MAX_FACES ) {
 				break;
 			}

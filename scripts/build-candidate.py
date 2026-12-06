@@ -14,6 +14,11 @@ PLUGIN_SLUG = "wpfonts"
 MAIN_FILE = "wpfonts.php"
 RUNTIME_ROOTS = ('languages/', 'collection/', 'data/', 'includes/', 'assets/', 'lib/wenpai-admin-ui/')
 RUNTIME_FILES = {'wpfonts.php', 'index.php', 'license.txt', 'readme.txt', 'uninstall.php'}
+REQUIRED_RUNTIME_PATHS = (
+    MAIN_FILE,
+    'data/catalog-allowlist.json',
+    'includes/subset/class-wpfonts-precision-subset.php',
+)
 FORBIDDEN_PREFIXES = (
     "lib/plugin-update-checker/",
     "lib/updatepulse-updater/",
@@ -51,8 +56,9 @@ def tracked_runtime_files() -> list[str]:
             continue
         if is_runtime_path(name):
             names.append(name)
-    if MAIN_FILE not in names:
-        raise SystemExit(f"candidate zip missing main file {MAIN_FILE}")
+    for req in REQUIRED_RUNTIME_PATHS:
+        if req not in names:
+            raise SystemExit(f"candidate zip missing required file {req}")
     for name in names:
         if name.startswith(FORBIDDEN_PREFIXES):
             raise SystemExit(f"refusing path in zip: {name}")

@@ -19,11 +19,13 @@ if ( ! defined( 'ABSPATH' ) ) {
  */
 
 require_once __DIR__ . '/link/trait-wpfonts-link-specimens.php';
+require_once __DIR__ . '/link/trait-wpfonts-link-allowlist.php';
 require_once __DIR__ . '/link/trait-wpfonts-link-embed-probe.php';
 
 class WPFonts_Link {
 
 	use WPFonts_Link_Specimens_Trait;
+	use WPFonts_Link_Allowlist_Trait;
 	use WPFonts_Link_Embed_Probe_Trait;
 
 	/**

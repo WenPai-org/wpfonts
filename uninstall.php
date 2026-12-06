@@ -15,6 +15,7 @@ if ( ! defined( 'WP_UNINSTALL_PLUGIN' ) ) {
 
 delete_option( 'wpfonts_settings' );
 delete_option( 'wpfonts_api_key' );
+delete_option( 'wpfonts_subset_secret' );
 delete_option( 'wpfonts_packages' );
 delete_option( 'wpfonts_gs_slugs' );
 delete_option( 'wpfonts_catalog_snapshot' );
@@ -31,6 +32,7 @@ delete_transient( 'wpfonts_cat_backoff' );
 delete_transient( 'wpfonts_cat_backoff_n' );
 delete_transient( 'wpfonts_cat_refresh' );
 delete_transient( 'wpfonts_cat_inflight' );
+delete_transient( 'wpfonts_subset_breaker' );
 
 /**
  * Drop the catalog snapshot and its cron event. Installed font packages stay.

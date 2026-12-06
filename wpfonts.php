@@ -43,6 +43,7 @@ require_once WPFONTS_DIR_PATH . 'includes/class-wpfonts-settings.php';
 require_once WPFONTS_DIR_PATH . 'includes/class-wpfonts-usage.php';
 require_once WPFONTS_DIR_PATH . 'includes/class-wpfonts-catalog.php';
 require_once WPFONTS_DIR_PATH . 'includes/class-wpfonts-packages.php';
+require_once WPFONTS_DIR_PATH . 'includes/subset/class-wpfonts-precision-subset.php';
 require_once WPFONTS_DIR_PATH . 'includes/class-wpfonts-embed.php';
 require_once WPFONTS_DIR_PATH . 'includes/class-wpfonts-library.php';
 require_once WPFONTS_DIR_PATH . 'includes/class-wpfonts-cjk.php';

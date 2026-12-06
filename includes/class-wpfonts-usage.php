@@ -51,14 +51,19 @@ class WPFonts_Usage {
 		}
 		$settings = WPFonts_Settings::get();
 		$html     = '';
-		if ( function_exists( 'is_singular' ) && is_singular() ) {
+		if ( function_exists( 'is_singular' ) && is_singular() && function_exists( 'get_post' ) ) {
 			$post = get_post();
-			if ( $post instanceof WP_Post ) {
+			if ( is_object( $post ) && isset( $post->post_content ) ) {
 				$html = (string) $post->post_content;
 			}
 		}
+		if ( isset( $GLOBALS['_wp_current_template_content'] ) && is_string( $GLOBALS['_wp_current_template_content'] ) ) {
+			$html .= "\n" . $GLOBALS['_wp_current_template_content'];
+		}
 		$globals = array();
-		if ( function_exists( 'wp_get_global_settings' ) ) {
+		if ( function_exists( 'wp_get_global_styles' ) ) {
+			$globals = wp_get_global_styles();
+		} elseif ( function_exists( 'wp_get_global_settings' ) ) {
 			$globals = wp_get_global_settings( array( 'typography', 'fontFamilies' ) );
 		}
 		if ( array() === WPFonts_Link::front_stylesheets( $settings, $html, $globals ) ) {

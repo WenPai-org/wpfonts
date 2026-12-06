@@ -46,10 +46,38 @@ class WPFonts_Admin {
 		add_action( 'admin_post_wpfonts_export', array( __CLASS__, 'export_migration' ) );
 		add_action( 'admin_post_wpfonts_import', array( __CLASS__, 'import_migration' ) );
 		add_action( 'admin_notices', array( __CLASS__, 'cdn_notice' ) );
+		add_action( 'admin_notices', array( __CLASS__, 'locale_notice' ) );
 		add_filter( 'plugin_action_links_' . WPFONTS_BASENAME, array( __CLASS__, 'action_links' ) );
 		add_filter( 'gettext', array( __CLASS__, 'saved_label' ), 10, 3 );
 		// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Shared WenPai suite contract.
 		add_filter( 'wpcy_service_status', array( __CLASS__, 'filter_wpcy_service_status' ), 10, 2 );
+	}
+
+	/**
+	 * Advisory notice on the WPFonts admin screen when a Traditional/Japanese
+	 * site selected only the Simplified-only `wenfeng-syhtcn` subset.
+	 *
+	 * @return void
+	 */
+	public static function locale_notice() {
+		if ( ! function_exists( 'current_user_can' ) || ! current_user_can( 'manage_options' ) ) {
+			return;
+		}
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only admin screen check.
+		if ( ! isset( $_GET['page'] ) || 'wpfonts' !== sanitize_key( wp_unslash( $_GET['page'] ) ) ) {
+			return;
+		}
+		if ( ! class_exists( 'WPFonts_CJK', false ) || ! method_exists( 'WPFonts_CJK', 'locale_health_hint' ) ) {
+			return;
+		}
+		$hint = WPFonts_CJK::locale_health_hint( WPFonts_Settings::get() );
+		if ( 'mismatch' !== $hint['status'] || '' === $hint['message'] ) {
+			return;
+		}
+		printf(
+			'<div class="notice notice-info"><p>%s</p></div>',
+			esc_html( $hint['message'] )
+		);
 	}
 }
 

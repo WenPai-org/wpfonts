@@ -1,10 +1,8 @@
 <?php
 /**
- * WP-CLI commands for on-site font packages.
+ * WP-CLI commands for on-site font packages and locale font recommendations.
  *
- * Command group is `fonts`, so the commands are `wp fonts package …`.
- * Install uses the same unpack path as the packages screen and does not
- * require a browser upload. Hooks fire from that shared path.
+ * Command groups are `wp fonts package …` and `wp fonts recommend`.
  *
  * @package WPFonts
  */
@@ -14,16 +12,12 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * Install, delete, and list font packages from WP-CLI.
+ * Install, delete, list font packages, and inspect locale recommendations from WP-CLI.
  */
 class WPFonts_CLI {
 
 	/**
 	 * Install a font package from a zip on disk.
-	 *
-	 * The zip is unpacked and checked the same way as a packages-screen upload.
-	 * A browser upload is not required. Installing an id that is already
-	 * present replaces that package.
 	 *
 	 * ## OPTIONS
 	 *
@@ -64,9 +58,6 @@ class WPFonts_CLI {
 
 	/**
 	 * Delete one font package by its slug or id.
-	 *
-	 * The slug and the id are the directory name under wpfonts/packages.
-	 * The delete action runs while that directory is still on disk.
 	 *
 	 * ## OPTIONS
 	 *
@@ -114,10 +105,6 @@ class WPFonts_CLI {
 	 *   - count
 	 * ---
 	 *
-	 * ## EXAMPLES
-	 *
-	 *     wp fonts package list
-	 *
 	 * @subcommand list
 	 *
 	 * @param string[] $args       Positional arguments. Unused.
@@ -145,6 +132,33 @@ class WPFonts_CLI {
 			return;
 		}
 		\WP_CLI\Utils\format_items( $format, $items, array( 'id', 'name', 'family', 'enabled', 'installed_at' ) );
+	}
+
+	/**
+	 * Recommend the locale-matched Source Han Sans token without modifying saved settings.
+	 *
+	 * ## OPTIONS
+	 *
+	 * [--locale=<locale>]
+	 * : Optional WordPress locale to evaluate (defaults to site locale).
+	 *
+	 * [--format=<format>]
+	 * : Render output in table, json, csv, or yaml.
+	 *
+	 * @param string[] $args       Positional arguments. Unused.
+	 * @param array    $assoc_args Associative arguments.
+	 * @return void
+	 */
+	public function recommend( $args, $assoc_args ) {
+		unset( $args );
+		$locale = isset( $assoc_args['locale'] ) ? (string) $assoc_args['locale'] : '';
+		$advice = WPFonts_Health::locale_check( null, $locale );
+		$format = isset( $assoc_args['format'] ) && is_string( $assoc_args['format'] ) ? $assoc_args['format'] : 'table';
+		\WP_CLI\Utils\format_items(
+			$format,
+			array( $advice ),
+			array( 'locale', 'recommended', 'label', 'status', 'message' )
+		);
 	}
 
 	/**
@@ -185,3 +199,4 @@ class WPFonts_CLI {
 }
 
 WP_CLI::add_command( 'fonts package', 'WPFonts_CLI' );
+WP_CLI::add_command( 'fonts recommend', array( 'WPFonts_CLI', 'recommend' ) );

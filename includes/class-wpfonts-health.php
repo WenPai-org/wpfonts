@@ -1,6 +1,6 @@
 <?php
 /**
- * Server-side Windfonts API key check.
+ * Server-side Windfonts API key check and locale coverage health advice.
  *
  * The key is sent only as a request header to the fixed status URL.
  * It is not written into the URL, the response we store, or the HTML.
@@ -13,16 +13,12 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * Interprets GET /api/key/status.
+ * Interprets GET /api/key/status and locale font compatibility.
  */
 class WPFonts_Health {
 
 	/**
 	 * Map an HTTP result to valid, invalid, or unreachable.
-	 *
-	 * A transport or server failure is unreachable, not an invalid key.
-	 * missing_api_key means the header did not arrive; that is also not a
-	 * verdict that the saved key itself is wrong.
 	 *
 	 * @param int    $code HTTP status. 0 when there was no response.
 	 * @param string $body Response body. May be empty or not JSON.
@@ -85,5 +81,25 @@ class WPFonts_Health {
 		$code = (int) wp_remote_retrieve_response_code( $response );
 		$body = (string) wp_remote_retrieve_body( $response );
 		return self::interpret( $code, $body );
+	}
+
+	/**
+	 * Read-only locale font recommendation and missing-glyph check.
+	 *
+	 * @param array|null $settings Public settings row.
+	 * @param string     $locale   Optional locale override.
+	 * @return array{status:string,locale:string,recommended:string,label:string,message:string}
+	 */
+	public static function locale_check( $settings = null, $locale = '' ) {
+		if ( class_exists( 'WPFonts_CJK', false ) && method_exists( 'WPFonts_CJK', 'locale_health_hint' ) ) {
+			return WPFonts_CJK::locale_health_hint( $settings, $locale );
+		}
+		return array(
+			'status'      => 'ok',
+			'locale'      => (string) $locale,
+			'recommended' => 'wenfeng-syhtcjk',
+			'label'       => '思源黑体 CJK',
+			'message'     => '',
+		);
 	}
 }
