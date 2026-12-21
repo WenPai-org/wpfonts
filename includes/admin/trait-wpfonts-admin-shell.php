@@ -148,19 +148,7 @@ trait WPFonts_Admin_Shell_Trait {
 			'doc_label'          => __( '文档', 'wpfonts' ),
 		);
 
-		$display = self::suite_display();
-		if ( '' !== $display['brand'] ) {
-			$args['name']    = $display['brand'] . __( '字库', 'wpfonts' );
-			$args['version'] = $display['brand'] . __( '字库（WPFonts）', 'wpfonts' ) . ' · ' . WPFONTS_VERSION;
-		}
-		if ( '' !== $display['feedback_url'] ) {
-			$args['feedback_url'] = $display['feedback_url'];
-		}
-		if ( '' !== $display['docs_url'] ) {
-			$args['doc_url'] = $display['docs_url'];
-		}
-
-		return $args;
+		return self::apply_suite_display( $args );
 	}
 
 	/**

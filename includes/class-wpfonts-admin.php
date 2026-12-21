@@ -14,6 +14,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  */
 
 require_once __DIR__ . '/admin/trait-wpfonts-admin-hooks.php';
+require_once __DIR__ . '/admin/trait-wpfonts-admin-suite-diagnostics.php';
 require_once __DIR__ . '/admin/trait-wpfonts-admin-shell.php';
 require_once __DIR__ . '/admin/trait-wpfonts-admin-tools.php';
 require_once __DIR__ . '/admin/trait-wpfonts-admin-notices-cjk.php';
@@ -25,6 +26,7 @@ require_once __DIR__ . '/admin/trait-wpfonts-admin-packages-actions.php';
 class WPFonts_Admin {
 
 	use WPFonts_Admin_Hooks_Trait;
+	use WPFonts_Admin_Suite_Diagnostics_Trait;
 	use WPFonts_Admin_Shell_Trait;
 	use WPFonts_Admin_Tools_Trait;
 	use WPFonts_Admin_Notices_CJK_Trait;
@@ -56,6 +58,10 @@ class WPFonts_Admin {
 		add_filter( 'gettext', array( __CLASS__, 'saved_label' ), 10, 3 );
 		// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Shared WenPai suite contract.
 		add_filter( 'wpcy_service_status', array( __CLASS__, 'filter_wpcy_service_status' ), 10, 2 );
+		// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Shared WenPai suite diagnostics contract (D-54).
+		add_filter( 'wenpai_site_diagnostics', array( __CLASS__, 'filter_site_diagnostics' ) );
+		// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Shared WenPai suite diagnostics contract alias (D-54).
+		add_filter( 'wenpai_admin_ui_site_diagnostics', array( __CLASS__, 'filter_site_diagnostics' ) );
 	}
 
 	/**

@@ -2,10 +2,10 @@
 	display: flex;
 	justify-content: flex-start;
 	width: 100%;
-	margin-bottom: 6px;
+	margin-bottom: var(--wenpai-space-1-5, 6px);
 	text-align: left;
 }
 
 .wpfonts-editor-note {
-	margin: 0 0 8px;
+	margin: 0 0 var(--wenpai-space-2, 8px);
 }

@@ -31,15 +31,15 @@ trait WPFonts_Admin_Hooks_Trait {
 			'title'  => __( '文派字库', 'wpfonts' ),
 			'render' => array( __CLASS__, 'render' ),
 		);
-		$display   = self::suite_display();
+		$display = self::suite_display();
 		if ( '' !== $display['brand'] ) {
-			$menu_args['title'] = $display['brand'] . __( '字库', 'wpfonts' );
+			$menu_args['title'] = self::display_title( $display );
 		}
 		Wenpai_Admin_Menu::register( $menu_args );
 	}
 
 	/**
-	 * Report live WPFonts status to WP-China-Yes 4.0 Services screen (`windfonts`).
+	 * Report live WPFonts status to WP-China-Yes 4.0 Services screen (`windfonts` / `wpfonts`).
 	 *
 	 * Non-intrusive suite hook: returns whether 文风云 is enabled, the selected
 	 * CDN node, and the count of enabled cloud/package fonts without altering
@@ -59,27 +59,16 @@ trait WPFonts_Admin_Hooks_Trait {
 		$cdn_on     = ! empty( $settings['cdn_enabled'] );
 		$region     = WPFonts_Link::region( isset( $settings['region'] ) ? $settings['region'] : 'cn' );
 		$host       = WPFonts_Link::host( $region, $settings );
-		$node_names = array(
-			'cn'   => __( '中国大陆', 'wpfonts' ),
-			'hk'   => __( '中国香港', 'wpfonts' ),
-			'en'   => __( '国际', 'wpfonts' ),
-			'jp'   => __( '日本', 'wpfonts' ),
-			'auto' => __( '智能全球双线', 'wpfonts' ),
-			'pro'  => __( '商业高速专线', 'wpfonts' ),
-		);
+		$node_names = self::region_labels();
 		$custom     = WPFonts_Link::clean_custom_host( isset( $settings['custom_cdn_host'] ) ? $settings['custom_cdn_host'] : '' );
 		$node_label = '' !== $custom
 			? __( '自定义域名', 'wpfonts' ) . '（' . $host . '）'
 			: ( isset( $node_names[ $region ] ) ? $node_names[ $region ] . '（' . $host . '）' : $host );
 
-		$cloud_count = count( WPFonts_Link::front_stylesheets( $settings ) );
-		$pkg_count   = 0;
-		foreach ( WPFonts_Packages::all() as $pkg ) {
-			if ( ! empty( $pkg['enabled'] ) ) {
-				++$pkg_count;
-			}
-		}
-		$font_count = $cloud_count + $pkg_count;
+		$counts      = self::active_font_counts( $settings );
+		$cloud_count = $counts['cloud'];
+		$pkg_count   = $counts['packages'];
+		$font_count  = $counts['total'];
 
 		if ( $cdn_on && $cloud_count > 0 ) {
 			$pill    = __( '文风云已开启', 'wpfonts' );
@@ -118,13 +107,16 @@ trait WPFonts_Admin_Hooks_Trait {
 			);
 		}
 
-		$status['windfonts'] = array(
+		$report = array(
 			'summary'      => $summary,
 			'pill'         => $pill,
 			'state'        => $state,
 			'action_label' => __( '设置', 'wpfonts' ),
 			'action_url'   => self::page_url(),
 		);
+
+		$status['windfonts'] = $report;
+		$status['wpfonts']   = $report;
 
 		return $status;
 	}
@@ -135,13 +127,18 @@ trait WPFonts_Admin_Hooks_Trait {
 	 * Returns empty strings when no white-label filter overrides defaults,
 	 * preserving WPFonts' human-approved brand and links verbatim.
 	 *
-	 * @return array{brand:string,feedback_url:string,docs_url:string}
+	 * @return array{brand:string,plugin_name:string,feedback_url:string,docs_url:string,whitelabel:bool,hide_links:bool}
 	 */
 	private static function suite_display() {
+		$const_wl = ( defined( 'WPCY_WHITELABEL' ) && (bool) constant( 'WPCY_WHITELABEL' ) )
+			|| ( defined( 'WPCY_WHITELABEL_HIDE_LINKS' ) && (bool) constant( 'WPCY_WHITELABEL_HIDE_LINKS' ) );
 		$defaults = array(
 			'brand'        => '',
+			'plugin_name'  => '',
 			'feedback_url' => '',
 			'docs_url'     => '',
+			'whitelabel'   => $const_wl,
+			'hide_links'   => $const_wl,
 		);
 		if ( ! function_exists( 'apply_filters' ) ) {
 			return $defaults;
@@ -151,12 +148,16 @@ trait WPFonts_Admin_Hooks_Trait {
 		if ( ! is_array( $filtered ) ) {
 			return $defaults;
 		}
-		foreach ( array( 'brand', 'feedback_url', 'docs_url' ) as $key ) {
+		foreach ( array( 'brand', 'plugin_name', 'feedback_url', 'docs_url' ) as $key ) {
 			if ( isset( $filtered[ $key ] ) && is_string( $filtered[ $key ] ) && '' !== trim( $filtered[ $key ] ) ) {
-				$defaults[ $key ] = 'brand' === $key
+				$defaults[ $key ] = in_array( $key, array( 'brand', 'plugin_name' ), true )
 					? sanitize_text_field( $filtered[ $key ] )
 					: esc_url_raw( $filtered[ $key ] );
 			}
+		}
+		if ( ! empty( $filtered['whitelabel'] ) || ! empty( $filtered['hide_links'] ) ) {
+			$defaults['whitelabel'] = true;
+			$defaults['hide_links'] = true;
 		}
 		return $defaults;
 	}

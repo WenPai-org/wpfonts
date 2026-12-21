@@ -7,7 +7,7 @@
 	width: 100%;
 	max-width: 720px;
 	height: auto;
-	margin: 8px 0 12px;
+	margin: var(--wenpai-space-2) 0 var(--wenpai-space-3);
 	background: var(--wenpai-card);
 	border-radius: 6px;
 	object-fit: contain;
@@ -32,7 +32,7 @@
 /* Cloud face list: compact rows: checkbox, thumb, text column. */
 .wenpai-app .wpfonts-catalog-list .choice {
 	align-items: center;
-	padding: var(--wenpai-space-3) 14px;
+	padding: var(--wenpai-space-3) var(--wenpai-space-3-5);
 }
 
 .wenpai-app .wpfonts-catalog-list .wpfonts-choice-text {
@@ -80,12 +80,12 @@
 
 .wpfonts-glyph-label {
 	display: block;
-	margin-top: 6px;
+	margin-top: var(--wenpai-space-1-5);
 }
 
 .wpfonts-glyph-sample {
 	display: block;
-	margin-top: 2px;
+	margin-top: var(--wenpai-space-0-5);
 	font-size: 22px;
 	line-height: 1.5;
 	color: var(--wenpai-ink);
@@ -93,7 +93,7 @@
 
 .wpfonts-preview-en,
 .wpfonts-preview-num {
-	margin-top: 8px;
+	margin-top: var(--wenpai-space-2);
 	font-size: 18px;
 	line-height: 1.6;
 }
