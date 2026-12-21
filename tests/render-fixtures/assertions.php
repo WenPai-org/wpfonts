@@ -151,8 +151,8 @@ if ( false !== strpos( $simple_html, 'id="wpfonts-catalog"' ) ) {
 	fwrite( STDERR, "settings simple mode still renders the catalog picker.\n" );
 	exit( 1 );
 }
-$version_label = '文派字库（WPFonts） · ' . WPFONTS_VERSION;
-$docs_link     = 'href="https://wpcy.com/fonts" target="_blank" rel="noopener noreferrer">文档';
+$version_label = 'WPFonts ' . WPFONTS_VERSION;
+$docs_link     = 'href="https://wpcy.com/fonts" target="_blank" rel="noopener noreferrer">使用文档';
 foreach ( glob( $out . '/*.html' ) as $fixture_path ) {
 	$fixture_html = (string) file_get_contents( $fixture_path );
 	$fixture_name = basename( $fixture_path );

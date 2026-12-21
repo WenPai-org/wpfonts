@@ -143,10 +143,10 @@ trait WPFonts_Admin_Shell_Trait {
 			'feedback_url'       => 'https://wpcy.com/support',
 			'feedback_label'     => __( '反馈', 'wpfonts' ),
 			'feedback_icon_html' => $icon( 'feedback' ),
-			'version'            => __( '文派字库（WPFonts）', 'wpfonts' ) . ' · ' . WPFONTS_VERSION,
+			'version'            => 'WPFonts ' . WPFONTS_VERSION,
 			'new_tab_label'      => __( '（在新标签页打开）', 'wpfonts' ),
 			'doc_url'            => 'https://wpcy.com/fonts',
-			'doc_label'          => __( '文档', 'wpfonts' ),
+			'doc_label'          => __( '使用文档', 'wpfonts' ),
 		);
 
 		return self::apply_suite_display( $args );

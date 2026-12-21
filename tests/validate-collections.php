@@ -194,9 +194,9 @@ $assert( false !== strpos( $admin, "'name'               => __( '文派字库', 
 $assert( false !== strpos( $admin, "'feedback_url'       => 'https://wpcy.com/support'" ), 'Feedback must open https://wpcy.com/support.' );
 $assert( false === strpos( $admin, 'github.com/WenPai-org/wpfonts/issues' ), 'Feedback must not target GitHub issues.' );
 $assert( false !== strpos( $admin, "'doc_url'            => 'https://wpcy.com/fonts'" ), 'Footer must link to https://wpcy.com/fonts.' );
-$assert( false !== strpos( $admin, "'doc_label'          => __( '文档', 'wpfonts' )" ), 'Footer link label must be 文档.' );
+$assert( false !== strpos( $admin, "'doc_label'          => __( '使用文档', 'wpfonts' )" ), 'Footer link label must be 使用文档.' );
 $assert( false === strpos( $admin, "__( '文风', 'wpfonts' )" ), 'Footer must not use the 文风 marketing label.' );
-$assert( false !== strpos( $admin, "__( '文派字库（WPFonts）', 'wpfonts' ) . ' · ' . WPFONTS_VERSION" ), 'Footer version must use the prototype plugin name.' );
+$assert( false !== strpos( $admin, "'version'            => 'WPFonts ' . WPFONTS_VERSION" ), 'Footer version must use the technical plugin name WPFonts.' );
 $assert( false !== strpos( $admin, "'id'    => 'packages'" ), 'Packages tab must stay.' );
 $assert( false === strpos( $admin, "__( '服务', 'wpfonts' )" ), 'Admin must not add a 服务 tab.' );
 $assert( false !== strpos( $admin, "'full' => true" ), 'Full shell CSS must stay on so the kit can hide #wpfooter.' );
