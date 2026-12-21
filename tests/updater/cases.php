@@ -240,7 +240,7 @@ $GLOBALS['wpfonts_test_http_queue'][] = array(
 	'body'     => '{"error":"not_found"}',
 );
 $fallback = apply_filters( 'plugins_api', false, 'plugin_information', (object) array( 'slug' => 'wpfonts' ) );
-$assert( is_object( $fallback ) && 'WPFonts' === $fallback->name && '2.0.0-rc.22' === $fallback->version, 'plugins_api local header fallback failed on 404.' );
+$assert( is_object( $fallback ) && '文派字库' === $fallback->name && '2.0.0-rc.22' === $fallback->version, 'plugins_api local header fallback failed on 404.' );
 
 // 11. WP_HTTP_BLOCK_EXTERNAL enforcement (defined at end of test so earlier tests are unaffected).
 $updater->clear_cache();

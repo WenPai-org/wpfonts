@@ -92,7 +92,7 @@ $expected_methods = array(
 		'filter_wpcy_service_status',
 		'register_settings',
 		'enqueue',
-		'action_links',
+		'register_plugin_links',
 		'saved_label',
 		'recheck',
 		'ajax_catalog',

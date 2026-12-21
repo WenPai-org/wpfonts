@@ -1,14 +1,14 @@
 <?php
 /**
- * Plugin Name: WPFonts
+ * Plugin Name: 文派字库
  * Plugin URI: https://wpcy.com/wpfonts
- * Description: 中文、英文、日文、韩文系统字体。文风云默认关闭，开启后每条已确认的文风云字体各加载一条样式。
+ * Description: 文派字库（WPFonts）：提供中英日韩系统字体栈与按需加载的文风云中文动态子集字体库，并集成古腾堡编辑器字体面板。
  * Version: 2.0.0-rc.22
  * Requires at least: 6.5
  * Tested up to: 7.1
  * Requires PHP: 7.4
- * Author: WPFonts.com
- * Author URI: https://wpcy.com/
+ * Author: 文派开源
+ * Author URI: https://wpcy.com
  * License: GPL v2 or later
  * License URI: https://www.gnu.org/licenses/gpl-2.0.html
  * Text Domain: wpfonts
@@ -32,6 +32,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 define( 'WPFONTS_VERSION', '2.0.0-rc.22' );
+define( 'WPFONTS_FILE', __FILE__ );
 define( 'WPFONTS_DIR_URL', plugin_dir_url( __FILE__ ) );
 define( 'WPFONTS_DIR_PATH', plugin_dir_path( __FILE__ ) );
 define( 'WPFONTS_BASENAME', plugin_basename( __FILE__ ) );

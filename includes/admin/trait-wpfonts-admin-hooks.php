@@ -245,18 +245,24 @@ trait WPFonts_Admin_Hooks_Trait {
 	}
 
 	/**
-	 * Plugins list: 设置 before Deactivate.
+	 * Register standardized WordPress Plugins list (`plugins.php`) action and row meta links.
 	 *
-	 * @param string[] $links Action links.
-	 * @return string[]
+	 * @return void
 	 */
-	public static function action_links( $links ) {
-		$url = self::page_url();
-		array_unshift(
-			$links,
-			'<a href="' . esc_url( $url ) . '">' . esc_html__( '设置', 'wpfonts' ) . '</a>'
+	public static function register_plugin_links() {
+		self::boot();
+		if ( ! defined( 'WPFONTS_FILE' ) || ! class_exists( 'Wenpai_Admin_Shell', false ) ) {
+			return;
+		}
+		Wenpai_Admin_Shell::register_plugin_links(
+			WPFONTS_FILE,
+			array(
+				'slug'         => 'wpfonts',
+				'menu_slug'    => 'wpfonts',
+				'homepage_url' => 'https://wpcy.com/wpfonts',
+				'docs_url'     => 'https://wpcy.com/document',
+			)
 		);
-		return $links;
 	}
 
 	/**

@@ -54,7 +54,7 @@ class WPFonts_Admin {
 		add_action( 'admin_post_wpfonts_import', array( __CLASS__, 'import_migration' ) );
 		add_action( 'admin_notices', array( __CLASS__, 'cdn_notice' ) );
 		add_action( 'admin_notices', array( __CLASS__, 'locale_notice' ) );
-		add_filter( 'plugin_action_links_' . WPFONTS_BASENAME, array( __CLASS__, 'action_links' ) );
+		add_action( 'admin_init', array( __CLASS__, 'register_plugin_links' ), 5 );
 		add_filter( 'gettext', array( __CLASS__, 'saved_label' ), 10, 3 );
 		// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Shared WenPai suite contract.
 		add_filter( 'wpcy_service_status', array( __CLASS__, 'filter_wpcy_service_status' ), 10, 2 );
