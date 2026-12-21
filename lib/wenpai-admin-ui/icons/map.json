@@ -21,5 +21,18 @@
   "feather": "lucide-feather",
   "upload": "upload-line",
   "arrow-up": "arrow-up-line",
-  "arrow-down": "arrow-down-line"
+  "arrow-down": "arrow-down-line",
+  "arrow-left": "arrow-left-line",
+  "refresh": "refresh-line",
+  "shield-check": "shield-check-line",
+  "search": "search-line",
+  "copy": "file-copy-line",
+  "link": "link",
+  "user": "user-3-line",
+  "add": "add-line",
+  "layout": "layout-line",
+  "check": "check-line",
+  "warn": "error-warning-line",
+  "error": "close-circle-line",
+  "chevron-right": "arrow-right-s-line"
 }

@@ -115,6 +115,7 @@ trait WPFonts_Admin_Shell_Trait {
 			'slug'               => 'wpfonts',
 			'name'               => __( '文派字库', 'wpfonts' ),
 			'mark_html'          => self::mark_html(),
+			'row_icon_style'     => 'bare',
 			'current'            => $tab,
 			'tabs'               => array(
 				array(
@@ -157,7 +158,7 @@ trait WPFonts_Admin_Shell_Trait {
 	 * @return string
 	 */
 	private static function mark_html() {
-		return '<svg viewBox="0 0 16 16" aria-hidden="true"><text x="8" y="12" text-anchor="middle" font-size="11" font-family="sans-serif" font-weight="600" fill="currentColor">T</text></svg>';
+		return '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 3.5h9v1.75H8.88v7.25H7.12V5.25H3.5V3.5Z" fill="currentColor"/></svg>';
 	}
 
 	/**

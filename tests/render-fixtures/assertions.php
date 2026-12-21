@@ -160,6 +160,10 @@ foreach ( glob( $out . '/*.html' ) as $fixture_path ) {
 		fwrite( STDERR, $fixture_name . " lost the shell brand 文派字库.\n" );
 		exit( 1 );
 	}
+	if ( false === strpos( $fixture_html, 'wenpai-app--bare-icons' ) ) {
+		fwrite( STDERR, $fixture_name . " missing 0.15.0 bare row icon shell class.\n" );
+		exit( 1 );
+	}
 	if ( 1 !== substr_count( $fixture_html, 'href="https://wpcy.com/support"' ) ) {
 		fwrite( STDERR, $fixture_name . " feedback link is not https://wpcy.com/support.\n" );
 		exit( 1 );
@@ -181,6 +185,13 @@ foreach ( glob( $out . '/*.html' ) as $fixture_path ) {
 	$is_tools = 0 === strpos( $fixture_name, 'tools-' ) || 0 === strpos( $fixture_name, 'packages-' );
 	if ( ( $is_tools && false === strpos( $fixture_html, '>字体包</a>' ) ) || false !== strpos( $fixture_html, '>服务</a>' ) ) {
 		fwrite( STDERR, $fixture_name . " packages tab must stay, and there must be no 服务 tab.\n" );
+		exit( 1 );
+	}
+}
+$help_html = (string) file_get_contents( $out . '/help.html' );
+foreach ( array( '编辑器与排版', '使用范围', '环境与支持信息', '复制环境信息' ) as $help_landmark ) {
+	if ( false === strpos( $help_html, $help_landmark ) ) {
+		fwrite( STDERR, "help.html missing landmark: {$help_landmark}.\n" );
 		exit( 1 );
 	}
 }

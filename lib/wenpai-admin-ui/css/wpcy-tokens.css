@@ -19,14 +19,16 @@
   --wpcy-ink: #1e1e1e;
   --wpcy-ink-2: #50575e;
   --wpcy-ink-3: #646970;
+  --wpcy-ink-4: #b0b5bc;
+  --wpcy-ico-muted: #7c818a;
   --wpcy-line: #e0e0e0;
   --wpcy-line-soft: #f0f0f1;
   --wpcy-line-card: #e5e5e5;
-  --wpcy-line-strong: #c3c4c7;
-  --wpcy-line-hover: #8c8f94;
-  --wpcy-control-line: #8c8f94;
-  --wpcy-control-line-hover: #646970;
-  --wpcy-track-off: #8c8f94;
+  --wpcy-line-strong: #d4d7dc;
+  --wpcy-line-hover: #9ea3ab;
+  --wpcy-control-line: #d0d4da;
+  --wpcy-control-line-hover: #9ea3ab;
+  --wpcy-track-off: #cbd0d6;
   --wpcy-track-locked: #dcdcde;
   --wpcy-bg: #f0f0f1;
   --wpcy-card: #ffffff;
@@ -35,6 +37,8 @@
   --wpcy-ok-ink: #007017;
   --wpcy-warn: #dba617;
   --wpcy-warn-soft: #fbf3dc;
+  --wpcy-warn-tint: #fffcf5;
+  --wpcy-warn-line: #f2dfb1;
   --wpcy-warn-ink: #7a5a06;
   --wpcy-bad: #d63638;
   --wpcy-bad-soft: #fbe9ea;
@@ -42,6 +46,8 @@
   --wpcy-bad-ink-strong: #8a2424;
   --wpcy-mute: #646970;
   --wpcy-mute-soft: #f0f0f1;
+  --wpcy-surface-soft: #f6f7f9;
+  --wpcy-ad-soft: #f6f8ff;
 
   /* focus */
   --wpcy-focus-color: var(--wpcy-accent);
@@ -125,6 +131,7 @@
   --wpcy-size-tile: 36px;
   --wpcy-size-label-col: 280px;
   --wpcy-size-wizard: 680px;
+  --wpcy-size-subpage: 800px;
   --wpcy-size-logo: 36px;
   --wpcy-size-logo-sm: 24px;
   --wpcy-size-logo-xs: 20px;

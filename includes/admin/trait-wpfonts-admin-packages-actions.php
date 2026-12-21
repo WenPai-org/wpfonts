@@ -97,7 +97,7 @@ trait WPFonts_Admin_Packages_Actions_Trait {
 		echo '<span class="wenpai-file__list"></span>';
 		echo '</span>';
 		if ( ! $blank ) {
-			echo '<p class="meta" style="margin-top:var(--wenpai-space-3);">' . esc_html__( '安装后由本站托管、直接加载。', 'wpfonts' ) . '</p>';
+			echo '<p class="meta wpfonts-install-note">' . esc_html__( '安装后由本站托管、直接加载。', 'wpfonts' ) . '</p>';
 		}
 		echo '<p class="meta" id="wpfonts-install-status" data-busy="' . esc_attr__( '正在安装…', 'wpfonts' ) . '" hidden></p>';
 		echo '</form>';

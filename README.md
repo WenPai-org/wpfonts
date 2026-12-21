@@ -12,7 +12,7 @@ Settings → 字库 has four screens: Overview, Settings, Font packages, and Too
 
 设置 → 字库。页顶品牌是文派字库。四页：概览、设置（简单 / 高级）、字体包、工具。帮助在页头，不是第五个页签。反馈打开 https://wpcy.com/support。页脚是「文派字库（WPFonts） · {version}」，右侧只有一条文档链接（https://wpcy.com/fonts）。没有「服务」页签。
 
-壳来自 `lib/wenpai-admin-ui/`，这一份是 **0.3.2**（精确 tag 导出）。加载时谁的版本新就用谁，样式句柄固定 `wenpai-admin-ui`。
+壳来自 `lib/wenpai-admin-ui/`，这一份是 **0.15.0**（精确 tag 导出）。加载时谁的版本新就用谁，样式句柄固定 `wenpai-admin-ui`。
 
 ## 文风字体包
 
@@ -201,7 +201,7 @@ php tests/updater.php
 php tests/package-hooks.php
 php tests/packages-local.php
 php tests/cjk-fallback.php
-php lib/wenpai-admin-ui/scripts/wenpai-admin-lint.py --plugin-root .
+python3 lib/wenpai-admin-ui/scripts/wenpai-admin-lint.py --plugin-root .
 ```
 
 卸载删除 `wpfonts_settings`、`wpfonts_api_key`、`wpfonts_packages`，以及 `uploads/wpfonts/catalog.json`。不删全局样式，也不删已安装的文风字体包。
