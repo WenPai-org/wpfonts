@@ -14,9 +14,9 @@ trait WPFonts_Admin_Hooks_Trait {
 	/**
 	 * Settings submenu. The left menu uses the feature name; the browser title is the brand.
 	 *
-	 * Note: vendored wenpai-admin-ui stays at 0.11.3 to preserve human-reviewed UI
-	 * layout without drift; when WP-China-Yes 4.0+ is active, its newer kit copy
-	 * wins wenpai_admin_ui_boot() and applies wenpai_admin_ui_suite_parent_slug.
+	 * Note: vendored wenpai-admin-ui is aligned to 0.15.0; when WP-China-Yes 4.0+
+	 * or another plugin bundles a newer kit copy, the highest version wins
+	 * wenpai_admin_ui_boot() and applies wenpai_admin_ui_suite_parent_slug.
 	 *
 	 * @return void
 	 */

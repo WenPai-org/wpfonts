@@ -1,0 +1,223 @@
+# 文派字库（WPFonts）统一套件与工程门禁（wenpai-admin-ui · Wave C4）
+# 参考套件仓库 templates/ci/forgejo-plugin-check.yml 与 linuxjoy 统一 6 步 CI 规范。
+# 只依赖 shell + runner 主机自带的 php / python3（若具备 node 则一并做 JS 语法检查）。
+name: wenpai-admin-ui 门禁
+
+on:
+  push:
+    branches: ['main', 'master']
+  pull_request:
+    branches: ['main', 'master']
+
+jobs:
+  wenpai-admin-ui:
+    runs-on: linux-arm64
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+      PLUGIN_SLUG: wpfonts
+      WENPAI_KIT_DIR: lib/wenpai-admin-ui
+      WENPAI_KIT_VERSION: '0.15.0'
+      WENPAI_STRICT_COLORS: '1'
+      WENPAI_STRICT_SPACING: '1'
+      WENPAI_STRICT_TYPOGRAPHY: '1'
+      # 仓库已有 .forgejo/workflows/wp-plugin-ci.yml 执行 PHPCS 与 Gitleaks，避免重复跑两遍。
+      WENPAI_RUN_PHPCS: '0'
+      WENPAI_RUN_PLUGIN_CHECK: '1'
+      COMPOSER_MAX_PARALLEL_HTTP: '1'
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: 工具链
+        run: |
+          set -eu
+          for t in php python3; do
+            command -v "$t" >/dev/null 2>&1 || { echo "::error::runner 缺少 $t"; exit 1; }
+          done
+          php -v | head -n 1
+          python3 --version
+          if command -v node >/dev/null 2>&1; then
+            node --version
+          fi
+
+      - name: 公开文档门禁与单文件体量检查（public-docs-gate）
+        run: |
+          set -eu
+          python3 scripts/public-docs-gate.py --cwd .
+          python3 - <<'PY'
+          import os
+          from pathlib import Path
+          skip = {".git", "node_modules", "vendor", "dist", "build", "wenpai-admin-ui"}
+          exts = (".php", ".js", ".ts", ".tsx", ".css", ".scss")
+          over_600, over_900 = [], []
+          for root, dirs, files in os.walk("."):
+              dirs[:] = [d for d in dirs if d not in skip]
+              for fn in files:
+                  if not fn.endswith(exts) or fn.endswith((".min.js", ".min.css")):
+                      continue
+                  fp = Path(root) / fn
+                  n = sum(1 for _ in fp.open("rb"))
+                  rel = fp.as_posix().lstrip("./")
+                  if n > 900:
+                      over_900.append((n, rel))
+                  elif n > 600:
+                      over_600.append((n, rel))
+          print(f"file-budget: >600={len(over_600)} >900={len(over_900)}")
+          for n, rel in sorted(over_900, reverse=True):
+              print(f"::error::超 900 行硬红线: {rel} ({n} 行)")
+          if over_900:
+              raise SystemExit(1)
+          PY
+
+      - name: PHP 与 JS 语法检查（php -l & node --check）
+        run: |
+          set -eu
+          git ls-files -z '*.php' | grep -zv -e '^vendor/' -e '/vendor/' -e '^node_modules/' \
+            | xargs -0 -r -n 1 -P 4 php -l >/tmp/php-l.$$ 2>&1 || { cat /tmp/php-l.$$; rm -f /tmp/php-l.$$; exit 1; }
+          grep -c 'No syntax errors' /tmp/php-l.$$ | sed 's/^/php -l ok: /'
+          rm -f /tmp/php-l.$$
+          if command -v node >/dev/null 2>&1; then
+            git ls-files -z 'assets/js/*.js' 'assets/js/**/*.js' | xargs -0 -r -n 1 node --check
+          fi
+
+      - name: vendor 的 kit 完整、版本与清单一致（v0.15.0）
+        run: |
+          python3 - <<'PY'
+          import hashlib, os, re, subprocess, sys
+          from pathlib import Path
+
+          kit = Path(os.environ["WENPAI_KIT_DIR"])
+          want = os.environ.get("WENPAI_KIT_VERSION", "").strip()
+          bad = []
+          if not kit.is_dir():
+              print(f"::error::缺少 {kit}（用套件 scripts/vendor-into-plugin.sh vendor）")
+              sys.exit(1)
+          ver = (kit / "VERSION").read_text(encoding="utf-8").strip() if (kit / "VERSION").is_file() else ""
+          if not re.fullmatch(r"\d+\.\d+\.\d+(\.\d+)?", ver):
+              bad.append(f"VERSION 不是 x.y.z：{ver!r}")
+          if want and ver != want:
+              bad.append(f"VERSION={ver}，期望 WENPAI_KIT_VERSION={want}")
+          vt = tuple(int(x) for x in ver.split(".")) if re.fullmatch(r"[\d.]+", ver) else (0,)
+          need = [
+              "VERSION", "LICENSE", "VENDOR_MANIFEST.sha256", "php/load.php",
+              "php/class-wenpai-admin-loader.php", "php/class-wenpai-admin-shell.php",
+              "php/class-wenpai-admin-icons.php", "css/wenpai-admin.css",
+              "css/wenpai-admin-wp.css", "js/wenpai-admin.js", "scripts/wenpai-admin-lint.py",
+          ]
+          if vt >= (0, 2, 5):
+              need.append("php/class-wenpai-admin-menu.php")
+          if vt >= (0, 3):
+              need.append("css/wenpai-tokens.css")
+          if vt >= (0, 14, 3):
+              need.append("scripts/lib/__init__.py")
+          bad += [f"缺少 {kit / n}" for n in need if not (kit / n).is_file()]
+          if vt >= (0, 14, 1) and not (kit / "php/traits").is_dir():
+              bad.append(f"缺少目录 {kit / 'php/traits'}")
+          if vt >= (0, 14, 3) and not (kit / "scripts/lib/lint").is_dir():
+              bad.append(f"缺少目录 {kit / 'scripts/lib/lint'}")
+          bad += [
+              f"{kit / d} 不该出现在使用方副本里（只放 export-dist 的产物）"
+              for d in ("prototypes", "docs", "tokens", "tools", ".git")
+              if (kit / d).exists()
+          ]
+          manifest = kit / "VENDOR_MANIFEST.sha256"
+          if manifest.is_file():
+              for raw in manifest.read_text(encoding="utf-8", errors="replace").splitlines():
+                  line = raw.strip()
+                  if not line or line.startswith("#"):
+                      continue
+                  parts = line.split(None, 1)
+                  if len(parts) != 2:
+                      bad.append("VENDOR_MANIFEST.sha256 格式错误")
+                      break
+                  expected_sha, rel = parts[0], parts[1].lstrip("*")
+                  target = kit / rel
+                  if not target.is_file():
+                      bad.append(f"VENDOR_MANIFEST 缺失文件: {rel}")
+                  elif hashlib.sha256(target.read_bytes()).hexdigest() != expected_sha:
+                      bad.append(f"VENDOR_MANIFEST SHA256 不一致: {rel}")
+          files = subprocess.run(["git", "ls-files", "*.php"], capture_output=True, text=True, check=True).stdout.split()
+          for f in files:
+              if f.startswith(str(kit) + "/") or f.startswith("tests/") or "/vendor/" in f or f.startswith("vendor/"):
+                  continue
+              for i, line in enumerate(Path(f).read_text(errors="replace").splitlines(), 1):
+                  if re.search(r"wenpai-admin-ui/php/class-", line):
+                      bad.append(f"{f}:{i} 直接 require kit 的 class 文件；只 require php/load.php")
+          for b in bad:
+              print(f"::error::{b}")
+          print(f"kit {kit} VERSION={ver}" + (" ok" if not bad else ""))
+          sys.exit(1 if bad else 0)
+          PY
+
+      - name: kit lint（wenpai-admin-lint.py --plugin-root .）
+        run: |
+          set -eu
+          args="--plugin-root ."
+          [ "$WENPAI_STRICT_COLORS" = "1" ] && args="$args --strict-colors"
+          [ "$WENPAI_STRICT_SPACING" = "1" ] && args="$args --strict-spacing"
+          [ "$WENPAI_STRICT_TYPOGRAPHY" = "1" ] && args="$args --strict-typography"
+          python3 "$WENPAI_KIT_DIR/scripts/wenpai-admin-lint.py" $args | tee /tmp/kit-lint.$$
+          if grep -q 'plugin_pages=SKIP' /tmp/kit-lint.$$; then
+            echo "::error::lint 没扫到插件模板（templates/、includes/、src/、assets/js/）"
+            rm -f /tmp/kit-lint.$$
+            exit 1
+          fi
+          rm -f /tmp/kit-lint.$$
+
+      - name: 离线单元测试（tests/run.php）
+        run: |
+          set -eu
+          php tests/run.php
+
+      - name: 候选包构建与发版门禁校验（build-candidate.py & plugin-check.sh）
+        run: |
+          set -eu
+          bash -n scripts/plugin-check.sh
+          python3 scripts/build-candidate.py --check
+          out="/tmp/${PLUGIN_SLUG}-ci-candidate.$$.zip"
+          stage="$(mktemp -d /tmp/${PLUGIN_SLUG}-pcp.XXXXXX)"
+          trap 'rm -rf "$out" "$out.sha256" "$stage"' EXIT
+          python3 scripts/build-candidate.py --output "$out"
+          test -f "$out" && test -f "$out.sha256"
+          python3 - "$out" "$stage" "$PLUGIN_SLUG" <<'PY'
+          import sys, zipfile
+          from pathlib import Path
+          zpath, stage, slug = Path(sys.argv[1]), Path(sys.argv[2]), sys.argv[3]
+          with zipfile.ZipFile(zpath) as zf:
+              bad_member = zf.testzip()
+              if bad_member is not None:
+                  raise SystemExit(f"corrupt zip member: {bad_member}")
+              names = zf.namelist()
+              if not names or any(not n.startswith(f"{slug}/") for n in names):
+                  raise SystemExit(f"all zip entries must sit under {slug}/")
+              for forbidden in ("tests/", "docs/", "scripts/", "fixtures/", "prototypes/", "lib/wenpai-admin-ui/scripts/"):
+                  if any(n.startswith(f"{slug}/{forbidden}") for n in names):
+                      raise SystemExit(f"forbidden path leaked into candidate zip: {forbidden}")
+              zf.extractall(stage)
+          if not (stage / slug / f"{slug}.php").is_file():
+              raise SystemExit(f"extracted candidate missing {slug}/{slug}.php")
+          PY
+          if [ "$WENPAI_RUN_PLUGIN_CHECK" = "1" ]; then
+            if command -v wp >/dev/null 2>&1 && wp plugin is-installed plugin-check 2>/dev/null; then
+              bash scripts/plugin-check.sh "$stage/$PLUGIN_SLUG"
+            else
+              echo "::notice::runner 未预装 WP-CLI + plugin-check，发版前由 wenpai-plugin-ship verify / scripts/plugin-check.sh 强制复核"
+            fi
+          fi
+
+      - name: 插件 phpcs
+        if: env.WENPAI_RUN_PHPCS == '1'
+        run: |
+          set -eu
+          if [ -f composer.json ]; then
+            command -v composer >/dev/null 2>&1 || { echo "::error::runner 缺少 composer"; exit 1; }
+            composer install --no-interaction --no-progress --prefer-dist
+          fi
+          if [ -f composer.json ] && python3 -c 'import json,sys; sys.exit(0 if "phpcs" in json.load(open("composer.json")).get("scripts", {}) else 1)'; then
+            composer phpcs
+          elif [ -x vendor/bin/phpcs ]; then
+            vendor/bin/phpcs
+          else
+            echo "::error::没有找到插件自己的 phpcs（composer.json scripts.phpcs 或 vendor/bin/phpcs）。"
+            exit 1
+          fi

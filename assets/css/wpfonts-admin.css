@@ -306,3 +306,21 @@ body.wenpai-ui-page .wenpai-app .wpfonts-catalog-list .choice input[type="checkb
 	margin: 0;
 	font-weight: var(--wenpai-weight-regular);
 }
+
+.wenpai-app .wpfonts-install-note {
+	margin-top: var(--wenpai-space-3);
+}
+
+@media (max-width: 640px) {
+	.wenpai-app .wpfonts-catalog-list .choice {
+		flex-wrap: wrap;
+	}
+	.wenpai-app .wpfonts-catalog-list .wpfonts-specimen {
+		max-width: calc(100% - 28px);
+		height: auto;
+		max-height: 64px;
+	}
+	.wenpai-app .wpfonts-catalog-list .wpfonts-choice-text {
+		flex-basis: 100%;
+	}
+}

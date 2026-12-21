@@ -17,39 +17,79 @@ trait WPFonts_Admin_Notices_CJK_Trait {
 	 * @return void
 	 */
 	private static function render_help() {
-		Wenpai_Admin_Shell::page_head(
-			__( '帮助', 'wpfonts' ),
-			__( '简要说明。', 'wpfonts' )
+		$display = self::suite_display();
+		$wl      = ! empty( $display['whitelabel'] ) || ! empty( $display['hide_links'] );
+		$groups  = array(
+			array(
+				'icon'  => 'info',
+				'title' => __( '排版与系统字体', 'wpfonts' ),
+				'open'  => true,
+				'steps' => array(
+					array( 'title' => __( '编辑器与排版', 'wpfonts' ), 'body' => __( '侧栏里的「文派字库」作用于当前区块。已启用的文风字体包和已确认的文风云会进入全站样式，可在外观 → 样式 → 排版里选用。', 'wpfonts' ) ),
+					array( 'title' => __( '中文', 'wpfonts' ), 'body' => __( '未指定中文回退时，站点使用系统中文。安装文风字体包或开启文风云后，可在设置里指定正文、标题和中文回退。', 'wpfonts' ) ),
+					array( 'title' => __( '系统字体', 'wpfonts' ), 'body' => __( '打开即用。字体库里的「系统 · 中文」「系统 · 英文」「系统 · 日文」「系统 · 韩文」默认可用，前台直接使用设备字体。', 'wpfonts' ) ),
+				),
+			),
+			array(
+				'icon'  => 'cloud',
+				'title' => __( '文风云与本地字体包', 'wpfonts' ),
+				'steps' => array(
+					array( 'title' => __( '文风云', 'wpfonts' ), 'body' => __( '默认关闭。开启并保存后，每条已确认的文风云字体各加一条样式链接，可选中国大陆、中国香港、国际、日本、智能全球双线、商业高速专线或已绑定的企业自定义域名。网页中不会出现 API Key。', 'wpfonts' ) ),
+					array( 'title' => __( '文风字体包', 'wpfonts' ), 'body' => __( '安装文风已切好的字体包，文件保存在本站，由本站直接加载。', 'wpfonts' ) ),
+					array( 'title' => __( '字体目录', 'wpfonts' ), 'body' => __( '目录保存在本站，每月自动更新一次；在设置里也可立即刷新。选中的字体会写入字体名。', 'wpfonts' ) ),
+					array( 'title' => __( '使用范围', 'wpfonts' ), 'body' => __( '字体切分在文风侧完成，主题文件无需改动。已启用的文风字体包和确认能打开的文风云会出现在全站样式里；卸载插件时不删除全站样式。', 'wpfonts' ) ),
+				),
+			),
 		);
+
+		Wenpai_Admin_Shell::page_head( __( '帮助', 'wpfonts' ) );
 		echo '<div class="wenpai-stack">';
-		self::help_card(
-			__( '编辑器与排版', 'wpfonts' ),
-			__( '侧栏里的「文派字库」作用于当前区块。已启用的文风字体包和已确认的文风云会进入全站样式，可在外观 → 样式 → 排版里选用。', 'wpfonts' )
-		);
-		self::help_card(
-			__( '中文', 'wpfonts' ),
-			__( '未指定中文回退时，站点使用系统中文。安装文风字体包或开启文风云后，可在设置里指定正文、标题和中文回退。', 'wpfonts' )
-		);
-		self::help_card(
-			__( '系统字体', 'wpfonts' ),
-			__( '打开即用。字体库里的「系统 · 中文」「系统 · 英文」「系统 · 日文」「系统 · 韩文」默认可用，前台直接使用设备字体。', 'wpfonts' )
-		);
-		self::help_card(
-			__( '文风云', 'wpfonts' ),
-			__( '默认关闭。开启并保存后，每条已确认的文风云字体各加一条样式链接，可选中国大陆、中国香港、国际、日本、智能全球双线、商业高速专线或已绑定的企业自定义域名。网页中不会出现 API Key。', 'wpfonts' )
-		);
-		self::help_card(
-			__( '文风字体包', 'wpfonts' ),
-			__( '安装文风已切好的字体包，文件保存在本站，由本站直接加载。', 'wpfonts' )
-		);
-		self::help_card(
-			__( '字体目录', 'wpfonts' ),
-			__( '目录保存在本站，每月自动更新一次；在设置里也可立即刷新。选中的字体会写入字体名。', 'wpfonts' )
-		);
-		echo '<section class="card">';
-		echo '<h2 class="card-title">' . esc_html__( '使用范围', 'wpfonts' ) . '</h2>';
-		echo '<p>' . esc_html__( '字体切分在文风侧完成，主题文件无需改动。已启用的文风字体包和确认能打开的文风云会出现在全站样式里；卸载插件时不删除全站样式。', 'wpfonts' ) . '</p>';
-		echo '</section>';
+
+		if ( class_exists( 'Wenpai_Admin_UI', false ) && method_exists( 'Wenpai_Admin_UI', 'help_page_html' ) ) {
+			$diag_map   = self::filter_site_diagnostics( array() );
+			$entry      = isset( $diag_map['wpfonts'] ) && is_array( $diag_map['wpfonts'] ) ? $diag_map['wpfonts'] : array();
+			$diag_items = array();
+			$copy_lines = array( '### ' . ( isset( $entry['label'] ) ? (string) $entry['label'] : __( '文派字库', 'wpfonts' ) ) . ' ' . WPFONTS_VERSION );
+			foreach ( isset( $entry['items'] ) && is_array( $entry['items'] ) ? $entry['items'] : array() as $row ) {
+				if ( is_array( $row ) && ! empty( $row['label'] ) ) {
+					$val          = isset( $row['value'] ) ? (string) $row['value'] : '';
+					$diag_items[] = array( 'label' => (string) $row['label'], 'value' => $val );
+					$copy_lines[] = '- ' . (string) $row['label'] . '：' . $val;
+				}
+			}
+			echo Wenpai_Admin_UI::help_page_html( // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped inside Wenpai_Admin_UI::help_page_html().
+				array(
+					'slug'        => 'wpfonts',
+					'whitelabel'  => $wl,
+					'icon_style'  => 'bare',
+					'wrap'        => false,
+					'groups'      => $groups,
+					'diagnostics' => array( 'title' => __( '环境与支持信息', 'wpfonts' ), 'icon' => 'info', 'items' => $diag_items, 'copy_text' => implode( "\n", $copy_lines ) ),
+				)
+			);
+			if ( method_exists( 'Wenpai_Admin_UI', 'affiliated_plugins_html' ) ) {
+				echo Wenpai_Admin_UI::affiliated_plugins_html( // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped inside Wenpai_Admin_UI::affiliated_plugins_html().
+					array(
+						'current_slug' => 'wpfonts',
+						'slug'         => 'wpfonts',
+						'whitelabel'   => $wl,
+						'only'         => array( 'wp-china-yes', 'wpsss' ),
+						'synergies'    => array(
+							'wp-china-yes' => __( '统一汇总站点字体状态与环境诊断', 'wpfonts' ),
+							'wpsss'        => __( '安装或删除字体包时同步对象存储', 'wpfonts' ),
+						),
+					)
+				);
+			}
+			echo '</div>';
+			return;
+		}
+
+		foreach ( $groups as $group ) {
+			foreach ( $group['steps'] as $step ) {
+				self::help_card( $step['title'], $step['body'] );
+			}
+		}
 		echo '</div>';
 	}
 

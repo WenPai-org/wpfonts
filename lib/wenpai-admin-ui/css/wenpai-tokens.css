@@ -19,14 +19,16 @@
   --wenpai-ink: #1e1e1e;
   --wenpai-ink-2: #50575e;
   --wenpai-ink-3: #646970;
+  --wenpai-ink-4: #b0b5bc;
+  --wenpai-ico-muted: #7c818a;
   --wenpai-line: #e0e0e0;
   --wenpai-line-soft: #f0f0f1;
   --wenpai-line-card: #e5e5e5;
-  --wenpai-line-strong: #c3c4c7;
-  --wenpai-line-hover: #8c8f94;
-  --wenpai-control-line: #8c8f94;
-  --wenpai-control-line-hover: #646970;
-  --wenpai-track-off: #8c8f94;
+  --wenpai-line-strong: #d4d7dc;
+  --wenpai-line-hover: #9ea3ab;
+  --wenpai-control-line: #d0d4da;
+  --wenpai-control-line-hover: #9ea3ab;
+  --wenpai-track-off: #cbd0d6;
   --wenpai-track-locked: #dcdcde;
   --wenpai-bg: #f0f0f1;
   --wenpai-card: #ffffff;
@@ -35,6 +37,8 @@
   --wenpai-ok-ink: #007017;
   --wenpai-warn: #dba617;
   --wenpai-warn-soft: #fbf3dc;
+  --wenpai-warn-tint: #fffcf5;
+  --wenpai-warn-line: #f2dfb1;
   --wenpai-warn-ink: #7a5a06;
   --wenpai-bad: #d63638;
   --wenpai-bad-soft: #fbe9ea;
@@ -42,6 +46,8 @@
   --wenpai-bad-ink-strong: #8a2424;
   --wenpai-mute: #646970;
   --wenpai-mute-soft: #f0f0f1;
+  --wenpai-surface-soft: #f6f7f9;
+  --wenpai-ad-soft: #f6f8ff;
 
   /* focus */
   --wenpai-focus-color: var(--wenpai-accent);
@@ -125,6 +131,7 @@
   --wenpai-size-tile: 36px;
   --wenpai-size-label-col: 280px;
   --wenpai-size-wizard: 680px;
+  --wenpai-size-subpage: 800px;
   --wenpai-size-logo: 36px;
   --wenpai-size-logo-sm: 24px;
   --wenpai-size-logo-xs: 20px;

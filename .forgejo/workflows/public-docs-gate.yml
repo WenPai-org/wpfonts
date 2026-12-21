@@ -1,4 +1,4 @@
-# Fleet minimal: public docs gate only (not full WPSlug Playground CI).
+# Fleet public docs gate on FeiCode host runner.
 name: Public docs gate
 
 on:
@@ -9,8 +9,8 @@ on:
 
 jobs:
   public-docs:
-    runs-on: ubuntu-latest
+    runs-on: linux-arm64
     steps:
       - uses: actions/checkout@v4
       - name: Public docs gate
-        run: python3 scripts/public-docs-gate.py
+        run: python3 scripts/public-docs-gate.py --cwd .
