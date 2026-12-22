@@ -181,7 +181,7 @@ foreach ( array( 'conditional_load', 'precision_subset', 'subset_secret' ) as $a
 $assert( false !== strpos( $cn_adv_html, 'id="wpfonts-subset-secret-wrap" data-wenpai-depends-on="wpfonts_settings[precision_subset]" data-wenpai-depends-value="1" hidden inert data-wenpai-dep-hidden>' ), 'subset_secret block must stay hidden when precision_subset is off' );
 
 // 3. Save switches + `subset_secret` and verify zero plaintext echo in HTML.
-$raw_secret = 'wf_SubSetSecret_9876543210_ZYXWVU';
+$raw_secret = 'wpfonts_test_placeholder_000000'; // gitleaks:allow
 $sanitized  = WPFonts_Settings::sanitize(
 	array(
 		'surface'          => 'advanced',
