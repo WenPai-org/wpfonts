@@ -11,7 +11,7 @@ if ( defined( 'ABSPATH' ) ) {
 }
 
 define( 'ABSPATH', __DIR__ . '/' );
-define( 'WPFONTS_VERSION', '2.0.0-rc.22' );
+define( 'WPFONTS_VERSION', '1.3.0' );
 define( 'WPFONTS_BASENAME', 'wpfonts/wpfonts.php' );
 define( 'WPFONTS_DIR_URL', 'https://example.test/wp-content/plugins/wpfonts/' );
 define( 'WPFONTS_DIR_PATH', dirname( __DIR__ ) . '/' );

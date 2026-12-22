@@ -3,10 +3,10 @@
  * Unit tests for WPFonts_Updater (`updates.wenpai.net`).
  *
  * Covers:
- * - Plugin header Update URI and unchanged RC version (`2.0.0-rc.22`)
+ * - Plugin header Update URI and finalized version (`1.3.0`)
  * - Hook registration and cooperative `wpfonts_updater_override` / `wenpai_updater_override`
- * - `update_plugins_updates.wenpai.net` update available (`2.0.0-rc.22` -> `2.0.0` / `2.0.1`)
- * - `update_plugins_updates.wenpai.net` no update (`1.1.0`, `2.0.0-rc.22`, `2.0.0-rc.21`, empty `plugins`)
+ * - `update_plugins_updates.wenpai.net` update available (`1.3.0` -> `1.4.0` / `1.4.1`)
+ * - `update_plugins_updates.wenpai.net` no update (`1.1.0`, `1.2.0`, `1.3.0`, `1.3.0-rc.1`, empty `plugins`)
  * - Graceful degradation and negative caching on WP_Error, HTTP 404, HTTP 500, invalid JSON
  * - Positive caching and cache purge on `upgrader_process_complete`
  * - Custom API URL via `wpfonts_updater_api_url` filter
@@ -46,15 +46,15 @@ $reset_env = static function () {
 	$GLOBALS['wpfonts_test_http_queue'] = array();
 };
 
-// 1. Plugin header check: Update URI and unchanged RC version.
+// 1. Plugin header check: Update URI and finalized 1.3.0 version.
 $main_src = (string) file_get_contents( dirname( __DIR__ ) . '/wpfonts.php' );
 $assert(
 	1 === preg_match( '/^ \* Update URI:\s*https:\/\/updates\.wenpai\.net$/m', $main_src ),
 	'Plugin header Update URI must equal https://updates.wenpai.net.'
 );
 $assert(
-	1 === preg_match( '/^ \* Version:\s*2\.0\.0-rc\.22$/m', $main_src ),
-	'Plugin header Version must stay 2.0.0-rc.22.'
+	1 === preg_match( '/^ \* Version:\s*1\.3\.0$/m', $main_src ),
+	'Plugin header Version must stay 1.3.0.'
 );
 $assert(
 	false === strpos( $main_src, 'plugin-update-checker' ) && false === strpos( $main_src, 'updates.weixiaoduo.com' ),

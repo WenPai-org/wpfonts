@@ -15,7 +15,7 @@ if ( defined( 'ABSPATH' ) ) {
 
 define( 'ABSPATH', dirname( __DIR__ ) . '/' );
 define( 'WP_PLUGIN_DIR', dirname( dirname( __DIR__ ) ) );
-define( 'WPFONTS_VERSION', '2.0.0-rc.22' );
+define( 'WPFONTS_VERSION', '1.3.0' );
 define( 'WPFONTS_BASENAME', 'wpfonts/wpfonts.php' );
 define( 'WPFONTS_DIR_PATH', dirname( __DIR__ ) . '/' );
 
@@ -372,7 +372,7 @@ $assert( true === call_user_func( $ability['permission_callback'] ), 'permission
 
 // Execute callback returns sanitized status and NEVER exposes secrets.
 $status = call_user_func( $ability['execute_callback'], array() );
-$assert( '2.0.0-rc.22' === ( $status['version'] ?? '' ), 'status.version mismatch.' );
+$assert( '1.3.0' === ( $status['version'] ?? '' ), 'status.version mismatch.' );
 $assert( 'wenfeng-syhtcn' === ( $status['active_font_family'] ?? '' ), 'status.active_font_family mismatch.' );
 $assert( true === ( $status['cdn_enabled'] ?? false ), 'status.cdn_enabled mismatch.' );
 $assert( 'hk' === ( $status['region'] ?? '' ), 'status.region mismatch.' );
@@ -402,7 +402,7 @@ $GLOBALS['wpfonts_w4_transients'] = array();
 $GLOBALS['wpfonts_w4_http_log']   = array();
 $GLOBALS['wpfonts_w4_http_queue'] = array();
 
-$updater = new WPFonts_Updater( 'wpfonts/wpfonts.php', '2.0.0-rc.22' );
+$updater = new WPFonts_Updater( 'wpfonts/wpfonts.php', '1.3.0' );
 $client  = $updater->get_core_client();
 $assert( $client instanceof \WenPai\PluginCore\Updater\UpdaterClient, 'WPFonts_Updater must delegate to WenPai\\PluginCore\\Updater\\UpdaterClient.' );
 $assert( ! empty( $GLOBALS['wpfonts_w4_filters']['upgrader_pre_download'] ) && count( $GLOBALS['wpfonts_w4_filters']['upgrader_pre_download'] ) >= 2, 'UpdaterClient integrity guard must register upgrader_pre_download hooks.' );
@@ -415,8 +415,8 @@ $GLOBALS['wpfonts_w4_http_queue'][] = array(
 		array(
 			'plugins' => array(
 				'wpfonts/wpfonts.php' => array(
-					'version' => '2.0.0',
-					'package' => 'https://downloads.feicode.com/WenPai-org/wpfonts/releases/download/v2.0.0/wpfonts-2.0.0.zip',
+					'version' => '1.4.0',
+					'package' => 'https://downloads.feicode.com/WenPai-org/wpfonts/releases/download/v1.4.0/wpfonts-1.4.0.zip',
 					'sha256'  => $zero_entropy_sha,
 					'icons'   => array(
 						'1x'  => 'https://updates.wenpai.net/assets/wpfonts/icon-128x128.png',
@@ -427,8 +427,8 @@ $GLOBALS['wpfonts_w4_http_queue'][] = array(
 		)
 	),
 );
-$update_obj = apply_filters( 'update_plugins_updates.wenpai.net', false, array( 'Version' => '2.0.0-rc.22' ), 'wpfonts/wpfonts.php', array( 'zh_CN' ) );
-$assert( is_object( $update_obj ) && '2.0.0' === ( $update_obj->new_version ?? '' ), 'Delegated update-check must return newer version 2.0.0.' );
+$update_obj = apply_filters( 'update_plugins_updates.wenpai.net', false, array( 'Version' => '1.3.0' ), 'wpfonts/wpfonts.php', array( 'zh_CN' ) );
+$assert( is_object( $update_obj ) && '1.4.0' === ( $update_obj->new_version ?? '' ), 'Delegated update-check must return newer version 1.4.0.' );
 $assert( $zero_entropy_sha === ( $update_obj->sha256 ?? '' ), 'Delegated update-check must preserve sha256 from UpdaterClient.' );
 $assert( ! isset( $update_obj->icons['svg'] ) && isset( $update_obj->icons['1x'] ), 'Delegated update-check must strip broken svg icon.' );
 
@@ -440,7 +440,7 @@ $GLOBALS['wpfonts_w4_http_queue'][] = array(
 		array(
 			'name'     => '文派字库',
 			'slug'     => 'wpfonts',
-			'version'  => '2.0.0',
+			'version'  => '1.4.0',
 			'sections' => array(
 				'changelog' => '<div><script>alert(1)</script><p>Release notes</p><img src="https://example.test/x.png" onerror="alert(2)"></div>',
 			),

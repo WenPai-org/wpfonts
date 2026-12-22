@@ -2,9 +2,9 @@
 
 文派字库给 WordPress 字体库加上系统字体，分成「系统 · 中文」「系统 · 英文」「系统 · 日文」「系统 · 韩文」。文风云默认关闭。开启之后，每条已确认的文风云字体各加一条文风服务器上的样式链接，网页里不会出现 API Key。
 
-这一版是 `2.0.0-rc.22`。系统字体沿用 1.3，四种语言都可以在设置里单独关掉。设置里还可以指定正文、标题和中文回退。CI 里没有真实的文风 API Key，所以还不把这次称为正式版。下面的 `2.0.0` 一节是正式版说明草稿，版本号和 Stable tag 都没有改成正式版。
+这一版是 `1.3.0`（承接历史标签 `v1.2.0` 与线上 `1.1.0` 单调递增定版）。系统字体支持四种语言并可在设置里单独开关，同时可在设置里指定正文、标题和中文回退字体。
 
-WPFonts 2.0.0-rc.22 keeps the 1.3 system font stacks and adds an opt-in Windfonts client. The `2.0.0` section below is a draft. The version and Stable tag stay at `2.0.0-rc.22`. The front prints one allowlisted `<link>` for each confirmed cloud face. It does not upload fonts, slice them, or fetch CSS into PHP. A Chinese fallback is appended to Latin stacks by plugin CSS and the global stylesheet filter. That path does not edit theme.json or the user Global Styles post.
+WPFonts 1.3.0 provides Chinese, English, Japanese, and Korean system font stacks and adds an opt-in Windfonts client. The front prints one allowlisted `<link>` for each confirmed cloud face. It does not upload fonts, slice them, or fetch CSS into PHP. A Chinese fallback is appended to Latin stacks by plugin CSS and the global stylesheet filter. That path does not edit theme.json or the user Global Styles post.
 
 Settings → 字库 has four screens: Overview, Settings, Font packages, and Tools. The shell brand stays 文派字库. Help stays in the header. Enabled packages register in the Font Library as 文风字体 (Windfonts in English), using the woff2 files stored at install. That tab, and 文风云, are registered before the system collections. 文风云 is registered only after the saved stylesheet URL has opened; the Font Library name is the face declared in that CSS, not the catalog token. Those same families are copied into the user Global Styles post, so Appearance → Styles lists them under typography. Disabling a package, deleting it, or losing the confirmed stylesheet removes only the entries this plugin wrote. A saved URL that returns 404 is not embedded and is not described as loading. The plugin does not edit theme files, and uninstall does not delete Global Styles. The block inspector has a 文派字库 panel for the current block. It does not add an admin-bar item. A new install with no catalog snapshot queues one immediate refresh; activation itself does not call the directory.
 
@@ -12,7 +12,7 @@ Settings → 字库 has four screens: Overview, Settings, Font packages, and Too
 
 设置 → 字库。页顶品牌是文派字库。四页：概览、设置（简单 / 高级）、字体包、工具。帮助在页头，不是第五个页签。反馈打开 https://wpcy.com/support。页脚是「文派字库（WPFonts） · {version}」，右侧只有一条文档链接（https://wpcy.com/fonts）。没有「服务」页签。
 
-壳来自 `lib/wenpai-admin-ui/`，这一份是 **0.15.0**（精确 tag 导出）。加载时谁的版本新就用谁，样式句柄固定 `wenpai-admin-ui`。
+壳来自 `lib/wenpai-admin-ui/`，这一份是 **0.16.1**（精确 tag 导出）。加载时谁的版本新就用谁，样式句柄固定 `wenpai-admin-ui`。
 
 ## 文风字体包
 
@@ -52,11 +52,9 @@ wp fonts package list
 
 块编辑器里选中区块后，侧栏有「文派字库」。分组名是「文风字体」和「文风云」。可以把已启用的包，或每一条已确认的文风云字体，用在当前区块。侧栏只改当前区块。打开侧栏不会搜索文风目录。不占顶栏。这些字体也会出现在全站样式里，再到外观 → 样式 → 排版里选用。英文界面里这一组写作 Windfonts。
 
-## 2.0.0
+## 1.3.0
 
-正式版说明草稿，还没有打标签，也没有把 Stable tag 改成 `2.0.0`。插件版本和 `WPFONTS_VERSION` 仍是 `2.0.0-rc.22`。下面按 rc.22 已经有的行为来写。
-
-Draft notes for stable 2.0.0. Nothing is tagged. `Version`, `WPFONTS_VERSION`, and Stable tag stay at `2.0.0-rc.22`.
+`1.3.0` 正式版汇总了 `v1.2.0` 之后的全部能力与界面升级（插件头 `Version`、`WPFONTS_VERSION` 与 `readme.txt` `Stable tag` 统一为 `1.3.0`，并刷新完整 `languages/wpfonts.pot`）：
 
 - 两条路并存。文风云给每条已确认的字体加一条文风服务器上的样式链接。文风字体包把站长已经下载好的包装到本站，由本站托管 woff2。两条路互不影响。插件不往文风控制台上传字体，也不切字。
 - 字体目录写在 `wp-content/uploads/wpfonts/catalog.json`。打开设置不会请求文风。WP-Cron 大约每月更新一次。更新失败会留下上一份。新装站点还没有这份文件时，会排一次马上执行的任务去拉取。选中后写入 `fontFamily`（`wenfeng-*`）。写入和显示之前，先套用随插件附带的店面别名（`data/catalog-allowlist.json`），再丢掉不在这份名单里的家族。手填的 `wenfeng-*` 不受这份名单限制。名单这一版先随插件附带。
@@ -64,91 +62,14 @@ Draft notes for stable 2.0.0. Nothing is tagged. `Version`, `WPFONTS_VERSION`, a
 - 已启用的包登记为字体库里的「文风字体」，英文界面写作 Windfonts。已确认的云登记为「文风云」。这两项排在系统字体前面。设置里可以分别关掉「系统 · 中文」「系统 · 英文」「系统 · 日文」「系统 · 韩文」。关掉的那一组不会登记。设置页仍称这些包为文风字体包。
 - 块侧栏有「文派字库」，只改当前区块。列出已启用的包，以及每一条已确认的文风云字体。不占顶栏。打开侧栏也不会搜索文风目录。
 - 这些字体名写入用户的全站样式帖（`wp_global_styles`）。不改主题文件，也不写 `theme.json`。去掉一条云字体，或停用一个包，只拿掉这一项。卸载不删全站样式。
-- 文风云可以保存多条已确认的 `wenfeng-*`。字体库和侧栏都会列出。从 2.0.0-rc.6 只存了一条的站点，会继续用那一条。
+- 文风云可以保存多条已确认的 `wenfeng-*`。字体库和侧栏都会列出。历史版本只存了一条的站点，会继续用那一条。
 - 字体包页面会写明原因：找不到 `local.css`、样式里没有可用的 woff2，或已经启用但不会加载。读不到上传目录时，不把正常的包说成坏了。
 - 工具页可以导出、导入已启用的字体包记录和已确认的文风云。文件里没有 API Key。文件里如果还带着密钥，整份拒绝，不会写入。
 - 前台打印已确认的样式链接时，同时打印文风授权说明（`CDN_LICENSE_NOTE`）。这句话不改写。API Key 不进入网页，也不进入导出文件。
 - 字体包装上或替换之后发出 `wpfonts_package_installed`。删除目录之前发出 `wpfonts_package_deleted`，此时目录还在，列表里也还留着这个包。钩子返回后才删目录并去掉列表项。本地目录已经空了时，`dir` 为空，`uploads_rel` 仍在，并仍请求文件系统删除这个前缀。参数见上面的表。`files` 可以是空数组。再次安装同一个 id 会替换，不另存一份。
 - 命令行：`wp fonts package install <zip>`、`wp fonts package delete <slug-or-id>`、`wp fonts package list`。浏览器上传不变。
 - 设置里可以指定正文、标题和中文回退。键是 `wpfonts_settings` 里的 `cjk_body`、`cjk_heading`、`cjk_fallback`。正文或标题留空时，用中文回退。存的是 `pkg:{包 id}` 或 `cloud:{wenfeng-*}`。页面上的字体名仍是包里的 family，或已确认文风云的 `css_face`。中文回退会插进全站样式生成的西文栈，包括带 `!important` 的 `.has-*-font-family`，插在 `system-ui`、`sans-serif` 这类通用字体之前。插件自己的样式句柄是 `wpfonts-cjk`，前台和编辑器都会输出。这条路不改 `theme.json`，也不改用户的全站样式帖。已有的全站样式同步还在。
-
-## 2.0.0-rc.22
-
-- 设置菜单的功能名改为「字库」。页顶品牌仍是「文派字库」，浏览器标题也是「文派字库」。页脚为「文派字库（WPFonts） · {version}」，右侧只有文档（https://wpcy.com/fonts）。反馈改为 https://wpcy.com/support。仍挂在「设置」下，字体包页签保留，没有「服务」页签。`#wpfooter` 仍由套件的 `body.wenpai-ui-page` 隐藏。The Settings submenu label is 字库. The shell brand and browser title stay 文派字库. The footer is the plugin name, version, and one docs link. Feedback opens https://wpcy.com/support. The page stays under Settings. The packages tab stays. There is no 服务 tab.
-
-## 2.0.0-rc.21
-
-- 目录刷新的 HTTP 超时从 6 秒改为 30 秒。分页的 app.windfonts.com 在较慢的主机上经常超过 6 秒，内置刷新会停在旧快照。店面名单、`status=published` 和别名不变。Catalog refresh waits 30 seconds for each directory page. A 6 second limit often expired on a slow host and left the built-in refresh stale. The storefront allowlist, `status=published`, and aliases are unchanged.
-
-## 2.0.0-rc.20
-
-- 设置里的字体目录，以及保存下来的目录快照，先套用随插件附带的店面别名，再丢掉不在店面名单里的 `fontFamily`。拉取目录时带 `status=published`，页码仍在。行上如果还有 status，不是 published 的（归档、下线）直接丢掉。`wenfeng-zhi-mang-xing` 在没有 status 时收成 `wenfeng-zmxs`。Comfortaa、Cormorant、Cuprum 这类假家族不再出现在选用列表里。手填的 `wenfeng-*` 不受这份名单限制。名单在 `data/catalog-allowlist.json`，这一版先随插件附带。仍从 app.windfonts.com 拉取目录。Catalog rows and snapshot refreshes apply the vendored storefront aliases, then drop any fontFamily that is not on that list. Refresh requests `status=published` and still sends the page. A row that carries any other status is dropped. Without a status, `wenfeng-zhi-mang-xing` becomes `wenfeng-zmxs`. Fake families such as Comfortaa, Cormorant, and Cuprum are not offered. A typed `wenfeng-*` token is still accepted. The allowlist is vendored for now. Refresh still fetches app.windfonts.com.
-
-## 2.0.0-rc.19
-
-- 装包详情只留 card 长条（`cardPreviewUrl` / `card.webp`，1200×280）。不再在下面叠「字形预览」图（`fontPreviewUrl` / `fontpreview.webp`）。目录勾选仍用 card。字体库仍用 `previewUrl`。card 图打不开时，才显示原来的实时样句。字段名不变。The installed package detail shows only the card strip. The stacked fontpreview image is not rendered. Catalog choice cards still use card. The Font Library stays on `previewUrl`. A live pangram is the fallback only when the card image is missing. Field names stay `cardPreviewUrl` and `fontPreviewUrl`.
-
-## 2.0.0-rc.18
-
-- 装包页字形预览的 CDN 文件名改为小写 `fontpreview.webp`（打不开再试 `fontpreview.png`）。字段名仍是 `fontPreviewUrl`。`card`、`preview`、`og` 的路径大小写不变。The package screen requests `fontpreview.webp`. The field name stays `fontPreviewUrl`.
-
-## 2.0.0-rc.17
-
-- 概览里还没选定中文回退时，写明站点先用系统中文；安装文风字体包或开启文风云后，到设置里选一个。The overview says the site uses system Chinese until a 文风字体包 is installed or 文风云 is turned on, and the choice is then made in Settings.
-- 设置页「选用字体」沿用文派后台的 choice 卡片和勾选尺寸。目录样张用 card 长条铺满，`object-fit: contain`，不再按方块裁切。有 CDN 图时，不再把实时 `font-family` 样句叠在图上。The cloud face picker uses the existing choice cards. Card strips are full width and not cropped. A live pangram is not painted on top of a CDN image.
-- 装包页在 card 长条下显示长句样张 `fontPreview.webp`（720×400，打不开再试 png）。地址与 `previewUrl`、`cardPreviewUrl` 同一套推导，`xxzt`→`xzt`、`syhtcjk`→`syhtsc` 仍只改 CDN 目录。字体库继续用 `preview.webp`。The package screen binds `fontPreviewUrl`. The Font Library stays on `previewUrl`.
-- 删除字体包时，如果本地目录已经不在，`wpfonts_package_deleted` 仍带 `uploads_rel`，并仍让文件系统删除这个前缀，方便对象存储清掉同一路径。An empty local directory still emits `uploads_rel` and still asks the filesystem to delete that prefix.
-
-## 2.0.0-rc.16
-
-- 装包页样张改用 card 长条（1200×280），字体库仍用 preview. Installed package cards use the card strip (1200×280). The Font Library still uses preview.
-
-## 2.0.0-rc.15
-
-- 装包短码与 CDN fonts-packages 目录别名（xxzt→xzt、syhtcjk→syhtsc）以免样张 404. Alias an installed package short onto the CDN fonts-packages folder (xxzt→xzt, syhtcjk→syhtsc) so the specimen does not 404. CSS and the package id stay `wenfeng-*`.
-
-## 2.0.0-rc.14
-
-- 文风字体和文风云的样张优先用文风 CDN 上的图片。地址是 `https://{已有服务器}/fonts-packages/{短名}/preview/preview.webp`，卡片用同目录的 `card.webp`。短名是 `wenfeng-` 后面的小写，例如 `wenfeng-xzt` 对应 `xzt`。服务器只用插件里已有的 `cn.windfonts.com`、`hk.windfonts.com`、`en.windfonts.com`，不另起主机。
-- 优先 `.webp`。图片打不开时，先改试同名 `.png`，再回到显示名 SVG 或原来的字形预览。不为此下载字体文件。
-- 包内 `preview`、`previewUrl`、`preview_url` 或 `assets.previewUrl` 仍然优先于推导出来的地址。字体目录快照仍只存 `name` 和 `fontFamily`；设置页读出目录时补上 `previewUrl` 和 `cardPreviewUrl`。
-
-## 2.0.0-rc.13
-
-- 字体库里，同一个字重和字形的字符切片收成一条。前台和字体包页仍加载完整的 `local.css`。
-- 「文风字体」每家带一张预览图。包内 `meta.json`、`metadata.json` 或 `font.json` 可以写 `preview`、`previewUrl` 或 `preview_url`（https 图片）。没有这张图时，插件用显示名生成 SVG，地址是 `?wpfonts_specimen={包 id}`。
-- 字体包页的字形预览使用包里的 `font-family`，并标明「字形预览」。已确认的文风云在目录勾选上同样显示字形。样式链接卡片标明「链接文字（不加载字体）」。
-
-## 2.0.0-rc.12
-
-- 字体库、字体包列表和块侧栏显示「文风·」加字体原名，例如「文风·玄宗体」。包 id 和 CSS 里的 `font-family` 仍是 `wenfeng-` 短名。
-- 安装时按这个顺序取名：包内标注的中文名、字体目录里对得上的名称、样式开头注释里横线前的标题。`wenfeng-*`、`WF-*`、`windfonts-*` 不当成名字。认不出原名时，仍显示短名。
-- 已经装好、名字仍是这类短名的，会从本机 `local.css` 和字体目录改显示名。不改 id，也不重写 CSS。
-
-## 2.0.0-rc.10
-
-- 设置里可以指定正文、标题和中文回退。键是 `cjk_body`、`cjk_heading`、`cjk_fallback`。正文或标题留空时跟中文回退。值是 `pkg:{包 id}` 或 `cloud:{wenfeng-*}`。
-- 中文回退写进生成出来的全站样式：`--wp--preset--font-family--*`，以及 `font-family` 声明，包括带 `!important` 的 `.has-*-font-family`。插在第一个通用字体之前。`@font-face` 里的字体名不动。
-- 前台和编辑器额外输出 `wpfonts-cjk`。正文和标题在这里指定。`.has-*-font-family` 会再输出一份带中文回退和 `!important` 的规则。不依赖主题或用户的 Global Styles JSON 完好。已有的全站样式同步不改。
-
-## 2.0.0-rc.9
-
-- 字体包装上或替换之后发出 `wpfonts_package_installed`。删除目录之前发出 `wpfonts_package_deleted`，此时目录还在，列表里也还留着这个包。钩子返回后才删目录并去掉列表项。`files` 能列目录时填相对路径，否则是空数组；请扫描 `dir`。
-- 命令行可以安装、删除、列出字体包：`wp fonts package install <zip>`、`wp fonts package delete <slug-or-id>`、`wp fonts package list`。和后台走同一条安装、删除路径。浏览器上传不变。再次安装同一个 id 会替换已有的那一份。
-
-## 2.0.0-rc.8
-
-- 安装文风字体包时，包 id、字体库和全站样式的短名对齐目录里的 `wenfeng-*`。`WF-*`、`windfonts-*` 会换成同一个短名，并写进 `local.css` 的 `font-family`。已经是 `wenfeng-*` 的只做小写。认不出目录名时仍用 zip 文件名，字体库 slug 继续用 `wpfonts-pkg-` 前缀。已经装好的旧包不改目录。页面上的名字可以仍是原来的字体名。woff2 文件名不动。插件仍然不切字。
-
-## 2.0.0-rc.7
-
-- 文风云可以保存多条已确认的 `wenfeng-*`。字体库和侧栏都会列出。从 2.0.0-rc.6 只存了一条的站点，会继续用那一条。去掉一条时，只从全站样式里拿掉这一条。
-- 设置里可以分别关掉「系统 · 中文」「系统 · 英文」「系统 · 日文」「系统 · 韩文」。默认都开。关掉的那一组不会登记到字体库。
-- 帮助里用两句话写清：侧栏改当前区块；启用的包和已确认的云进入全站样式，再到排版里选用。
-- 字体包页面会写明原因：找不到 `local.css`、样式里没有可用的 woff2，或已经启用但不会加载。读不到上传目录时不把正常的包说成坏了。
-- 工具页可以导出、导入已启用的字体包记录和已确认的文风云。文件里没有 API Key。文件里如果还带着密钥，整份拒绝，不会写入。
-
-工具页的导出沿用文派对象存储（wpsss）工具页的做法：`admin-post` 下载 JSON，卡片上写明密钥不会出现在文件里。导入沿用文派素格（wpslug）的做法：密钥字段丢掉，不写入本站。勾选确认后再导入，和本插件删除字体包时的闸门一样。
+- 设置菜单功能名为「字库」，页顶品牌为「文派字库」，页脚为 `WPFonts 1.3.0` 与文档链接（`https://wpcy.com/fonts`），反馈链接为 `https://wpcy.com/support`。
 
 ## 选用字体
 

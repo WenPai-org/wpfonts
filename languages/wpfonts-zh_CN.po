@@ -2,8 +2,8 @@
 # Source strings are already Chinese; only non-CJK msgids need entries.
 msgid ""
 msgstr ""
-"Project-Id-Version: WPFonts 2.0.0-rc.22\n"
-"Report-Msgid-Bugs-To: https://wpcy.com/wpfonts\n"
+"Project-Id-Version: 文派字库 1.3.0\n"
+"Report-Msgid-Bugs-To: https://wpcy.com/fonts\n"
 "POT-Creation-Date: 2026-11-16T11:12:54+00:00\n"
 "PO-Revision-Date: 2026-11-16T19:30:00+08:00\n"
 "Last-Translator: Devin <devin@cognition.ai>\n"
