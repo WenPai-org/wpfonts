@@ -42,6 +42,7 @@ FORBIDDEN_PREFIXES = (
     "prototypes/",
     ".forgejo/",
     ".github/",
+    ".tushuo/",
     "node_modules/",
     "vendor/",
     "dist/",

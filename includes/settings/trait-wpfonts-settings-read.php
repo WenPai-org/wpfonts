@@ -59,7 +59,10 @@ trait WPFonts_Settings_Read_Trait {
 		if ( ! is_array( $saved ) ) {
 			$saved = array();
 		}
-		$settings                     = array_merge( self::defaults(), $saved );
+		$effective                    = class_exists( 'WPFonts_Multisite_Store', false )
+			? WPFonts_Multisite_Store::resolve_effective_settings( $saved )
+			: array_merge( self::defaults(), $saved );
+		$settings                     = $effective;
 		$settings['cdn_enabled']      = empty( $settings['cdn_enabled'] ) ? 0 : 1;
 		$settings['conditional_load'] = empty( $settings['conditional_load'] ) ? 0 : 1;
 		$settings['precision_subset'] = empty( $settings['precision_subset'] ) ? 0 : 1;
@@ -82,8 +85,8 @@ trait WPFonts_Settings_Read_Trait {
 			$key              = 'system_' . $code;
 			$settings[ $key ] = empty( $settings[ $key ] ) ? 0 : 1;
 		}
-		if ( array_key_exists( 'faces', $saved ) ) {
-			$settings['faces'] = self::clean_stored_faces( $saved['faces'] );
+		if ( array_key_exists( 'faces', $effective ) ) {
+			$settings['faces'] = self::clean_stored_faces( $effective['faces'] );
 		} else {
 			unset( $settings['faces'] );
 		}
@@ -118,8 +121,11 @@ trait WPFonts_Settings_Read_Trait {
 	 * @return string
 	 */
 	public static function api_key() {
-		$key = get_option( self::KEY_OPTION, '' );
-		return is_string( $key ) ? $key : '';
+		$key   = get_option( self::KEY_OPTION, '' );
+		$local = is_string( $key ) ? $key : '';
+		return class_exists( 'WPFonts_Multisite_Store', false )
+			? WPFonts_Multisite_Store::resolve_secret( self::KEY_OPTION, $local, 'api_key' )
+			: $local;
 	}
 
 	/**
@@ -143,8 +149,12 @@ trait WPFonts_Settings_Read_Trait {
 				return $from_const;
 			}
 		}
-		$key = get_option( self::SUBSET_SECRET_OPTION, '' );
-		return is_string( $key ) ? self::clean_secret( $key ) : '';
+		$key   = get_option( self::SUBSET_SECRET_OPTION, '' );
+		$local = is_string( $key ) ? self::clean_secret( $key ) : '';
+		if ( class_exists( 'WPFonts_Multisite_Store', false ) ) {
+			$local = self::clean_secret( WPFonts_Multisite_Store::resolve_secret( self::SUBSET_SECRET_OPTION, $local, 'subset_secret' ) );
+		}
+		return $local;
 	}
 
 	/**

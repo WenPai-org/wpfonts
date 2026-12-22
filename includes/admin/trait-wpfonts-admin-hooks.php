@@ -21,6 +21,9 @@ trait WPFonts_Admin_Hooks_Trait {
 	 * @return void
 	 */
 	public static function register_menu() {
+		if ( class_exists( 'WPFonts_Multisite_Store', false ) && WPFonts_Multisite_Store::should_hide_menu_for_current_site() ) {
+			return;
+		}
 		self::boot();
 		if ( ! class_exists( 'Wenpai_Admin_Menu', false ) ) {
 			return;
@@ -158,6 +161,20 @@ trait WPFonts_Admin_Hooks_Trait {
 		if ( ! empty( $filtered['whitelabel'] ) || ! empty( $filtered['hide_links'] ) ) {
 			$defaults['whitelabel'] = true;
 			$defaults['hide_links'] = true;
+		}
+		if ( '文派字库' === $defaults['brand'] && ! $defaults['whitelabel'] ) {
+			$defaults['brand'] = '';
+		}
+		if ( 'WPFonts' === $defaults['plugin_name'] && ( '' !== $defaults['brand'] || $defaults['whitelabel'] ) ) {
+			$defaults['plugin_name'] = '';
+		}
+		if ( ! $defaults['whitelabel'] && '' === $defaults['brand'] ) {
+			if ( 'WPFonts' === $defaults['plugin_name'] ) {
+				$defaults['plugin_name'] = '';
+			}
+			if ( 'https://wpcy.com/document' === $defaults['docs_url'] ) {
+				$defaults['docs_url'] = '';
+			}
 		}
 		return $defaults;
 	}

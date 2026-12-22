@@ -23,6 +23,7 @@ if ( ! function_exists( 'wpfonts_uninstall_catalog' ) ) {
 		if ( function_exists( 'wp_clear_scheduled_hook' ) ) {
 			wp_clear_scheduled_hook( 'wpfonts_catalog_refresh' );
 			wp_clear_scheduled_hook( 'wpfonts_catalog_bootstrap' );
+			wp_clear_scheduled_hook( 'wenpai_core_usage_beacon_wpfonts' );
 		}
 		if ( ! function_exists( 'wp_upload_dir' ) ) {
 			return;
@@ -55,6 +56,12 @@ $wpfonts_uninstall_site = static function () {
 		delete_option( 'wpfonts_catalog_backoff' );
 		delete_option( 'wpfonts_cat_boot_queued' );
 		delete_option( 'wpfonts_cat_inflight' );
+		delete_option( 'wpfonts_ms_store' );
+		delete_option( 'wpfonts_telemetry_opt_in' );
+		delete_option( 'wenpai_eco_services_wpfonts' );
+		delete_option( '_wpfonts_demo_backup' );
+		delete_option( '_wpfonts_demo_state' );
+		delete_option( '_wpfonts_demo_seeded_at' );
 	}
 	if ( function_exists( 'delete_transient' ) ) {
 		delete_transient( 'wpfonts_updater_check_cache' );
@@ -80,6 +87,10 @@ if ( function_exists( 'is_multisite' ) && is_multisite() ) {
 		delete_site_option( 'wpfonts_settings_network_locked' );
 		delete_site_option( 'wpfonts_api_key' );
 		delete_site_option( 'wpfonts_subset_secret' );
+		delete_site_option( 'wpfonts_ms_store' );
+		delete_site_option( 'wpfonts_network_enabled' );
+		delete_site_option( 'wenpai_eco_services_wpfonts' );
+		delete_site_option( 'wenpai_core_hide_subsite_menu_wpfonts' );
 	}
 	if (
 		function_exists( 'get_sites' )

@@ -1,0 +1,159 @@
+{
+  "name": "wpfonts",
+  "title": "文派字库（WPFonts）快速上手与中文动态子集教程",
+  "plugin": "wpfonts",
+  "preset": "tutorial",
+  "wpAdminPath": "options-general.php?page=wpfonts&tab=overview",
+  "readyWait": 800,
+  "setup": [
+    {
+      "waitFor": ".wenpai-app",
+      "timeout": 10000
+    }
+  ],
+  "shots": [
+    {
+      "name": "overview",
+      "title": "查看系统字体栈、文风云线路与本地字体包状态",
+      "caption": "进入文派字库概览页，直观确认中英日韩系统字体栈、文风云加速节点与本地分片字体包的生效情况。",
+      "do": [
+        {
+          "waitFor": "#wpfonts-overview-status",
+          "timeout": 10000
+        }
+      ],
+      "marks": [
+        {
+          "n": 1,
+          "sel": ".wenpai-page-head",
+          "label": "查看字库运行状态总览与操作入口"
+        },
+        {
+          "n": 2,
+          "sel": "#wpfonts-overview-status",
+          "label": "确认当前已启用的云端与本地字体清单"
+        },
+        {
+          "n": 3,
+          "sel": "#wpfonts-overview-status .simple-row",
+          "label": "核对样式链接加载与中文排版回退状态"
+        }
+      ]
+    },
+    {
+      "name": "settings-advanced",
+      "title": "配置文风云多线路测速、字体目录与精准子集",
+      "caption": "切换至设置页高级模式，可按需开启文风云、一键测速优选节点，并启用按页面按需加载与标题精准子集裁剪。",
+      "wpAdminPath": "options-general.php?page=wpfonts&tab=settings&mode=advanced",
+      "do": [
+        {
+          "waitFor": "#wpfonts-cdn",
+          "timeout": 10000
+        },
+        {
+          "wait": 300
+        }
+      ],
+      "marks": [
+        {
+          "n": 1,
+          "sel": "#wpfonts-cdn-t",
+          "label": "按需开启文风云（默认关闭，仅使用系统字体）"
+        },
+        {
+          "n": 2,
+          "sel": "#wpfonts-line-probe",
+          "label": "测试各加速节点延迟并自动优选最快线路"
+        },
+        {
+          "n": 3,
+          "sel": "#wpfonts-catalog-field",
+          "label": "搜索并勾选文风云中文动态子集字族"
+        },
+        {
+          "n": 4,
+          "sel": "#wpfonts-precision-subset-field",
+          "label": "开启标题与导航精准子集（异常自动熔断回退静态分片）"
+        }
+      ],
+      "masks": [
+        {
+          "sel": "#wpfonts-api-key",
+          "style": "blur"
+        },
+        {
+          "sel": "#wpfonts-subset-secret",
+          "style": "blur"
+        },
+        {
+          "sel": "#wpfonts-custom-cdn-host",
+          "style": "blur"
+        }
+      ]
+    },
+    {
+      "name": "tools-packages",
+      "title": "离线上传安装文风本地分片字体包",
+      "caption": "进入工具页字体包分区，可直接拖入文风预切分的 woff2 ZIP 字体包，由本站零外联直接分发。",
+      "wpAdminPath": "options-general.php?page=wpfonts&tab=tools&section=packages",
+      "do": [
+        {
+          "waitFor": "#wpfonts-install-zone",
+          "timeout": 10000
+        },
+        {
+          "wait": 300
+        }
+      ],
+      "marks": [
+        {
+          "n": 1,
+          "sel": ".wenpai-subnav",
+          "label": "在日常巡检、字体包与配置迁移之间切换"
+        },
+        {
+          "n": 2,
+          "sel": "#wpfonts-install-zone",
+          "label": "拖入或选择文风本地分片字体包 ZIP"
+        },
+        {
+          "n": 3,
+          "sel": "#wpfonts-install-form",
+          "label": "离线安全校验脚本文件后写入本站上传目录"
+        }
+      ]
+    },
+    {
+      "name": "help-and-privacy",
+      "title": "环境诊断、匿名统计开关与文派智储联动",
+      "caption": "在帮助页一键复制脱敏诊断摘要，匿名用量统计严格默认关闭且不含任何密钥；同时查看与文派智储的协同状态。",
+      "wpAdminPath": "options-general.php?page=wpfonts&tab=help",
+      "do": [
+        {
+          "waitFor": "[data-wenpai-telemetry-card=\"1\"]",
+          "timeout": 10000
+        },
+        {
+          "wait": 300
+        }
+      ],
+      "marks": [
+        {
+          "n": 1,
+          "sel": "[data-wenpai-telemetry-card=\"1\"]",
+          "label": "按需开启或保持关闭匿名统计（默认关闭、零密钥与个人数据）"
+        },
+        {
+          "n": 2,
+          "sel": "#wpfonts-affiliated-synergy",
+          "label": "查看与文派叶子及文派智储的对象存储协同状态"
+        },
+        {
+          "n": 3,
+          "sel": ".wenpai-footer a[href*=\"wpcy.com\"], footer a[href*=\"wpcy.com\"]",
+          "label": "打开文派官方文档与技术支持"
+        }
+      ]
+    }
+  ]
+}

@@ -23,6 +23,7 @@ trait WPFonts_Admin_Suite_Diagnostics_Trait {
 		if ( ! is_array( $entries ) ) {
 			$entries = array();
 		}
+		$ms_meta = isset( $entries['wpfonts']['multisite'] ) && is_array( $entries['wpfonts']['multisite'] ) ? $entries['wpfonts']['multisite'] : null;
 
 		$settings   = WPFonts_Settings::get();
 		$display    = self::suite_display();
@@ -168,6 +169,10 @@ trait WPFonts_Admin_Suite_Diagnostics_Trait {
 				),
 			),
 		);
+
+		if ( null !== $ms_meta ) {
+			$entries['wpfonts']['multisite'] = $ms_meta;
+		}
 
 		return $entries;
 	}
