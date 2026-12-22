@@ -42,6 +42,10 @@ require_once WPFONTS_DIR_PATH . 'includes/class-wpfonts-ecosystem.php';
 require_once WPFONTS_DIR_PATH . 'includes/class-wpfonts-link.php';
 require_once WPFONTS_DIR_PATH . 'includes/class-wpfonts-health.php';
 require_once WPFONTS_DIR_PATH . 'includes/class-wpfonts-settings.php';
+require_once WPFONTS_DIR_PATH . 'includes/class-wpfonts-multisite-store.php';
+require_once WPFONTS_DIR_PATH . 'includes/class-wpfonts-telemetry.php';
+require_once WPFONTS_DIR_PATH . 'includes/demo/class-wpfonts-demo-catalog.php';
+require_once WPFONTS_DIR_PATH . 'includes/demo/class-wpfonts-demo-fixtures.php';
 require_once WPFONTS_DIR_PATH . 'includes/class-wpfonts-usage.php';
 require_once WPFONTS_DIR_PATH . 'includes/class-wpfonts-catalog.php';
 require_once WPFONTS_DIR_PATH . 'includes/class-wpfonts-packages.php';
@@ -53,16 +57,31 @@ require_once WPFONTS_DIR_PATH . 'includes/class-wpfonts-global-styles.php';
 require_once WPFONTS_DIR_PATH . 'includes/class-wpfonts-editor.php';
 require_once WPFONTS_DIR_PATH . 'includes/class-wpfonts-transfer.php';
 require_once WPFONTS_DIR_PATH . 'includes/class-wpfonts-schema.php';
+require_once WPFONTS_DIR_PATH . 'includes/admin/class-wpfonts-multisite-ui.php';
 require_once WPFONTS_DIR_PATH . 'includes/class-wpfonts-admin.php';
 require_once WPFONTS_DIR_PATH . 'includes/class-wpfonts-abilities.php';
 WPFonts_Abilities::init();
 
 if ( defined( 'WP_CLI' ) && WP_CLI ) {
 	require_once WPFONTS_DIR_PATH . 'includes/class-wpfonts-cli.php';
+	require_once WPFONTS_DIR_PATH . 'includes/demo/class-wpfonts-demo-cli.php';
+	WP_CLI::add_command( 'wpfonts demo', 'WPFonts_Demo_CLI_Command' );
+	WP_CLI::add_command( 'fonts demo', 'WPFonts_Demo_CLI_Command' );
 }
 
 register_activation_hook( __FILE__, array( 'WPFonts_Catalog', 'activate' ) );
 register_deactivation_hook( __FILE__, array( 'WPFonts_Catalog', 'deactivate' ) );
+register_deactivation_hook( __FILE__, array( 'WPFonts_Telemetry', 'deactivate' ) );
+add_action(
+	'plugins_loaded',
+	static function () {
+		WPFonts_Multisite_Store::init();
+		( new WPFonts_Multisite_UI() )->init();
+		WPFonts_Telemetry::init();
+		WPFonts_Telemetry::register_suite();
+	},
+	12
+);
 add_filter( 'cron_schedules', array( 'WPFonts_Catalog', 'cron_schedules' ) ); // phpcs:ignore WordPress.WP.CronInterval.ChangeDetected -- Interval is WPFonts_Catalog::MONTH_INTERVAL (2592000 seconds, about 30 days) in cron_schedules().
 add_action( WPFonts_Catalog::CRON_HOOK, array( 'WPFonts_Catalog', 'run_cron' ) );
 add_action( WPFonts_Catalog::BOOTSTRAP_HOOK, array( 'WPFonts_Catalog', 'run_bootstrap' ) );

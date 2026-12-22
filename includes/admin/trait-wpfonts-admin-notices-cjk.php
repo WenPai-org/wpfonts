@@ -64,12 +64,14 @@ trait WPFonts_Admin_Notices_CJK_Trait {
 					'icon_style'  => 'bare',
 					'wrap'        => false,
 					'groups'      => $groups,
-					'diagnostics' => array( 'title' => __( '环境与支持信息', 'wpfonts' ), 'icon' => 'info', 'items' => $diag_items, 'copy_text' => implode( "\n", $copy_lines ) ),
+					'diagnostics'      => array( 'title' => __( '环境与支持信息', 'wpfonts' ), 'icon' => 'info', 'items' => $diag_items, 'copy_text' => implode( "\n", $copy_lines ) ),
+					'telemetry_opt_in' => class_exists( 'WPFonts_Telemetry', false ) ? WPFonts_Telemetry::help_page_config( $display ) : null,
 				)
 			);
 			if ( method_exists( 'Wenpai_Admin_UI', 'affiliated_plugins_html' ) ) {
 				echo Wenpai_Admin_UI::affiliated_plugins_html( // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped inside Wenpai_Admin_UI::affiliated_plugins_html().
 					array(
+						'attrs'        => array( 'id' => 'wpfonts-affiliated-synergy' ),
 						'current_slug' => 'wpfonts',
 						'slug'         => 'wpfonts',
 						'whitelabel'   => $wl,

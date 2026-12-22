@@ -212,7 +212,7 @@ trait WPFonts_Admin_Shell_Trait {
 		);
 		echo '<div class="wenpai-stack">';
 		self::render_state_banner( $state );
-		echo '<section class="card">';
+		echo '<section class="card" id="wpfonts-overview-status">';
 		echo '<h2 class="card-title">' . esc_html__( '运行状态', 'wpfonts' ) . '</h2>';
 		self::status_row( 'ok', 'info', __( '系统字体', 'wpfonts' ), __( '使用设备自带字体，前台不加载远程字体。', 'wpfonts' ), 'ok', __( '可用', 'wpfonts' ) );
 		self::status_row(
@@ -274,6 +274,9 @@ trait WPFonts_Admin_Shell_Trait {
 			self::notice( 'ok', __( '已恢复子集服务连接尝试。', 'wpfonts' ) );
 		}
 		self::render_state_banner( $state, 'settings' );
+		if ( class_exists( 'WPFonts_Multisite_UI', false ) ) {
+			WPFonts_Multisite_UI::render_scope_banner();
+		}
 
 		echo '<form method="post" action="options.php">';
 		settings_fields( 'wpfonts' );
@@ -290,7 +293,7 @@ trait WPFonts_Admin_Shell_Trait {
 			array(
 				'icon'         => 'cloud',
 				'state'        => 'accent',
-				'title'        => __( '开启文风云', 'wpfonts' ),
+				'title_html'   => esc_html__( '开启文风云', 'wpfonts' ) . ( class_exists( 'WPFonts_Multisite_UI', false ) ? WPFonts_Multisite_UI::provenance_badge_html( 'cdn_enabled' ) : '' ),
 				'title_id'     => 'wpfonts-cdn-t',
 				'desc'         => __( '默认关闭。开启并保存后，前台加载文风样式；关闭时只使用系统字体。', 'wpfonts' ),
 				'desc_id'      => 'wpfonts-cdn-d',

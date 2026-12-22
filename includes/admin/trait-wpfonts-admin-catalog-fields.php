@@ -62,7 +62,7 @@ trait WPFonts_Admin_Catalog_Fields_Trait {
 		);
 		echo '<div class="field"';
 		self::cdn_depends();
-		echo '><div class="field-label">' . esc_html__( '区域', 'wpfonts' ) . '</div><div class="field-ctl">';
+		echo '><div class="field-label">' . esc_html__( '区域', 'wpfonts' ) . ( class_exists( 'WPFonts_Multisite_UI', false ) ? WPFonts_Multisite_UI::provenance_badge_html( 'region' ) : '' ) . '</div><div class="field-ctl">';
 		echo '<p class="field-help">' . esc_html__( '选择文风云字体的加速线路。智能全球双线（cdn.windfonts.com）与商业高速专线需对应公网 DNS 启用后生效。', 'wpfonts' ) . '</p><div class="choice-cards cols-2">';
 		foreach ( $regions as $id => $label ) {
 			$on = $settings['region'] === $id;
@@ -87,7 +87,7 @@ trait WPFonts_Admin_Catalog_Fields_Trait {
 		echo '<div class="field" id="wpfonts-subset-field"';
 		self::cdn_depends();
 		echo '>';
-		echo '<div class="field-label" id="wpfonts-subset-label">' . esc_html__( '字符范围', 'wpfonts' ) . '</div>';
+		echo '<div class="field-label" id="wpfonts-subset-label">' . esc_html__( '字符范围', 'wpfonts' ) . ( class_exists( 'WPFonts_Multisite_UI', false ) ? WPFonts_Multisite_UI::provenance_badge_html( 'subset' ) : '' ) . '</div>';
 		echo '<div class="field-ctl">';
 		echo '<div class="choice-cards wpfonts-subset-list" role="radiogroup" aria-labelledby="wpfonts-subset-label">';
 		foreach ( self::subset_choices() as $id => $choice ) {
