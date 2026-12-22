@@ -259,7 +259,7 @@ trait WPFonts_Admin_Hooks_Trait {
 			array(
 				'slug'         => 'wpfonts',
 				'menu_slug'    => 'wpfonts',
-				'homepage_url' => 'https://wpcy.com/wpfonts',
+				'homepage_url' => 'https://wpcy.com/fonts',
 				'docs_url'     => 'https://wpcy.com/document',
 			)
 		);

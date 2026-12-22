@@ -127,7 +127,7 @@ $assert( false !== strpos( $main, 'https://updates.wenpai.net' ), 'Update URI ho
 $assert( false === strpos( $main, 'updates.weixiaoduo.com' ), 'Legacy updates.weixiaoduo.com reference must be removed.' );
 $assert( false === strpos( $main, 'plugin-update-checker' ), 'Legacy plugin-update-checker reference must be removed.' );
 $assert( false !== strpos( $main, 'includes/class-wpfonts-updater.php' ), 'Main file must load WPFonts_Updater.' );
-$assert( false !== strpos( $main, 'https://wpcy.com/wpfonts' ), 'Plugin URI must stay on wpcy.com.' );
+$assert( false !== strpos( $main, 'https://wpcy.com/fonts' ), 'Plugin URI must stay on wpcy.com.' );
 $assert( false !== strpos( $main, 'function wp_fonts_initialize_update_checker' ), 'Updater gate missing.' );
 $assert( false !== strpos( $main, '! is_admin()' ), 'Updater must skip non-admin requests.' );
 $assert( false !== strpos( $main, '! wp_doing_cron()' ), 'Updater must allow WP-Cron.' );

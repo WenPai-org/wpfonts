@@ -51,7 +51,7 @@ class WPFonts_Updater {
 	 *
 	 * @var string
 	 */
-	const PLUGIN_HOME_URL = 'https://wpcy.com/wpfonts';
+	const PLUGIN_HOME_URL = 'https://wpcy.com/fonts';
 
 	/**
 	 * Transient key for update-check responses.
