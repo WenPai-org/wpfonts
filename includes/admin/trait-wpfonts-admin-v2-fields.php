@@ -24,13 +24,20 @@ trait WPFonts_Admin_V2_Fields_Trait {
 		if ( ! is_string( $json ) ) {
 			$json = '[]';
 		}
+		/* translators: %s: fastest CDN region label and latency summary. */
+		$fastest_tpl = esc_attr__( '最快：%s', 'wpfonts' );
+		/* translators: %s: fastest CDN region label. */
+		$apply_tpl = esc_attr__( '选用最快线路（%s）', 'wpfonts' );
+		/* translators: %s: selected CDN region label. */
+		$applied_tpl = esc_attr__( '已选中 %s，点击底部「保存设置」后生效。', 'wpfonts' );
+
 		return '<div class="wpfonts-line-probe" id="wpfonts-line-probe"'
 			. ' data-lines="' . esc_attr( $json ) . '"'
 			. ' data-busy="' . esc_attr__( '正在测试已启用线路延迟…', 'wpfonts' ) . '"'
 			. ' data-fail="' . esc_attr__( '暂时无法完成线路测速，请稍后再试。', 'wpfonts' ) . '"'
-			. ' data-fastest="' . esc_attr__( '最快：%s', 'wpfonts' ) . '"'
-			. ' data-apply-tpl="' . esc_attr__( '选用最快线路（%s）', 'wpfonts' ) . '"'
-			. ' data-applied="' . esc_attr__( '已选中 %s，点击底部「保存设置」后生效。', 'wpfonts' ) . '">'
+			. ' data-fastest="' . $fastest_tpl . '"'
+			. ' data-apply-tpl="' . $apply_tpl . '"'
+			. ' data-applied="' . $applied_tpl . '">'
 			. '<div class="wpfonts-line-probe__actions">'
 			. '<button type="button" class="btn btn-secondary btn-sm" id="wpfonts-line-probe-btn">' . esc_html__( '测试各线路延迟', 'wpfonts' ) . '</button>'
 			. '<button type="button" class="btn btn-ghost btn-sm" id="wpfonts-line-probe-apply" hidden>' . esc_html__( '选用最快线路', 'wpfonts' ) . '</button>'

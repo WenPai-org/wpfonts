@@ -18,7 +18,7 @@ define( 'WPFONTS_FIXTURE', true );
 require __DIR__ . '/render-fixtures/stubs.php';
 
 $root = dirname( __DIR__ );
-define( 'WPFONTS_VERSION', '2.0.0-rc.22' );
+define( 'WPFONTS_VERSION', '1.3.0' );
 define( 'WPFONTS_DIR_PATH', $root . '/' );
 define( 'WPFONTS_DIR_URL', 'https://example.test/wp-content/plugins/wpfonts/' );
 define( 'WPFONTS_BASENAME', 'wpfonts/wpfonts.php' );

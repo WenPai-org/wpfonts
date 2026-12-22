@@ -158,7 +158,7 @@ foreach ( $hooks as $registered ) {
 	}
 }
 
-if ( '2.0.0-rc.22' !== WPFONTS_VERSION ) {
+if ( '1.3.0' !== WPFONTS_VERSION ) {
 	fwrite( STDERR, "Unexpected version constant.\n" );
 	exit( 1 );
 }

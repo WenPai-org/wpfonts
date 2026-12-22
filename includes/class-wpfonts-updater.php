@@ -37,7 +37,7 @@ class WPFonts_Updater {
 	 *
 	 * @var string
 	 */
-	const VERSION = '2.0.0';
+	const VERSION = '1.3.0';
 
 	/**
 	 * Default WenPai Bridge API base URL.

@@ -3,7 +3,7 @@
  * Plugin Name: 文派字库
  * Plugin URI: https://wpcy.com/fonts
  * Description: 文派字库（WPFonts）：提供中英日韩系统字体栈与按需加载的文风云中文动态子集字体库，并集成古腾堡编辑器字体面板。
- * Version: 2.0.0-rc.22
+ * Version: 1.3.0
  * Requires at least: 6.5
  * Tested up to: 7.2
  * Requires PHP: 7.4
@@ -15,9 +15,9 @@
  * Domain Path: /languages
  * Update URI: https://updates.wenpai.net
  *
- * System font stacks stay on when the CDN is off. The CDN client is a
- * release candidate: it prints an allowlisted stylesheet link and does not
- * delete Global Styles or uploaded fonts on uninstall. Enabled packages and
+ * System font stacks stay on when the CDN is off. The CDN client prints an
+ * allowlisted stylesheet link and does not delete Global Styles or uploaded
+ * fonts on uninstall. Enabled packages and
  * confirmed cloud faces are copied into the user Global Styles post. Theme
  * files on disk are left alone. Unchecked system-font languages are not
  * registered. A Chinese fallback chosen in settings is appended to Latin
@@ -31,7 +31,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'WPFONTS_VERSION', '2.0.0-rc.22' );
+define( 'WPFONTS_VERSION', '1.3.0' );
 define( 'WPFONTS_FILE', __FILE__ );
 define( 'WPFONTS_DIR_URL', plugin_dir_url( __FILE__ ) );
 define( 'WPFONTS_DIR_PATH', plugin_dir_path( __FILE__ ) );

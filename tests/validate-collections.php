@@ -120,8 +120,8 @@ foreach ( array( 'wp-fonts-stacks-cn', 'wp-fonts-stacks-en', 'wp-fonts-stacks-jp
 }
 $assert( false !== strpos( $main, 'Requires at least: 6.5' ), 'Requires at least 6.5.' );
 $assert( false !== strpos( $main, 'Requires PHP: 7.4' ), 'Requires PHP 7.4.' );
-$assert( false !== strpos( $main, 'Version: 2.0.0-rc.22' ), 'Version header must be 2.0.0-rc.22.' );
-$assert( false !== strpos( $main, "define( 'WPFONTS_VERSION', '2.0.0-rc.22' )" ), 'Version constant must be 2.0.0-rc.22.' );
+$assert( false !== strpos( $main, 'Version: 1.3.0' ), 'Version header must be 1.3.0.' );
+$assert( false !== strpos( $main, "define( 'WPFONTS_VERSION', '1.3.0' )" ), 'Version constant must be 1.3.0.' );
 $assert( false === strpos( $main, 'Network:' ), 'Unjustified Network header must stay absent.' );
 $assert( false !== strpos( $main, 'https://updates.wenpai.net' ), 'Update URI host must stay updates.wenpai.net.' );
 $assert( false === strpos( $main, 'updates.weixiaoduo.com' ), 'Legacy updates.weixiaoduo.com reference must be removed.' );
