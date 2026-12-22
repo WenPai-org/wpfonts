@@ -31,7 +31,7 @@ $GLOBALS['wpfonts_test_http_queue'][] = array(
 					'slug'         => 'wpfonts',
 					'plugin'       => 'wpfonts/wpfonts.php',
 					'version'      => '2.0.0',
-					'url'          => 'https://wpcy.com/wpfonts',
+					'url'          => 'https://wpcy.com/fonts',
 					'package'      => 'https://downloads.feicode.com/WenPai-org/wpfonts/releases/download/v2.0.0/wpfonts-2.0.0.zip',
 					'icons'        => array(
 						'1x'  => 'https://updates.wenpai.net/assets/wpfonts/icon-128x128.png',
@@ -196,7 +196,7 @@ $GLOBALS['wpfonts_test_http_queue'][] = array(
 			'slug'          => 'wpfonts',
 			'version'       => '2.0.0',
 			'author'        => 'WenPai',
-			'homepage'      => 'https://wpcy.com/wpfonts',
+			'homepage'      => 'https://wpcy.com/fonts',
 			'download_link' => 'https://downloads.feicode.com/WenPai-org/wpfonts/releases/download/v2.0.0/wpfonts-2.0.0.zip',
 			'requires'      => '6.5',
 			'tested'        => '7.1',
@@ -211,7 +211,7 @@ $GLOBALS['wpfonts_test_http_queue'][] = array(
 			),
 			'sections'      => array(
 				'description' => '中日韩系统字体与文风云字体。',
-				'changelog'   => "## WPFonts v2.0.0\n\n### What's Changed\n\n- Switch updater to **updates.wenpai.net** (`WPFonts_Updater`)\n- See [WPCY](https://wpcy.com/wpfonts)\n",
+				'changelog'   => "## WPFonts v2.0.0\n\n### What's Changed\n\n- Switch updater to **updates.wenpai.net** (`WPFonts_Updater`)\n- See [WPCY](https://wpcy.com/fonts)\n",
 			),
 		)
 	),
@@ -230,7 +230,7 @@ $assert( true === $info->external, 'plugins_api external flag must be true.' );
 $assert( ! isset( $info->icons['svg'] ) && isset( $info->icons['1x'] ), 'plugins_api icons normalization failed.' );
 $assert( false !== strpos( $info->sections['changelog'], '<strong>updates.wenpai.net</strong>' ), 'Changelog markdown bold conversion failed.' );
 $assert( false !== strpos( $info->sections['changelog'], '<code>WPFonts_Updater</code>' ), 'Changelog markdown code conversion failed.' );
-$assert( false !== strpos( $info->sections['changelog'], '<a href="https://wpcy.com/wpfonts">WPCY</a>' ), 'Changelog markdown link conversion failed.' );
+$assert( false !== strpos( $info->sections['changelog'], '<a href="https://wpcy.com/fonts">WPCY</a>' ), 'Changelog markdown link conversion failed.' );
 $assert( 1 === count( $GLOBALS['wpfonts_test_http_log'] ) && 'https://updates.wenpai.net/api/v1/plugins/wpfonts/info' === $GLOBALS['wpfonts_test_http_log'][0]['url'], 'plugins_api GET URL mismatch.' );
 
 // plugins_api local fallback when remote returns 404.

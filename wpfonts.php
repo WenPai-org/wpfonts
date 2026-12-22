@@ -1,11 +1,11 @@
 <?php
 /**
  * Plugin Name: 文派字库
- * Plugin URI: https://wpcy.com/wpfonts
+ * Plugin URI: https://wpcy.com/fonts
  * Description: 文派字库（WPFonts）：提供中英日韩系统字体栈与按需加载的文风云中文动态子集字体库，并集成古腾堡编辑器字体面板。
  * Version: 2.0.0-rc.22
  * Requires at least: 6.5
- * Tested up to: 7.1
+ * Tested up to: 7.2
  * Requires PHP: 7.4
  * Author: 文派开源
  * Author URI: https://wpcy.com
