@@ -282,6 +282,9 @@ trait WPFonts_Link_Embed_Probe_Trait {
 		if ( defined( 'WP_HTTP_BLOCK_EXTERNAL' ) && WP_HTTP_BLOCK_EXTERNAL ) {
 			return $unchecked;
 		}
+		if ( class_exists( 'WPFonts_Ecosystem', false ) && ! WPFonts_Ecosystem::is_service_enabled( 'windfonts_cloud' ) ) {
+			return $unchecked;
+		}
 		if ( isset( self::$probe_memo[ $url ] ) ) {
 			return self::$probe_memo[ $url ];
 		}

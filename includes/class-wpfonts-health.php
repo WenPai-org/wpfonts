@@ -60,6 +60,9 @@ class WPFonts_Health {
 		if ( '' === $key || ! function_exists( 'wp_remote_get' ) ) {
 			return 'unreachable';
 		}
+		if ( class_exists( 'WPFonts_Ecosystem', false ) && ! WPFonts_Ecosystem::is_service_enabled( 'windfonts_cloud' ) ) {
+			return 'unreachable';
+		}
 
 		$response = wp_remote_get(
 			WPFonts_Link::KEY_STATUS_URL,

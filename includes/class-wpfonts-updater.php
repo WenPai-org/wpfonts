@@ -2,8 +2,10 @@
 /**
  * WenPai Bridge (`updates.wenpai.net`) native plugin updater for WPFonts.
  *
- * Uses WordPress 5.8+ `Update URI: https://updates.wenpai.net` via the
- * `update_plugins_updates.wenpai.net` and `plugins_api` filters.
+ * Delegates update checks, plugin details modal formatting, and SHA-256 /
+ * Ed25519 / Zip Slip integrity verification to WenPai Plugin Core's
+ * `WenPai\PluginCore\Updater\UpdaterClient` while preserving all legacy
+ * WPFonts hooks, cache keys, and `wp_kses_post` section sanitization.
  *
  * Cooperatively yields when WP-China-Yes centralized updates are active via
  * `wpfonts_updater_override` or `wenpai_updater_override`.
@@ -19,13 +21,12 @@ if ( class_exists( 'WPFonts_Updater' ) ) {
 	return;
 }
 
-/**
- * Handles update checks and plugin details modal data against `updates.wenpai.net`.
- */
-
 require_once __DIR__ . '/updater/trait-wpfonts-updater-hooks.php';
 require_once __DIR__ . '/updater/trait-wpfonts-updater-http-markdown.php';
 
+/**
+ * Handles update checks and plugin details modal data against `updates.wenpai.net`.
+ */
 class WPFonts_Updater {
 
 	use WPFonts_Updater_Hooks_Trait;
@@ -36,7 +37,7 @@ class WPFonts_Updater {
 	 *
 	 * @var string
 	 */
-	const VERSION = '1.2.0';
+	const VERSION = '2.0.0';
 
 	/**
 	 * Default WenPai Bridge API base URL.
@@ -109,12 +110,27 @@ class WPFonts_Updater {
 	private $version;
 
 	/**
+	 * Delegated WenPai Plugin Core updater client.
+	 *
+	 * @var \WenPai\PluginCore\Updater\UpdaterClient|null
+	 */
+	private $core_client = null;
+
+	/**
+	 * True only in minimal CLI test harnesses lacking `wp_remote_request`.
+	 *
+	 * @var bool
+	 */
+	private $uses_stub_transport = false;
+
+	/**
 	 * Initialize updater hooks unless overridden by centralized WenPai updates.
 	 *
-	 * @param string $plugin_file Plugin basename (`plugin_basename( __FILE__ )`).
-	 * @param string $version     Currently installed plugin version.
+	 * @param string               $plugin_file Plugin basename (`plugin_basename( __FILE__ )`).
+	 * @param string               $version     Currently installed plugin version.
+	 * @param array<string, mixed> $options     Optional `UpdaterClient` options (e.g. transport, public_keys).
 	 */
-	public function __construct( $plugin_file, $version ) {
+	public function __construct( $plugin_file, $version, array $options = array() ) {
 		$this->plugin_file = (string) $plugin_file;
 		$this->slug        = dirname( $this->plugin_file );
 		$this->version     = (string) $version;
@@ -130,18 +146,36 @@ class WPFonts_Updater {
 		}
 
 		if ( ! $is_overridden ) {
+			$this->core_client = $this->create_core_client( $options );
 			$this->register_hooks();
 		}
 	}
 
 	/**
-	 * Register WordPress update and plugin information hooks.
+	 * Return the underlying WenPai Plugin Core `UpdaterClient` instance.
+	 *
+	 * @return \WenPai\PluginCore\Updater\UpdaterClient|null
+	 */
+	public function get_core_client() {
+		return $this->core_client;
+	}
+
+	/**
+	 * Register WordPress update, plugin information, integrity, and cache purge hooks.
 	 *
 	 * @return void
 	 */
 	private function register_hooks() {
 		add_filter( 'update_plugins_updates.wenpai.net', array( $this, 'check_update' ), 10, 4 );
 		add_filter( 'plugins_api', array( $this, 'plugin_info' ), 20, 3 );
+		// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Bridge legacy wpfonts_updater_api_url onto PluginCore wenpai_updater_api_url.
+		add_filter( 'wenpai_updater_api_url', array( $this, 'bridge_api_url_filter' ), 10, 2 );
+
+		if ( null !== $this->core_client ) {
+			$integrity_guard = $this->core_client->get_integrity_guard();
+			add_filter( 'upgrader_pre_download', array( $integrity_guard, 'enforce_pre_download' ), 1, 4 );
+			add_filter( 'upgrader_pre_download', array( $integrity_guard, 'verify_final_download' ), PHP_INT_MAX, 4 );
+		}
 
 		if ( function_exists( 'add_action' ) ) {
 			add_action( 'upgrader_process_complete', array( $this, 'purge_cache' ), 10, 2 );

@@ -38,6 +38,9 @@ trait WPFonts_Embed_Hints_Trait {
 	 * @return array{critical:array<int,array{url:string,preload_html:string,face_css:string}>,stylesheets:string[]}
 	 */
 	private static function resolve_front_plan( array $settings ) {
+		if ( class_exists( 'WPFonts_Ecosystem', false ) && ! WPFonts_Ecosystem::is_service_enabled( 'windfonts_cloud' ) ) {
+			return array( 'critical' => array(), 'stylesheets' => array() );
+		}
 		list( $html, $globals ) = self::front_context();
 		$urls                   = WPFonts_Link::front_stylesheets( $settings, $html, $globals );
 		if ( array() === $urls || empty( $settings['precision_subset'] ) || ! class_exists( 'WPFonts_Precision_Subset', false ) ) {

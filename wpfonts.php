@@ -38,6 +38,7 @@ define( 'WPFONTS_DIR_PATH', plugin_dir_path( __FILE__ ) );
 define( 'WPFONTS_BASENAME', plugin_basename( __FILE__ ) );
 
 require_once WPFONTS_DIR_PATH . 'lib/wenpai-admin-ui/php/load.php';
+require_once WPFONTS_DIR_PATH . 'includes/class-wpfonts-ecosystem.php';
 require_once WPFONTS_DIR_PATH . 'includes/class-wpfonts-link.php';
 require_once WPFONTS_DIR_PATH . 'includes/class-wpfonts-health.php';
 require_once WPFONTS_DIR_PATH . 'includes/class-wpfonts-settings.php';
@@ -53,6 +54,8 @@ require_once WPFONTS_DIR_PATH . 'includes/class-wpfonts-editor.php';
 require_once WPFONTS_DIR_PATH . 'includes/class-wpfonts-transfer.php';
 require_once WPFONTS_DIR_PATH . 'includes/class-wpfonts-schema.php';
 require_once WPFONTS_DIR_PATH . 'includes/class-wpfonts-admin.php';
+require_once WPFONTS_DIR_PATH . 'includes/class-wpfonts-abilities.php';
+WPFonts_Abilities::init();
 
 if ( defined( 'WP_CLI' ) && WP_CLI ) {
 	require_once WPFONTS_DIR_PATH . 'includes/class-wpfonts-cli.php';

@@ -52,6 +52,9 @@ trait WPFonts_Catalog_Sync_Trait {
 		if ( ! function_exists( 'wp_remote_get' ) ) {
 			return self::failed( 1, 0 );
 		}
+		if ( class_exists( 'WPFonts_Ecosystem', false ) && ! WPFonts_Ecosystem::is_service_enabled( 'windfonts_cloud' ) ) {
+			return self::failed( 1, 0 );
+		}
 
 		$headers = array(
 			'Accept'          => 'application/json',
@@ -207,6 +210,9 @@ trait WPFonts_Catalog_Sync_Trait {
 	 */
 	private static function remote( $page, $key ) {
 		if ( ! function_exists( 'wp_remote_get' ) ) {
+			return self::failed( $page, 0 );
+		}
+		if ( class_exists( 'WPFonts_Ecosystem', false ) && ! WPFonts_Ecosystem::is_service_enabled( 'windfonts_cloud' ) ) {
 			return self::failed( $page, 0 );
 		}
 		$url     = add_query_arg(
