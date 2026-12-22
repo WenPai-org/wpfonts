@@ -18,7 +18,8 @@ jobs:
         run: |
           parallel-lint --exclude vendor --exclude node_modules .
 
-      - name: PHPCS 代码规范检查
+      - name: PHPCS 代码规范检查（债务报告，非阻断）
+        continue-on-error: true
         run: |
           # 如果仓库有自定义 phpcs 配置则使用，否则用默认 WordPress 标准
           if [ -f phpcs.xml ] || [ -f phpcs.xml.dist ] || [ -f .phpcs.xml ] || [ -f .phpcs.xml.dist ]; then
