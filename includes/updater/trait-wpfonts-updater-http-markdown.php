@@ -213,16 +213,21 @@ trait WPFonts_Updater_Http_Markdown_Trait {
 	private function local_fallback_plugin_info( $default ) {
 		if ( class_exists( 'WenPai\\PluginCore\\Updater\\UpdaterInfoFormatter', false ) ) {
 			$plugins_root = '';
+			$plugin_file  = $this->plugin_file;
 			$wp_dir       = defined( 'WP_PLUGIN_DIR' ) ? rtrim( (string) WP_PLUGIN_DIR, '/\\' ) : '';
-			if ( '' === $wp_dir || ! is_readable( $wp_dir . '/' . $this->plugin_file ) ) {
-				$parent = dirname( dirname( dirname( __DIR__ ) ) );
-				if ( is_readable( $parent . '/' . $this->plugin_file ) ) {
+			if ( '' === $wp_dir || ! is_readable( $wp_dir . '/' . $plugin_file ) ) {
+				$repo_dir = dirname( dirname( __DIR__ ) );
+				$parent   = dirname( $repo_dir );
+				if ( is_readable( $parent . '/' . $plugin_file ) ) {
 					$plugins_root = $parent;
+				} elseif ( is_readable( $repo_dir . '/' . basename( $plugin_file ) ) ) {
+					$plugins_root = $parent;
+					$plugin_file  = basename( $repo_dir ) . '/' . basename( $plugin_file );
 				}
 			}
 			$built = \WenPai\PluginCore\Updater\UpdaterInfoFormatter::build_plugin_info(
 				array(),
-				$this->plugin_file,
+				$plugin_file,
 				$this->slug,
 				$this->version,
 				self::PLUGIN_HOME_URL,
