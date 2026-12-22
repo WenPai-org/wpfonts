@@ -22,12 +22,21 @@ class WP_Error {
 	private $message;
 
 	/**
+	 * Error data.
+	 *
+	 * @var mixed
+	 */
+	private $data;
+
+	/**
 	 * @param string $code    Error code.
 	 * @param string $message Error message.
+	 * @param mixed  $data    Optional error data.
 	 */
-	public function __construct( $code = '', $message = '' ) {
+	public function __construct( $code = '', $message = '', $data = '' ) {
 		$this->code    = (string) $code;
 		$this->message = (string) $message;
+		$this->data    = $data;
 	}
 
 	/**
@@ -42,6 +51,13 @@ class WP_Error {
 	 */
 	public function get_error_message() {
 		return $this->message;
+	}
+
+	/**
+	 * @return mixed
+	 */
+	public function get_error_data() {
+		return $this->data;
 	}
 }
 

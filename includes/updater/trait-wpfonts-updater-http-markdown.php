@@ -1,6 +1,7 @@
 <?php
 /**
- * WPFonts Updater HTTP client, transient cache helpers, and markdown renderer.
+ * WPFonts Updater PluginCore client factory, API URL filter bridge,
+ * `WP_HTTP_BLOCK_EXTERNAL` guard, transient helpers, and `wp_kses_post` sanitization.
  *
  * @package WPFonts
  */
@@ -12,14 +13,142 @@ if ( ! defined( 'ABSPATH' ) ) {
 trait WPFonts_Updater_Http_Markdown_Trait {
 
 	/**
-	 * Resolve the API base URL, allowing override via `wpfonts_updater_api_url`.
+	 * Ensure WenPai Plugin Core updater classes are loaded.
+	 *
+	 * @return bool True when `UpdaterClient` is available.
+	 */
+	private function ensure_core_loaded() {
+		if ( class_exists( 'WenPai\\PluginCore\\Updater\\UpdaterClient', false ) ) {
+			return true;
+		}
+		if ( ! function_exists( 'wenpai_plugin_core_boot' ) ) {
+			$core_loader = dirname( dirname( __DIR__ ) ) . '/lib/wenpai-admin-ui/core/load.php';
+			if ( is_readable( $core_loader ) ) {
+				require_once $core_loader;
+			}
+		}
+		if ( function_exists( 'wenpai_plugin_core_boot' ) ) {
+			wenpai_plugin_core_boot();
+		}
+		return class_exists( 'WenPai\\PluginCore\\Updater\\UpdaterClient', false );
+	}
+
+	/**
+	 * Instantiate the delegated WenPai Plugin Core `UpdaterClient`.
+	 *
+	 * @param array<string, mixed> $options Optional overrides (e.g. transport, public_keys, plugins_root).
+	 * @return \WenPai\PluginCore\Updater\UpdaterClient|null
+	 */
+	private function create_core_client( array $options = array() ) {
+		if ( ! $this->ensure_core_loaded() ) {
+			return null;
+		}
+
+		$plugins_root = '';
+		if ( isset( $options['plugins_root'] ) && is_string( $options['plugins_root'] ) ) {
+			$plugins_root = $options['plugins_root'];
+		} else {
+			$wp_dir = defined( 'WP_PLUGIN_DIR' ) ? rtrim( (string) WP_PLUGIN_DIR, '/\\' ) : '';
+			if ( '' === $wp_dir || ! is_readable( $wp_dir . '/' . $this->plugin_file ) ) {
+				$parent = dirname( dirname( dirname( __DIR__ ) ) );
+				if ( is_readable( $parent . '/' . $this->plugin_file ) ) {
+					$plugins_root = $parent;
+				}
+			}
+		}
+
+		$core_options = array_merge(
+			array(
+				'slug'               => $this->slug,
+				'home_url'           => self::PLUGIN_HOME_URL,
+				'api_url'            => self::API_URL,
+				'override_filter'    => 'wpfonts_updater_override',
+				'timeout'            => self::HTTP_TIMEOUT,
+				'negative_cache_ttl' => self::FAILURE_CACHE_TTL,
+				'plugins_root'       => $plugins_root,
+			),
+			$options
+		);
+
+		if (
+			! isset( $core_options['http_client'] )
+			&& ! isset( $core_options['transport'] )
+			&& ! function_exists( 'wp_remote_request' )
+			&& ( function_exists( 'wp_remote_post' ) || function_exists( 'wp_remote_get' ) )
+		) {
+			$this->uses_stub_transport = true;
+			$core_options['transport'] = array( $this, 'dispatch_stub_transport' );
+			if ( function_exists( 'add_filter' ) ) {
+				// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- PluginCore offline DNS test hook (used only when wp_remote_request is absent).
+				add_filter( 'wenpai_core_pre_resolve_host', array( $this, 'resolve_stub_test_host' ), 10, 2 );
+			}
+		}
+
+		return new \WenPai\PluginCore\Updater\UpdaterClient(
+			$this->plugin_file,
+			$this->version,
+			$core_options
+		);
+	}
+
+	/**
+	 * Minimal CLI stub transport adapter used only when `wp_remote_request` is absent.
+	 *
+	 * @param string               $url  Request URL.
+	 * @param array<string, mixed> $args Request args.
+	 * @return array<string, mixed>|\WP_Error
+	 */
+	public function dispatch_stub_transport( $url, array $args ) {
+		$method = isset( $args['method'] ) ? strtoupper( (string) $args['method'] ) : 'GET';
+		if ( 'POST' === $method && function_exists( 'wp_remote_post' ) ) {
+			return wp_remote_post( $url, $args );
+		}
+		if ( function_exists( 'wp_remote_get' ) ) {
+			return wp_remote_get( $url, $args );
+		}
+		return new \WP_Error( 'wpfonts_updater_no_http', 'WordPress HTTP API is unavailable.' );
+	}
+
+	/**
+	 * Offline DNS resolution fallback used only when `$this->uses_stub_transport` is active.
+	 *
+	 * @param array<int, string>|null $pre  Pre-resolved IPs.
+	 * @param string                  $host Target hostname.
+	 * @return array<int, string>|null
+	 */
+	public function resolve_stub_test_host( $pre, $host = '' ) {
+		unset( $host );
+		if ( null !== $pre || ! $this->uses_stub_transport ) {
+			return $pre;
+		}
+		return array( '93.184.216.34' );
+	}
+
+	/**
+	 * Bridge legacy `wpfonts_updater_api_url` onto Plugin Core's `wenpai_updater_api_url`.
+	 *
+	 * @param string $url  Candidate API base URL.
+	 * @param string $slug Target plugin slug.
+	 * @return string
+	 */
+	public function bridge_api_url_filter( $url, $slug = '' ) {
+		if ( (string) $slug !== $this->slug || ! function_exists( 'apply_filters' ) ) {
+			return (string) $url;
+		}
+		$filtered = apply_filters( 'wpfonts_updater_api_url', (string) $url, $this->slug );
+		return ( is_string( $filtered ) && '' !== trim( $filtered ) ) ? rtrim( trim( $filtered ), '/' ) : (string) $url;
+	}
+
+	/**
+	 * Resolve the effective API base URL honoring both `wpfonts_updater_api_url` and `wenpai_updater_api_url`.
 	 *
 	 * @return string
 	 */
 	private function get_api_url() {
 		$url = self::API_URL;
 		if ( function_exists( 'apply_filters' ) ) {
-			$filtered = apply_filters( 'wpfonts_updater_api_url', $url, $this->slug );
+			// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Shared PluginCore updater API URL filter.
+			$filtered = apply_filters( 'wenpai_updater_api_url', $url, $this->slug );
 			if ( is_string( $filtered ) && '' !== trim( $filtered ) ) {
 				$url = trim( $filtered );
 			}
@@ -76,66 +205,102 @@ trait WPFonts_Updater_Http_Markdown_Trait {
 	}
 
 	/**
-	 * Send a JSON request to the WenPai Bridge API.
+	 * Build a sanitized local fallback plugin info object when remote info is unavailable.
 	 *
-	 * @param string     $endpoint Relative endpoint path without `/api/v1/` prefix.
-	 * @param array|null $body     Optional POST JSON payload; null uses GET.
-	 * @return array|WP_Error Decoded JSON array or WP_Error.
+	 * @param false|object|array $default Value to return if local metadata cannot be read.
+	 * @return false|object|array
 	 */
-	private function api_request( $endpoint, $body = null ) {
-		$url = $this->get_api_url() . '/' . ltrim( (string) $endpoint, '/' );
-
-		if ( $this->is_external_http_blocked( $url ) ) {
-			return new WP_Error(
-				'wpfonts_updater_blocked',
-				'External HTTP requests are blocked by WP_HTTP_BLOCK_EXTERNAL.'
+	private function local_fallback_plugin_info( $default ) {
+		if ( class_exists( 'WenPai\\PluginCore\\Updater\\UpdaterInfoFormatter', false ) ) {
+			$plugins_root = '';
+			$wp_dir       = defined( 'WP_PLUGIN_DIR' ) ? rtrim( (string) WP_PLUGIN_DIR, '/\\' ) : '';
+			if ( '' === $wp_dir || ! is_readable( $wp_dir . '/' . $this->plugin_file ) ) {
+				$parent = dirname( dirname( dirname( __DIR__ ) ) );
+				if ( is_readable( $parent . '/' . $this->plugin_file ) ) {
+					$plugins_root = $parent;
+				}
+			}
+			$built = \WenPai\PluginCore\Updater\UpdaterInfoFormatter::build_plugin_info(
+				array(),
+				$this->plugin_file,
+				$this->slug,
+				$this->version,
+				self::PLUGIN_HOME_URL,
+				null,
+				$plugins_root
 			);
+			if ( is_object( $built ) ) {
+				return $this->sanitize_plugin_info_object( $built );
+			}
 		}
 
-		$args = array(
-			'timeout' => self::HTTP_TIMEOUT,
-			'headers' => array(
-				'Accept' => 'application/json',
-			),
+		return $default;
+	}
+
+	/**
+	 * Normalize media URLs and sanitize all `plugin_info` HTML sections with `wp_kses_post()`.
+	 *
+	 * @param object $info Plugin info object.
+	 * @return object
+	 */
+	private function sanitize_plugin_info_object( $info ) {
+		$media          = self::normalize_update_assets(
+			isset( $info->icons ) && is_array( $info->icons ) ? $info->icons : array(),
+			isset( $info->banners ) && is_array( $info->banners ) ? $info->banners : array(),
+			isset( $info->homepage ) ? (string) $info->homepage : ''
 		);
+		$info->icons    = $media['icons'];
+		$info->banners  = $media['banners'];
+		$info->homepage = $media['url'];
 
-		if ( null !== $body ) {
-			if ( ! function_exists( 'wp_remote_post' ) ) {
-				return new WP_Error( 'wpfonts_updater_no_http', 'WordPress HTTP API is unavailable.' );
+		if ( isset( $info->sections ) && is_array( $info->sections ) ) {
+			$clean_sections = array();
+			foreach ( $info->sections as $key => $value ) {
+				if ( is_string( $value ) ) {
+					$clean_sections[ (string) $key ] = self::sanitize_section_html( $value );
+				}
 			}
-			$encoded                         = function_exists( 'wp_json_encode' ) ? wp_json_encode( $body ) : json_encode( $body ); // phpcs:ignore WordPress.WP.AlternativeFunctions.json_encode_json_encode -- Fallback when wp_json_encode is unavailable.
-			$args['headers']['Content-Type'] = 'application/json';
-			$args['body']                    = $encoded;
-			$response                        = wp_remote_post( $url, $args );
-		} else {
-			if ( ! function_exists( 'wp_remote_get' ) ) {
-				return new WP_Error( 'wpfonts_updater_no_http', 'WordPress HTTP API is unavailable.' );
-			}
-			$response = wp_remote_get( $url, $args );
+			$info->sections = $clean_sections;
 		}
 
-		if ( is_wp_error( $response ) ) {
-			return $response;
-		}
+		return $info;
+	}
 
-		$code = (int) wp_remote_retrieve_response_code( $response );
-		if ( 200 !== $code ) {
-			return new WP_Error(
-				'wpfonts_bridge_http_error',
-				sprintf( 'WenPai Bridge API returned HTTP %d.', $code )
-			);
+	/**
+	 * Sanitize plugin modal section HTML with `wp_kses_post()` (or safe CLI fallback).
+	 *
+	 * @param string $html Section HTML string.
+	 * @return string
+	 */
+	private static function sanitize_section_html( $html ) {
+		$html = (string) $html;
+		if ( '' === $html ) {
+			return '';
 		}
-
-		$raw_body = (string) wp_remote_retrieve_body( $response );
-		$data     = json_decode( $raw_body, true );
-		if ( ! is_array( $data ) ) {
-			return new WP_Error(
-				'wpfonts_bridge_parse_error',
-				'Invalid JSON response from WenPai Bridge.'
-			);
+		if ( function_exists( 'wp_kses_post' ) ) {
+			return (string) wp_kses_post( $html );
 		}
+		$clean = (string) preg_replace( '#<(script|style|iframe|object|embed)\b[^>]*>.*?</\1>#is', '', $html );
+		$clean = (string) preg_replace( '/\s+on[a-z]+\s*=\s*(?:"[^"]*"|\'[^\']*\'|[^\s>]+)/i', '', $clean );
+		return strip_tags( $clean, '<h2><h3><h4><p><ul><ol><li><strong><em><code><pre><a><br><blockquote>' );
+	}
 
-		return $data;
+	/**
+	 * Negative cache transient key used by `UpdaterClient`.
+	 *
+	 * @return string
+	 */
+	private function core_neg_cache_key() {
+		return 'wenpai_upd_neg_' . md5( ltrim( trim( $this->plugin_file ), '/\\' ) );
+	}
+
+	/**
+	 * Whether `UpdaterClient` recorded a failure negative cache entry.
+	 *
+	 * @return bool
+	 */
+	private function has_core_negative_cache() {
+		return ! empty( $this->get_cache( $this->core_neg_cache_key() ) );
 	}
 
 	/**
@@ -206,124 +371,5 @@ trait WPFonts_Updater_Http_Markdown_Trait {
 			$url = esc_url_raw( $url, array( 'http', 'https' ) );
 		}
 		return is_string( $url ) ? $url : '';
-	}
-
-	/**
-	 * Convert simple Markdown sections from the bridge API into safe HTML.
-	 *
-	 * Supports headings (h2-h4), unordered lists, bold, italic, inline code,
-	 * and HTTP(S) links. Existing HTML is sanitized with `wp_kses_post` when available.
-	 *
-	 * @param string $text Raw section text.
-	 * @return string
-	 */
-	private function markdown_to_html( $text ) {
-		$text = (string) $text;
-		if ( '' === trim( $text ) ) {
-			return '';
-		}
-
-		if ( 0 === strpos( ltrim( $text ), '<' ) ) {
-			return function_exists( 'wp_kses_post' ) ? wp_kses_post( $text ) : $text;
-		}
-
-		$text = (string) preg_replace( '/---\s*\n\s*<!--\s*feicode-ai.*$/s', '', $text );
-		$text = (string) preg_replace( '/^###?\s+Checksums\s*\n+(\|.*\n)+/mi', '', $text );
-		$text = (string) preg_replace( '/^##\s+\S+\s+v[\d.]+[^\n]*\n+/m', '', $text );
-		$text = (string) preg_replace( '/^###?\s+What\'s Changed\s*\n+/mi', '', $text );
-
-		$lines = explode( "\n", str_replace( array( "\r\n", "\r" ), "\n", $text ) );
-		$html  = '';
-		$in_ul = false;
-
-		foreach ( $lines as $line ) {
-			$trimmed = trim( $line );
-
-			if ( '' === $trimmed ) {
-				if ( $in_ul ) {
-					$html .= "</ul>\n";
-					$in_ul = false;
-				}
-				continue;
-			}
-
-			if ( preg_match( '/^(#{2,4})\s+(.+)$/', $trimmed, $m ) ) {
-				if ( $in_ul ) {
-					$html .= "</ul>\n";
-					$in_ul = false;
-				}
-				$level = strlen( $m[1] );
-				$html .= sprintf( "<h%d>%s</h%d>\n", $level, $this->escape_html( $m[2] ), $level );
-				continue;
-			}
-
-			if ( preg_match( '/^[-*]\s+(.+)$/', $trimmed, $m ) ) {
-				if ( ! $in_ul ) {
-					$html .= "<ul>\n";
-					$in_ul = true;
-				}
-				$html .= '<li>' . $this->inline_markdown( $m[1] ) . "</li>\n";
-				continue;
-			}
-
-			if ( $in_ul ) {
-				$html .= "</ul>\n";
-				$in_ul = false;
-			}
-			$html .= '<p>' . $this->inline_markdown( $trimmed ) . "</p>\n";
-		}
-
-		if ( $in_ul ) {
-			$html .= "</ul>\n";
-		}
-
-		return $html;
-	}
-
-	/**
-	 * Format inline Markdown spans safely.
-	 *
-	 * @param string $text Single line of Markdown.
-	 * @return string
-	 */
-	private function inline_markdown( $text ) {
-		$escaped = $this->escape_html( $text );
-		$escaped = (string) preg_replace( '/\*\*(.+?)\*\*/', '<strong>$1</strong>', $escaped );
-		$escaped = (string) preg_replace( '/\*(.+?)\*/', '<em>$1</em>', $escaped );
-		$escaped = (string) preg_replace( '/`(.+?)`/', '<code>$1</code>', $escaped );
-		$escaped = (string) preg_replace_callback(
-			'/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/',
-			array( $this, 'format_markdown_link' ),
-			$escaped
-		);
-
-		return $escaped;
-	}
-
-	/**
-	 * Format a matched HTTP(S) Markdown link.
-	 *
-	 * @param array $matches Regex match array.
-	 * @return string
-	 */
-	private function format_markdown_link( $matches ) {
-		$href = self::sanitize_http_url( html_entity_decode( $matches[2], ENT_QUOTES, 'UTF-8' ) );
-		if ( '' === $href ) {
-			return $matches[1];
-		}
-		return '<a href="' . $this->escape_html( $href ) . '">' . $matches[1] . '</a>';
-	}
-
-	/**
-	 * Escape HTML text without requiring WordPress to be bootstrapped.
-	 *
-	 * @param string $text Raw text.
-	 * @return string
-	 */
-	private function escape_html( $text ) {
-		if ( function_exists( 'esc_html' ) ) {
-			return esc_html( $text );
-		}
-		return htmlspecialchars( (string) $text, ENT_QUOTES, 'UTF-8' );
 	}
 }
