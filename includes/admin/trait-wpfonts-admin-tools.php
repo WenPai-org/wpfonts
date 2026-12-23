@@ -93,6 +93,39 @@ trait WPFonts_Admin_Tools_Trait {
 		self::render_link_preview( $settings, $state, false );
 		echo '</section>';
 
+		self::render_compliance_scan_card();
+
 		echo '</div>';
+	}
+
+	/**
+	 * Quiet native card for one-click theme font compliance scanning.
+	 *
+	 * @return void
+	 */
+	private static function render_compliance_scan_card() {
+		echo Wenpai_Admin_UI::card_open_html(
+			array(
+				'title' => __( '主题字体合规扫描', 'wpfonts' ),
+				'sub'   => __( '扫描当前主题与已选文风字体，生成可留档的 Markdown 合规清单。', 'wpfonts' ),
+				'icon'  => 'info',
+			)
+		);
+		echo '<div id="wpfonts-compliance-scan" class="field" data-busy="' . esc_attr__( '正在扫描当前主题字体合规状态…', 'wpfonts' ) . '" data-fail="' . esc_attr__( '扫描失败，请稍后重试。', 'wpfonts' ) . '" data-copied="' . esc_attr__( '已复制 Markdown 清单', 'wpfonts' ) . '">';
+		echo '<div class="field-label">' . esc_html__( '合规清单', 'wpfonts' ) . '</div>';
+		echo '<div class="field-ctl">';
+		echo '<div class="wpfonts-compliance-actions">';
+		echo '<button type="button" class="btn btn-secondary" id="wpfonts-compliance-scan-btn">' . esc_html__( '扫描当前主题字体合规', 'wpfonts' ) . '</button>';
+		echo '<button type="button" class="btn btn-secondary" id="wpfonts-compliance-copy-btn" hidden>' . esc_html__( '复制 Markdown', 'wpfonts' ) . '</button>';
+		echo '<button type="button" class="btn btn-secondary" id="wpfonts-compliance-download-btn" hidden>' . esc_html__( '下载清单', 'wpfonts' ) . '</button>';
+		echo '</div>';
+		echo '<p class="hint" id="wpfonts-compliance-status" hidden></p>';
+		echo '<div class="wpfonts-compliance-result" id="wpfonts-compliance-result" hidden>';
+		echo '<p class="hint" id="wpfonts-compliance-meta"></p>';
+		echo '<textarea id="wpfonts-compliance-md" class="wpfonts-compliance-md" rows="10" readonly aria-label="' . esc_attr__( '主题字体合规清单 Markdown', 'wpfonts' ) . '"></textarea>';
+		echo '</div>';
+		echo '<p class="hint">' . esc_html__( '离线或无法连接接口时会自动回退到本地目录核验；如需项目级商用字体托管与授权管理，可前往', 'wpfonts' ) . ' <a href="' . esc_url( WPFonts_Link::CONSOLE_URL ) . '" target="_blank" rel="noopener noreferrer">' . esc_html__( '文风云（app.windfonts.com）', 'wpfonts' ) . '</a>。</p>';
+		echo '</div></div>';
+		echo '</section>';
 	}
 }

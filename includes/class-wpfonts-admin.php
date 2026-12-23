@@ -47,6 +47,7 @@ class WPFonts_Admin {
 		add_action( 'admin_post_wpfonts_recheck', array( __CLASS__, 'recheck' ) );
 		add_action( 'admin_post_wpfonts_reset_breaker', array( __CLASS__, 'reset_breaker' ) );
 		add_action( 'wp_ajax_wpfonts_catalog', array( __CLASS__, 'ajax_catalog' ) );
+		add_action( 'wp_ajax_wpfonts_compliance_scan', array( 'WPFonts_Compliance_Scanner', 'ajax_scan' ) );
 		add_action( 'admin_post_wpfonts_install_package', array( __CLASS__, 'install_package' ) );
 		add_action( 'admin_post_wpfonts_package_toggle', array( __CLASS__, 'toggle_package' ) );
 		add_action( 'admin_post_wpfonts_package_delete', array( __CLASS__, 'delete_package' ) );

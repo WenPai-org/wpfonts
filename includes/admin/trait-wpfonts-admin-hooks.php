@@ -258,6 +258,9 @@ trait WPFonts_Admin_Hooks_Trait {
 		}
 		if ( 'tools' === $tab ) {
 			WPFonts_Packages::enqueue_admin_previews();
+			if ( class_exists( 'WPFonts_Compliance_Scanner', false ) ) {
+				WPFonts_Compliance_Scanner::enqueue_assets();
+			}
 		}
 	}
 
