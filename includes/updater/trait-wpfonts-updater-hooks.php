@@ -254,7 +254,7 @@ trait WPFonts_Updater_Hooks_Trait {
 	 * @return array{icons: array<string, string>, banners: array<string, string>, url: string}
 	 */
 	public static function normalize_update_assets( array $icons, array $banners = array(), $url = '' ) {
-		if ( class_exists( 'WenPai\\PluginCore\\Updater\\UpdaterClient', false ) ) {
+		if ( class_exists( 'WenPai\\PluginCore\\Updater\\UpdaterClient' ) ) {
 			$normalized  = \WenPai\PluginCore\Updater\UpdaterClient::normalize_update_assets(
 				$icons,
 				(string) $url,

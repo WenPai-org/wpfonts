@@ -18,7 +18,7 @@ trait WPFonts_Updater_Http_Markdown_Trait {
 	 * @return bool True when `UpdaterClient` is available.
 	 */
 	private function ensure_core_loaded() {
-		if ( class_exists( 'WenPai\\PluginCore\\Updater\\UpdaterClient', false ) ) {
+		if ( class_exists( 'WenPai\\PluginCore\\Updater\\UpdaterClient' ) ) {
 			return true;
 		}
 		if ( ! function_exists( 'wenpai_plugin_core_boot' ) ) {
@@ -30,7 +30,7 @@ trait WPFonts_Updater_Http_Markdown_Trait {
 		if ( function_exists( 'wenpai_plugin_core_boot' ) ) {
 			wenpai_plugin_core_boot();
 		}
-		return class_exists( 'WenPai\\PluginCore\\Updater\\UpdaterClient', false );
+		return class_exists( 'WenPai\\PluginCore\\Updater\\UpdaterClient' );
 	}
 
 	/**
@@ -211,7 +211,7 @@ trait WPFonts_Updater_Http_Markdown_Trait {
 	 * @return false|object|array
 	 */
 	private function local_fallback_plugin_info( $default ) {
-		if ( class_exists( 'WenPai\\PluginCore\\Updater\\UpdaterInfoFormatter', false ) ) {
+		if ( class_exists( 'WenPai\\PluginCore\\Updater\\UpdaterInfoFormatter' ) ) {
 			$plugins_root = '';
 			$plugin_file  = $this->plugin_file;
 			$wp_dir       = defined( 'WP_PLUGIN_DIR' ) ? rtrim( (string) WP_PLUGIN_DIR, '/\\' ) : '';

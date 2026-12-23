@@ -38,13 +38,13 @@ if ( ! class_exists( 'WPFonts_Multisite_Store', false ) ) {
 		 * @return bool
 		 */
 		private static function ensure_core_loaded() {
-			if ( class_exists( 'WenPai\\PluginCore\\Storage\\MultisiteOptionStore', false ) ) {
+			if ( class_exists( 'WenPai\\PluginCore\\Storage\\MultisiteOptionStore' ) ) {
 				return true;
 			}
 			if ( class_exists( 'WPFonts_Ecosystem', false ) ) {
 				WPFonts_Ecosystem::ensure_core_loaded();
 			}
-			if ( ! class_exists( 'WenPai\\PluginCore\\Storage\\MultisiteOptionStore', false ) ) {
+			if ( ! class_exists( 'WenPai\\PluginCore\\Storage\\MultisiteOptionStore' ) ) {
 				$loader = dirname( __DIR__ ) . '/lib/wenpai-admin-ui/core/load.php';
 				if ( is_readable( $loader ) ) {
 					require_once $loader;
@@ -53,7 +53,7 @@ if ( ! class_exists( 'WPFonts_Multisite_Store', false ) ) {
 					wenpai_plugin_core_boot();
 				}
 			}
-			return class_exists( 'WenPai\\PluginCore\\Storage\\MultisiteOptionStore', false );
+			return class_exists( 'WenPai\\PluginCore\\Storage\\MultisiteOptionStore' );
 		}
 
 		/**
