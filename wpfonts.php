@@ -41,6 +41,7 @@ require_once WPFONTS_DIR_PATH . 'lib/wenpai-admin-ui/php/load.php';
 require_once WPFONTS_DIR_PATH . 'includes/class-wpfonts-ecosystem.php';
 require_once WPFONTS_DIR_PATH . 'includes/class-wpfonts-link.php';
 require_once WPFONTS_DIR_PATH . 'includes/class-wpfonts-health.php';
+require_once WPFONTS_DIR_PATH . 'includes/class-wpfonts-compliance-scanner.php';
 require_once WPFONTS_DIR_PATH . 'includes/class-wpfonts-settings.php';
 require_once WPFONTS_DIR_PATH . 'includes/class-wpfonts-multisite-store.php';
 require_once WPFONTS_DIR_PATH . 'includes/class-wpfonts-telemetry.php';

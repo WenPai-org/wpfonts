@@ -289,13 +289,15 @@ body.wenpai-ui-page .wenpai-app .wpfonts-catalog-list .choice input[type="checkb
 	margin-top: 0;
 }
 
-.wenpai-app .wpfonts-line-probe {
+.wenpai-app .wpfonts-line-probe,
+.wenpai-app .wpfonts-compliance-result {
 	margin-top: var(--wenpai-space-3);
 	display: grid;
 	gap: var(--wenpai-space-2);
 }
 
-.wenpai-app .wpfonts-line-probe__actions {
+.wenpai-app .wpfonts-line-probe__actions,
+.wenpai-app .wpfonts-compliance-actions {
 	display: flex;
 	align-items: center;
 	flex-wrap: wrap;
@@ -309,6 +311,18 @@ body.wenpai-ui-page .wenpai-app .wpfonts-catalog-list .choice input[type="checkb
 
 .wenpai-app .wpfonts-install-note {
 	margin-top: var(--wenpai-space-3);
+}
+
+.wenpai-app .wpfonts-compliance-md {
+	width: 100%;
+	font-family: var(--wenpai-font-mono);
+	font-size: var(--wenpai-text-meta);
+	line-height: var(--wenpai-leading-meta);
+	padding: var(--wenpai-space-2-5);
+	border: 1px solid var(--wenpai-line);
+	border-radius: var(--wenpai-radius-md);
+	background: var(--wenpai-card);
+	color: var(--wenpai-ink);
 }
 
 @media (max-width: 640px) {
