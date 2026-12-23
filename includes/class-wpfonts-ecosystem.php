@@ -55,7 +55,7 @@ class WPFonts_Ecosystem {
 	 * @return bool True when EcoServiceGuard is loaded.
 	 */
 	public static function ensure_core_loaded() {
-		if ( class_exists( 'WenPai\\PluginCore\\Ecosystem\\EcoServiceGuard', false ) ) {
+		if ( class_exists( 'WenPai\\PluginCore\\Ecosystem\\EcoServiceGuard' ) ) {
 			return true;
 		}
 		if ( ! function_exists( 'wenpai_plugin_core_boot' ) ) {
@@ -67,7 +67,7 @@ class WPFonts_Ecosystem {
 		if ( function_exists( 'wenpai_plugin_core_boot' ) ) {
 			wenpai_plugin_core_boot();
 		}
-		return class_exists( 'WenPai\\PluginCore\\Ecosystem\\EcoServiceGuard', false );
+		return class_exists( 'WenPai\\PluginCore\\Ecosystem\\EcoServiceGuard' );
 	}
 
 	/**
@@ -76,7 +76,7 @@ class WPFonts_Ecosystem {
 	 * @return string[]
 	 */
 	public static function declared_services() {
-		if ( self::ensure_core_loaded() && class_exists( 'WenPai\\PluginCore\\Registry\\EcosystemCatalog', false ) ) {
+		if ( self::ensure_core_loaded() && class_exists( 'WenPai\\PluginCore\\Registry\\EcosystemCatalog' ) ) {
 			$canonical = \WenPai\PluginCore\Registry\EcosystemCatalog::ids();
 			return array_values( array_intersect( self::SERVICES, $canonical ) );
 		}
