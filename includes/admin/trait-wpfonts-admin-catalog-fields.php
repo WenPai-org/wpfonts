@@ -49,6 +49,7 @@ trait WPFonts_Admin_Catalog_Fields_Trait {
 		if ( '' !== $html ) {
 			$injected = preg_replace( '#</div></div>$#', $probe . '</div></div>', $html, 1 );
 			echo is_string( $injected ) ? $injected : ( $html . $probe ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped by Wenpai_Admin_Settings::field_html() and line_probe_html().
+			echo self::schema_field_html( 'follow_wpcy_region' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped by Wenpai_Admin_Settings::field_html().
 			self::render_custom_cdn_field( $settings );
 			return;
 		}

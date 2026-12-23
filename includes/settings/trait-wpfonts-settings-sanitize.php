@@ -65,6 +65,7 @@ trait WPFonts_Settings_Sanitize_Trait {
 		$settings['cdn_enabled']      = ( isset( $input['cdn_enabled'] ) && '1' === (string) $input['cdn_enabled'] ) ? 1 : 0;
 		$settings['conditional_load'] = empty( $input['conditional_load'] ) ? 0 : 1;
 		$settings['precision_subset'] = empty( $input['precision_subset'] ) ? 0 : 1;
+		$settings['follow_wpcy_region'] = empty( $input['follow_wpcy_region'] ) ? 0 : 1;
 		$settings['region']           = WPFonts_Link::region( isset( $input['region'] ) ? $input['region'] : 'cn' );
 		$settings['custom_cdn_host']  = WPFonts_Link::clean_custom_host( isset( $input['custom_cdn_host'] ) ? $input['custom_cdn_host'] : '' );
 		$settings['subset']           = WPFonts_Link::subset( isset( $input['subset'] ) ? $input['subset'] : 'zh-common' );

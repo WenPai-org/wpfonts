@@ -288,7 +288,7 @@ trait WPFonts_Admin_Notices_CJK_Trait {
 		$count_tpl = __( '已启用 %1$d / %2$d', 'wpfonts' );
 		echo '<div class="wenpai-checkgroup" data-wenpai-checkgroup data-wenpai-count-total="' . esc_attr( (string) count( $choices ) ) . '">'
 			. '<div class="wenpai-checkgroup__head">'
-			. '<span class="wenpai-checkgroup__count" data-wenpai-count-template="' . esc_attr( $count_tpl ) . '">'
+			. '<span class="wpfonts-cg-count" data-wenpai-count-template="' . esc_attr( $count_tpl ) . '">'
 			. esc_html( sprintf( $count_tpl, $on_count, count( $choices ) ) )
 			. '</span>'
 			. '<span class="wenpai-checkgroup__acts">'

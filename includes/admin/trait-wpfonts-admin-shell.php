@@ -234,6 +234,7 @@ trait WPFonts_Admin_Shell_Trait {
 		);
 		self::render_local_row();
 		self::render_cjk_row();
+		self::render_wpcy_overview_gate();
 		echo '</section>';
 		echo '</div>';
 	}

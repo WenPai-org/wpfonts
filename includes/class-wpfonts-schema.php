@@ -156,6 +156,20 @@ class WPFonts_Schema {
 					),
 					'depends_on' => $cdn,
 				),
+				'follow_wpcy_region' => array(
+					'type'                 => 'toggle',
+					'default'              => 0,
+					'mode'                 => 'advanced',
+					'label'                => __( '跟随文派叶子区域加速策略', 'wpfonts' ),
+					'desc'                 => __( '启用文派叶子后自动匹配大陆、香港或海外最优加速节点并继承白标；系统字体与手动区域始终免费。', 'wpfonts' ),
+					'depends_on'           => $cdn,
+					'requires_plugin'      => 'wp-china-yes',
+					'requires_plugin_args' => array(
+						'feature_desc' => __( '启用文派叶子后自动匹配大陆、香港或海外最优加速节点并继承白标。', 'wpfonts' ),
+						'cta_label'    => __( '了解文派叶子', 'wpfonts' ),
+						'manage_label' => __( '前往管理', 'wpfonts' ),
+					),
+				),
 				'custom_cdn_host'  => array(
 					'type'        => 'text',
 					'default'     => '',

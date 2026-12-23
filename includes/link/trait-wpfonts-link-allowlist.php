@@ -280,6 +280,14 @@ trait WPFonts_Link_Allowlist_Trait {
 			'precision_subset' => array_key_exists( 'precision_subset', $input )
 				? ( ( '1' === (string) $input['precision_subset'] || true === $input['precision_subset'] ) ? 1 : 0 )
 				: ( empty( $prev['precision_subset'] ) ? 0 : 1 ),
+			'follow_wpcy_region' => (
+				array_key_exists( 'follow_wpcy_region', $input )
+				&& class_exists( 'Wenpai_Admin_UI', false )
+				&& method_exists( 'Wenpai_Admin_UI', 'is_required_plugin_active' )
+				&& Wenpai_Admin_UI::is_required_plugin_active( 'wp-china-yes' )
+			)
+				? ( ( '1' === (string) $input['follow_wpcy_region'] || true === $input['follow_wpcy_region'] ) ? 1 : 0 )
+				: ( empty( $prev['follow_wpcy_region'] ) ? 0 : 1 ),
 		);
 		if ( $advanced ) {
 			$next['project_slug'] = self::token( isset( $input['project_slug'] ) ? $input['project_slug'] : '', 64 );

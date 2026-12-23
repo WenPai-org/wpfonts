@@ -280,4 +280,32 @@ trait WPFonts_Admin_Suite_Diagnostics_Trait {
 		}
 		return $args;
 	}
+
+	/**
+	 * Render lightweight S2 unlock gate for WP-China-Yes region/whitelabel linkage on overview.
+	 *
+	 * @return void
+	 */
+	private static function render_wpcy_overview_gate() {
+		if ( ! class_exists( 'Wenpai_Admin_UI', false ) || ! method_exists( 'Wenpai_Admin_UI', 'unlock_gate' ) ) {
+			return;
+		}
+		$display = method_exists( __CLASS__, 'suite_display' ) ? self::suite_display() : array();
+		$active  = Wenpai_Admin_UI::is_required_plugin_active( 'wp-china-yes' );
+		Wenpai_Admin_UI::unlock_gate(
+			array(
+				'requires_plugin'     => 'wp-china-yes',
+				'active'              => $active,
+				'whitelabel'          => ! empty( $display['whitelabel'] ) || ! empty( $display['hide_links'] ),
+				'inline'              => true,
+				'feature_title'       => __( '区域节点跟随与白标协同', 'wpfonts' ),
+				'feature_desc'        => $active
+					? __( '已联动文派叶子，可在高级设置中开启区域节点跟随并继承全套白标。', 'wpfonts' )
+					: __( '启用文派叶子后自动匹配大陆、香港或海外最优节点并继承白标；系统字体与手动区域保持免费。', 'wpfonts' ),
+				'active_status_label' => __( '已联动', 'wpfonts' ),
+				'manage_label'        => __( '前往设置', 'wpfonts' ),
+				'manage_url'          => self::page_url( array( 'tab' => 'settings', 'mode' => 'advanced' ) ),
+			)
+		);
+	}
 }
