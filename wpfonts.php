@@ -95,7 +95,7 @@ add_action( 'init', array( 'WPFonts_Catalog', 'ensure_schedule' ) );
 function wp_fonts_load_textdomain() {
 	load_plugin_textdomain( 'wpfonts', false, dirname( plugin_basename( __FILE__ ) ) . '/languages' );
 }
-add_action( 'plugins_loaded', 'wp_fonts_load_textdomain' );
+add_action( 'init', 'wp_fonts_load_textdomain', 1 );
 
 /**
  * Register local system-font collections.
