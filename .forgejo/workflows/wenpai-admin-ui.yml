@@ -12,7 +12,7 @@ jobs:
     uses: WenPai-org/ci-workflows/.forgejo/workflows/plugin-standard.yml@main
     with:
       plugin_slug: wpfonts
-      kit_version: '0.18.0'
+      kit_version: '0.18.1'
       strict_colors: true
       strict_spacing: true
       run_phpcs: false
