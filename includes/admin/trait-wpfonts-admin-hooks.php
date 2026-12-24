@@ -75,11 +75,7 @@ trait WPFonts_Admin_Hooks_Trait {
 		$gf_active   = class_exists( 'WPFonts_Google_Fonts', false )
 			? WPFonts_Google_Fonts::is_enabled( $settings )
 			: ( ! ( defined( 'WENPAI_OFFLINE_MODE' ) && WENPAI_OFFLINE_MODE ) && ( ! array_key_exists( 'google_fonts_accel', $settings ) || ! empty( $settings['google_fonts_accel'] ) ) );
-		$gf_mirror   = isset( $settings['google_fonts_mirror'] ) ? (string) $settings['google_fonts_mirror'] : 'admincdn';
-		$gf_host     = class_exists( 'WPFonts_Google_Fonts', false )
-			? WPFonts_Google_Fonts::mirror_host( $gf_mirror )
-			: 'googlefonts.admincdn.com';
-		$gf_suffix   = $gf_active ? ' · ' . __( 'Google Fonts 加速已开启', 'wpfonts' ) : '';
+		$gf_suffix   = $gf_active ? ' · ' . __( 'Google fonts 加速已开启', 'wpfonts' ) : '';
 
 		if ( $cdn_on && $cloud_count > 0 ) {
 			$pill    = __( '文风云已开启', 'wpfonts' );
@@ -112,9 +108,8 @@ trait WPFonts_Admin_Hooks_Trait {
 			$pill    = __( '已接管', 'wpfonts' );
 			$state   = 'ok';
 			$summary = sprintf(
-				/* translators: 1: Google Fonts mirror host, 2: selected CDN node label. */
-				__( 'Google Fonts 加速已开启（%1$s） · 文风云未开启（所选节点 %2$s） · 已启用字体 0 款（系统字体）', 'wpfonts' ),
-				$gf_host,
+				/* translators: %s: selected CDN node label. */
+				__( 'Google fonts 加速已开启 · 文风云未开启（所选节点 %s） · 已启用字体 0 款（系统字体）', 'wpfonts' ),
 				$node_label
 			);
 		} else {

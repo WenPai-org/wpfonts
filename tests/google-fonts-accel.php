@@ -383,11 +383,15 @@ $GLOBALS['wpfonts_gf_options'][ WPFonts_Settings::OPTION ] = array(
 );
 $svc = WPFonts_Admin::filter_wpcy_service_status( array(), array() );
 $assert( 'ok' === $svc['wpfonts']['state'] && '已接管' === $svc['wpfonts']['pill'], 'wpcy_service_status should report 已接管 pill when CDN is off and accel is on.' );
-$assert( false !== strpos( $svc['wpfonts']['summary'], 'Google Fonts 加速已开启' ) && false !== strpos( $svc['wpfonts']['summary'], 'googlefonts.wenpai.com.cn' ), 'wpcy_service_status summary missing Google Fonts accel or selected mirror.' );
+$assert(
+	'Google fonts 加速已开启 · 文风云未开启（所选节点 中国大陆（cn.windfonts.com）） · 已启用字体 0 款（系统字体）' === $svc['wpfonts']['summary'],
+	'wpcy_service_status summary must match exact copy without mirror domain parenthetical.'
+);
+$assert( false === strpos( $svc['wpfonts']['summary'], 'googlefonts.wenpai.com.cn' ), 'wpcy_service_status summary must omit mirror domain parenthetical.' );
 
 $GLOBALS['wpfonts_gf_options'][ WPFonts_Settings::OPTION ]['google_fonts_accel'] = 0;
 $svc_off = WPFonts_Admin::filter_wpcy_service_status( array(), array() );
-$assert( '系统字体' === $svc_off['wpfonts']['pill'] && false === strpos( $svc_off['wpfonts']['summary'], 'Google Fonts 加速已开启' ), 'wpcy_service_status must fall back to 系统字体 when Google Fonts accel is off.' );
+$assert( '系统字体' === $svc_off['wpfonts']['pill'] && false === strpos( $svc_off['wpfonts']['summary'], 'Google fonts 加速已开启' ), 'wpcy_service_status must fall back to 系统字体 when Google Fonts accel is off.' );
 
 if ( array() !== $failures ) {
 	fwrite( STDERR, implode( "\n", $failures ) . "\n" );

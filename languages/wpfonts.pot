@@ -320,8 +320,8 @@ msgstr ""
 msgid "自定义域名"
 msgstr ""
 
-#: includes/admin/trait-wpfonts-admin-hooks.php:79
-msgid "Google Fonts 加速已开启"
+#: includes/admin/trait-wpfonts-admin-hooks.php:78
+msgid "Google fonts 加速已开启"
 msgstr ""
 
 #: includes/admin/trait-wpfonts-admin-hooks.php:82
@@ -366,10 +366,10 @@ msgstr ""
 msgid "Google Fonts 加速"
 msgstr ""
 
-#. translators: 1: Google Fonts mirror host, 2: selected CDN node label.
-#: includes/admin/trait-wpfonts-admin-hooks.php:113
+#. translators: %s: selected CDN node label.
+#: includes/admin/trait-wpfonts-admin-hooks.php:112
 #, php-format
-msgid "Google Fonts 加速已开启（%1$s） · 文风云未开启（所选节点 %2$s） · 已启用字体 0 款（系统字体）"
+msgid "Google fonts 加速已开启 · 文风云未开启（所选节点 %s） · 已启用字体 0 款（系统字体）"
 msgstr ""
 
 #: includes/admin/trait-wpfonts-admin-hooks.php:118
