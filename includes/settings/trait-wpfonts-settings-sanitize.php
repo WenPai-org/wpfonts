@@ -63,9 +63,12 @@ trait WPFonts_Settings_Sanitize_Trait {
 	private static function sanitize_internal( array $input ) {
 		$settings                     = self::defaults();
 		$settings['cdn_enabled']      = ( isset( $input['cdn_enabled'] ) && '1' === (string) $input['cdn_enabled'] ) ? 1 : 0;
-		$settings['conditional_load'] = empty( $input['conditional_load'] ) ? 0 : 1;
-		$settings['precision_subset'] = empty( $input['precision_subset'] ) ? 0 : 1;
-		$settings['follow_wpcy_region'] = empty( $input['follow_wpcy_region'] ) ? 0 : 1;
+		$settings['conditional_load']    = empty( $input['conditional_load'] ) ? 0 : 1;
+		$settings['precision_subset']    = empty( $input['precision_subset'] ) ? 0 : 1;
+		$settings['follow_wpcy_region']  = empty( $input['follow_wpcy_region'] ) ? 0 : 1;
+		$settings['google_fonts_accel']  = array_key_exists( 'google_fonts_accel', $input ) ? ( empty( $input['google_fonts_accel'] ) ? 0 : 1 ) : 1;
+		$settings['google_fonts_mirror'] = self::clean_google_fonts_mirror( isset( $input['google_fonts_mirror'] ) ? $input['google_fonts_mirror'] : 'admincdn' );
+		$settings['google_fonts_scope']  = self::clean_google_fonts_scope( isset( $input['google_fonts_scope'] ) ? $input['google_fonts_scope'] : 'both' );
 		$settings['region']           = WPFonts_Link::region( isset( $input['region'] ) ? $input['region'] : 'cn' );
 		$settings['custom_cdn_host']  = WPFonts_Link::clean_custom_host( isset( $input['custom_cdn_host'] ) ? $input['custom_cdn_host'] : '' );
 		$settings['subset']           = WPFonts_Link::subset( isset( $input['subset'] ) ? $input['subset'] : 'zh-common' );

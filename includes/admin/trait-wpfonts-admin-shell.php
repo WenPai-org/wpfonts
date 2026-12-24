@@ -205,7 +205,6 @@ trait WPFonts_Admin_Shell_Trait {
 	 * @return void
 	 */
 	private static function render_overview( array $settings, $state ) {
-		unset( $settings );
 		Wenpai_Admin_Shell::page_head(
 			__( '概览', 'wpfonts' ),
 			__( '系统字体开箱即用；需要文风字体时，开启文风云或安装字体包。', 'wpfonts' )
@@ -215,6 +214,7 @@ trait WPFonts_Admin_Shell_Trait {
 		echo '<section class="card" id="wpfonts-overview-status">';
 		echo '<h2 class="card-title">' . esc_html__( '运行状态', 'wpfonts' ) . '</h2>';
 		self::status_row( 'ok', 'info', __( '系统字体', 'wpfonts' ), __( '使用设备自带字体，前台不加载远程字体。', 'wpfonts' ), 'ok', __( '可用', 'wpfonts' ) );
+		self::render_google_fonts_overview_row( $settings );
 		self::status_row(
 			self::cdn_tile( $state ),
 			'cloud',
@@ -286,6 +286,7 @@ trait WPFonts_Admin_Shell_Trait {
 
 		self::render_system_fonts( $settings );
 		self::render_cjk_fields( $settings );
+		self::render_google_fonts_fields( $settings, $mode );
 
 		ob_start();
 		self::cdn_switch( ! empty( $settings['cdn_enabled'] ) );

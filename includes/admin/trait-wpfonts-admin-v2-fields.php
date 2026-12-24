@@ -12,6 +12,92 @@ if ( ! defined( 'ABSPATH' ) ) {
 trait WPFonts_Admin_V2_Fields_Trait {
 
 	/**
+	 * Overview status row for Google Fonts domestic mirror acceleration.
+	 *
+	 * @since 1.3.0
+	 *
+	 * @param array $settings Public settings.
+	 * @return void
+	 */
+	private static function render_google_fonts_overview_row( array $settings ) {
+		$has_gf  = class_exists( 'WPFonts_Google_Fonts', false );
+		$offline = $has_gf ? WPFonts_Google_Fonts::is_offline() : ( defined( 'WENPAI_OFFLINE_MODE' ) && WENPAI_OFFLINE_MODE );
+		$enabled = $has_gf ? WPFonts_Google_Fonts::is_enabled( $settings ) : ( ! $offline && ! empty( $settings['google_fonts_accel'] ) );
+		if ( $offline ) {
+			self::status_row( 'warn', 'flash', __( 'Google Fonts 加速', 'wpfonts' ), __( '离线模式或服务治理已暂停 Google Fonts 镜像替换。', 'wpfonts' ), 'warn', __( '已暂停', 'wpfonts' ) );
+			return;
+		}
+		if ( ! $enabled ) {
+			self::status_row( '', 'flash', __( 'Google Fonts 加速', 'wpfonts' ), __( '未开启。开启后将自动替换主题与插件中的 Google Fonts 链接。', 'wpfonts' ), 'mute', __( '未开启', 'wpfonts' ) );
+			return;
+		}
+		$host   = $has_gf ? WPFonts_Google_Fonts::mirror_host( isset( $settings['google_fonts_mirror'] ) ? $settings['google_fonts_mirror'] : 'admincdn' ) : 'googlefonts.admincdn.com';
+		$sc_lbl = $has_gf ? WPFonts_Google_Fonts::scope_label( isset( $settings['google_fonts_scope'] ) ? $settings['google_fonts_scope'] : 'both' ) : __( '前后台均加速', 'wpfonts' );
+		/* translators: 1: mirror host, 2: scope label. */
+		$desc = sprintf( __( '已自动替换主题与插件中的 Google Fonts 链接（%1$s · %2$s）。', 'wpfonts' ), $host, $sc_lbl );
+		self::status_row( 'ok', 'flash', __( 'Google Fonts 加速', 'wpfonts' ), $desc, 'ok', __( '已开启', 'wpfonts' ) );
+	}
+
+	/**
+	 * Progressive Google Fonts mirror acceleration fields inside the Settings card.
+	 *
+	 * @since 1.3.0
+	 *
+	 * @param array  $settings Public settings.
+	 * @param string $mode     simple|advanced.
+	 * @return void
+	 */
+	private static function render_google_fonts_fields( array $settings, $mode ) {
+		$on = ! array_key_exists( 'google_fonts_accel', $settings ) || ! empty( $settings['google_fonts_accel'] );
+		ob_start();
+		self::toggle_switch( 'wpfonts-gf-accel', 'wpfonts_settings[google_fonts_accel]', $on, 'wpfonts-gf-accel-t', 'wpfonts-gf-accel-d' );
+		$row_html = Wenpai_Admin_UI::row_html(
+			array(
+				'icon'         => 'flash',
+				'state'        => 'accent',
+				'title'        => __( 'Google Fonts 国内加速', 'wpfonts' ),
+				'title_id'     => 'wpfonts-gf-accel-t',
+				'desc'         => __( '默认开启。自动替换主题与插件中的 Google Fonts 链接为国内镜像节点，无需修改主题代码。', 'wpfonts' ),
+				'desc_id'      => 'wpfonts-gf-accel-d',
+				'control_html' => (string) ob_get_clean(),
+			)
+		);
+		echo $row_html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped inside Wenpai_Admin_UI::row_html().
+		self::render_gf_schema_or_select( 'google_fonts_mirror', __( 'Google Fonts 加速节点', 'wpfonts' ), $settings );
+		if ( 'advanced' === $mode ) {
+			self::render_gf_schema_or_select( 'google_fonts_scope', __( 'Google Fonts 生效范围', 'wpfonts' ), $settings );
+		}
+	}
+
+	/**
+	 * Render a Google Fonts dependent select field via kit schema or fallback markup.
+	 *
+	 * @since 1.3.0
+	 *
+	 * @param string $id       Schema field id.
+	 * @param string $label    Field label.
+	 * @param array  $settings Public settings.
+	 * @return void
+	 */
+	private static function render_gf_schema_or_select( $id, $label, array $settings ) {
+		$html = self::schema_field_html( $id );
+		if ( '' !== $html ) {
+			echo $html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped by Wenpai_Admin_Settings::field_html().
+			return;
+		}
+		$has_gf  = class_exists( 'WPFonts_Google_Fonts', false );
+		$choices = ( 'google_fonts_mirror' === $id )
+			? ( $has_gf ? WPFonts_Google_Fonts::mirror_choices() : array( 'admincdn' => 'googlefonts.admincdn.com' ) )
+			: ( $has_gf ? WPFonts_Google_Fonts::scope_choices() : array( 'both' => __( '前后台均加速', 'wpfonts' ) ) );
+		$current = isset( $settings[ $id ] ) ? (string) $settings[ $id ] : '';
+		echo '<div class="field" data-wenpai-depends-on="wpfonts_settings[google_fonts_accel]" data-wenpai-depends-value="1"><label class="field-label" for="wpfonts-' . esc_attr( $id ) . '">' . esc_html( $label ) . '</label><div class="field-ctl"><select id="wpfonts-' . esc_attr( $id ) . '" name="wpfonts_settings[' . esc_attr( $id ) . ']">';
+		foreach ( $choices as $val => $text ) {
+			echo '<option value="' . esc_attr( $val ) . '"' . selected( $current, $val, false ) . '>' . esc_html( $text ) . '</option>';
+		}
+		echo '</select></div></div>';
+	}
+
+	/**
 	 * Lightweight browser-side latency probe toolbar rendered inside the `region` field.
 	 *
 	 * Only probes enabled built-in WindFonts CDN lines; never touches `custom_cdn_host`.

@@ -68,6 +68,23 @@ class WPFonts_Schema {
 	public static function fields() {
 		$cdn    = array( 'field' => 'cdn_enabled', 'value' => '1' );
 		$subset = array( 'field' => 'precision_subset', 'value' => '1' );
+		$gfonts = array( 'field' => 'google_fonts_accel', 'value' => '1' );
+
+		$gf_mirrors = class_exists( 'WPFonts_Google_Fonts', false )
+			? WPFonts_Google_Fonts::mirror_choices()
+			: array(
+				'admincdn'      => __( 'googlefonts.admincdn.com（推荐 · 文风加速节点）', 'wpfonts' ),
+				'wenpai'        => 'googlefonts.wenpai.com.cn',
+				'feibisi'       => 'googlefonts.feibisi.com.cn',
+				'googleapis_cn' => 'fonts.googleapis.cn',
+			);
+		$gf_scopes  = class_exists( 'WPFonts_Google_Fonts', false )
+			? WPFonts_Google_Fonts::scope_choices()
+			: array(
+				'both'     => __( '前后台均加速', 'wpfonts' ),
+				'frontend' => __( '仅前台', 'wpfonts' ),
+				'admin'    => __( '仅后台', 'wpfonts' ),
+			);
 
 		$cjk_choices = static function () {
 			$out  = array();
@@ -107,7 +124,30 @@ class WPFonts_Schema {
 
 		return array_merge(
 			array(
-				'cdn_enabled' => array(
+				'google_fonts_accel'  => array(
+					'type'    => 'toggle',
+					'default' => 1,
+					'label'   => __( 'Google Fonts 国内加速', 'wpfonts' ),
+					'desc'    => __( '默认开启。自动替换主题与插件中的 Google Fonts 链接为国内镜像节点，无需修改主题代码。', 'wpfonts' ),
+				),
+				'google_fonts_mirror' => array(
+					'type'       => 'select',
+					'default'    => 'admincdn',
+					'label'      => __( 'Google Fonts 加速节点', 'wpfonts' ),
+					'desc'       => __( '自动同步替换 fonts.googleapis.com 与 fonts.gstatic.com。默认使用文风加速节点。', 'wpfonts' ),
+					'choices'    => $gf_mirrors,
+					'depends_on' => $gfonts,
+				),
+				'google_fonts_scope'  => array(
+					'type'       => 'select',
+					'default'    => 'both',
+					'mode'       => 'advanced',
+					'label'      => __( 'Google Fonts 生效范围', 'wpfonts' ),
+					'desc'       => __( '可按需限定在前台、后台或前后台同时替换，默认前后台均加速。', 'wpfonts' ),
+					'choices'    => $gf_scopes,
+					'depends_on' => $gfonts,
+				),
+				'cdn_enabled'         => array(
 					'type'    => 'toggle',
 					'default' => 0,
 					'label'   => __( '开启文风云', 'wpfonts' ),

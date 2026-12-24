@@ -47,6 +47,8 @@ require_once WPFONTS_DIR_PATH . 'includes/class-wpfonts-multisite-store.php';
 require_once WPFONTS_DIR_PATH . 'includes/class-wpfonts-telemetry.php';
 require_once WPFONTS_DIR_PATH . 'includes/demo/class-wpfonts-demo-catalog.php';
 require_once WPFONTS_DIR_PATH . 'includes/demo/class-wpfonts-demo-fixtures.php';
+require_once WPFONTS_DIR_PATH . 'includes/class-wpfonts-google-fonts.php';
+WPFonts_Google_Fonts::init();
 require_once WPFONTS_DIR_PATH . 'includes/class-wpfonts-usage.php';
 require_once WPFONTS_DIR_PATH . 'includes/class-wpfonts-catalog.php';
 require_once WPFONTS_DIR_PATH . 'includes/class-wpfonts-packages.php';

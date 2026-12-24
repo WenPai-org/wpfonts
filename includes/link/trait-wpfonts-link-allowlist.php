@@ -274,13 +274,13 @@ trait WPFonts_Link_Allowlist_Trait {
 			'family'           => isset( $prev['family'] ) ? self::token( $prev['family'], 80 ) : '',
 			'key_status'       => $status,
 			'key_checked'      => isset( $prev['key_checked'] ) ? (int) $prev['key_checked'] : 0,
-			'conditional_load' => array_key_exists( 'conditional_load', $input )
+			'conditional_load'    => array_key_exists( 'conditional_load', $input )
 				? ( ( '1' === (string) $input['conditional_load'] || true === $input['conditional_load'] ) ? 1 : 0 )
 				: ( empty( $prev['conditional_load'] ) ? 0 : 1 ),
-			'precision_subset' => array_key_exists( 'precision_subset', $input )
+			'precision_subset'    => array_key_exists( 'precision_subset', $input )
 				? ( ( '1' === (string) $input['precision_subset'] || true === $input['precision_subset'] ) ? 1 : 0 )
 				: ( empty( $prev['precision_subset'] ) ? 0 : 1 ),
-			'follow_wpcy_region' => (
+			'follow_wpcy_region'  => (
 				array_key_exists( 'follow_wpcy_region', $input )
 				&& class_exists( 'Wenpai_Admin_UI', false )
 				&& method_exists( 'Wenpai_Admin_UI', 'is_required_plugin_active' )
@@ -288,6 +288,23 @@ trait WPFonts_Link_Allowlist_Trait {
 			)
 				? ( ( '1' === (string) $input['follow_wpcy_region'] || true === $input['follow_wpcy_region'] ) ? 1 : 0 )
 				: ( empty( $prev['follow_wpcy_region'] ) ? 0 : 1 ),
+			'google_fonts_accel'  => array_key_exists( 'google_fonts_accel', $input )
+				? ( ( '1' === (string) $input['google_fonts_accel'] || true === $input['google_fonts_accel'] ) ? 1 : 0 )
+				: ( array_key_exists( 'google_fonts_accel', $prev ) ? ( empty( $prev['google_fonts_accel'] ) ? 0 : 1 ) : 1 ),
+			'google_fonts_mirror' => self::clean_gf_option(
+				array_key_exists( 'google_fonts_mirror', $input )
+					? $input['google_fonts_mirror']
+					: ( isset( $prev['google_fonts_mirror'] ) ? $prev['google_fonts_mirror'] : 'admincdn' ),
+				array( 'admincdn', 'wenpai', 'feibisi', 'googleapis_cn' ),
+				'admincdn'
+			),
+			'google_fonts_scope'  => self::clean_gf_option(
+				$advanced && array_key_exists( 'google_fonts_scope', $input )
+					? $input['google_fonts_scope']
+					: ( isset( $prev['google_fonts_scope'] ) ? $prev['google_fonts_scope'] : 'both' ),
+				array( 'both', 'frontend', 'admin' ),
+				'both'
+			),
 		);
 		if ( $advanced ) {
 			$next['project_slug'] = self::token( isset( $input['project_slug'] ) ? $input['project_slug'] : '', 64 );
@@ -296,5 +313,20 @@ trait WPFonts_Link_Allowlist_Trait {
 			$next['family'] = self::token( $input['family'], 80 );
 		}
 		return $next;
+	}
+
+	/**
+	 * Normalize a Google Fonts enum option without requiring other classes to be loaded.
+	 *
+	 * @since 1.3.0
+	 *
+	 * @param mixed    $raw      Candidate value.
+	 * @param string[] $allowed  Allowed enum values.
+	 * @param string   $fallback Default fallback value.
+	 * @return string
+	 */
+	private static function clean_gf_option( $raw, array $allowed, $fallback ) {
+		$val = strtolower( trim( (string) $raw ) );
+		return in_array( $val, $allowed, true ) ? $val : $fallback;
 	}
 }

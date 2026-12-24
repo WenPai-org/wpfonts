@@ -79,6 +79,7 @@ require $root . '/lib/wenpai-admin-ui/php/load.php';
 require $root . '/includes/class-wpfonts-link.php';
 require $root . '/includes/class-wpfonts-health.php';
 require $root . '/includes/class-wpfonts-settings.php';
+require $root . '/includes/class-wpfonts-google-fonts.php';
 require $root . '/includes/class-wpfonts-usage.php';
 require $root . '/includes/class-wpfonts-catalog.php';
 require $root . '/includes/class-wpfonts-packages.php';

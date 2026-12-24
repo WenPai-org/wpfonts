@@ -131,6 +131,7 @@ function get_option( $name, $default = false ) {
 
 require dirname( __DIR__ ) . '/includes/class-wpfonts-link.php';
 require dirname( __DIR__ ) . '/includes/class-wpfonts-settings.php';
+require dirname( __DIR__ ) . '/includes/class-wpfonts-google-fonts.php';
 require dirname( __DIR__ ) . '/includes/class-wpfonts-packages.php';
 require dirname( __DIR__ ) . '/includes/class-wpfonts-admin.php';
 
@@ -145,17 +146,29 @@ $assert( isset( $GLOBALS['wpfonts_filters']['wpcy_service_status'] ), 'wpcy_serv
 $assert( isset( $GLOBALS['wpfonts_filters']['wenpai_site_diagnostics'] ), 'wenpai_site_diagnostics filter was not registered' );
 $assert( isset( $GLOBALS['wpfonts_filters']['wenpai_admin_ui_site_diagnostics'] ), 'wenpai_admin_ui_site_diagnostics filter was not registered' );
 
-// 1. Default state: CDN off, 0 local packages.
+// 1. Default state: CDN off, 0 local packages, Google Fonts accel on by default.
 $status_default = apply_filters( 'wpcy_service_status', array( 'compliance' => array( 'state' => 'ok' ) ), array() );
 $assert( isset( $status_default['compliance'] ), 'existing status entries were clobbered' );
 $assert( isset( $status_default['windfonts'] ), 'windfonts status entry missing' );
 $assert( isset( $status_default['wpfonts'] ), 'wpfonts status alias entry missing' );
 $assert( $status_default['wpfonts'] === $status_default['windfonts'], 'wpfonts and windfonts service status entries drifted' );
-$assert( '系统字体' === $status_default['windfonts']['pill'], 'default pill mismatch' );
+$assert( '已接管' === $status_default['windfonts']['pill'], 'default pill mismatch when Google Fonts accel is on' );
 $assert( 'ok' === $status_default['windfonts']['state'], 'default state mismatch' );
+$assert( false !== strpos( $status_default['windfonts']['summary'], 'Google Fonts 加速已开启' ), 'default summary missing Google Fonts accel status' );
+$assert( false !== strpos( $status_default['windfonts']['summary'], 'googlefonts.admincdn.com' ), 'default summary missing admincdn mirror host' );
 $assert( false !== strpos( $status_default['windfonts']['summary'], 'cn.windfonts.com' ), 'default summary missing node' );
 $assert( false !== strpos( $status_default['windfonts']['summary'], '0 款' ), 'default summary missing 0 count' );
 $assert( 'https://example.test/wp-admin/options-general.php?page=wpfonts' === $status_default['windfonts']['action_url'], 'action_url mismatch' );
+
+// 1b. Explicitly disabling Google Fonts accel falls back to pure system-font pill.
+$GLOBALS['wpfonts_options']['wpfonts_settings'] = array(
+	'cdn_enabled'        => 0,
+	'google_fonts_accel' => 0,
+);
+$status_no_gf = apply_filters( 'wpcy_service_status', array(), array() );
+$assert( '系统字体' === $status_no_gf['windfonts']['pill'], 'pill should fall back to 系统字体 when Google Fonts accel is off' );
+$assert( false === strpos( $status_no_gf['windfonts']['summary'], 'Google Fonts 加速已开启' ), 'summary must omit Google Fonts accel when disabled' );
+$GLOBALS['wpfonts_options'] = array();
 
 // 2. CDN on, HK node, 2 confirmed cloud faces + 1 enabled package = 3 active fonts.
 $GLOBALS['wpfonts_options']['wpfonts_settings'] = array(
@@ -221,7 +234,7 @@ $assert( '文派字库' === $diag_default['wpfonts']['label'], 'diagnostics defa
 $assert( 'WPFonts' === $diag_default['wpfonts']['plugin_name'], 'diagnostics default plugin_name mismatch' );
 $assert( WPFONTS_VERSION === $diag_default['wpfonts']['version'], 'diagnostics version mismatch' );
 $assert( 'info' === $diag_default['wpfonts']['status'], 'default diagnostics status should be info' );
-$assert( is_array( $diag_default['wpfonts']['items'] ) && count( $diag_default['wpfonts']['items'] ) === 5, 'diagnostics should return 5 structured items' );
+$assert( is_array( $diag_default['wpfonts']['items'] ) && count( $diag_default['wpfonts']['items'] ) === 6, 'diagnostics should return 6 structured items' );
 
 $diag_alias = apply_filters( 'wenpai_admin_ui_site_diagnostics', array() );
 $assert( isset( $diag_alias['wpfonts'] ) && $diag_alias['wpfonts']['version'] === WPFONTS_VERSION, 'wenpai_admin_ui_site_diagnostics alias failed' );

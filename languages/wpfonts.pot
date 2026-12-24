@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-22T06:34:10+00:00\n"
+"POT-Creation-Date: 2026-12-24T06:06:49+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: wpfonts\n"
@@ -19,7 +19,7 @@ msgstr ""
 #: includes/admin/trait-wpfonts-admin-hooks.php:31
 #: includes/admin/trait-wpfonts-admin-notices-cjk.php:52
 #: includes/admin/trait-wpfonts-admin-shell.php:116
-#: includes/admin/trait-wpfonts-admin-suite-diagnostics.php:240
+#: includes/admin/trait-wpfonts-admin-suite-diagnostics.php:269
 #: includes/class-wpfonts-editor.php:65
 msgid "文派字库"
 msgstr ""
@@ -46,127 +46,130 @@ msgstr ""
 
 #: includes/admin/trait-wpfonts-admin-catalog-fields.php:27
 #: includes/admin/trait-wpfonts-admin-preview-status.php:462
-#: includes/admin/trait-wpfonts-admin-v2-fields.php:209
+#: includes/admin/trait-wpfonts-admin-v2-fields.php:38
+#: includes/admin/trait-wpfonts-admin-v2-fields.php:295
 #: includes/settings/trait-wpfonts-schema-strings.php:21
 msgid "已开启"
 msgstr ""
 
 #: includes/admin/trait-wpfonts-admin-catalog-fields.php:28
 #: includes/admin/trait-wpfonts-admin-preview-status.php:442
-#: includes/admin/trait-wpfonts-admin-v2-fields.php:210
+#: includes/admin/trait-wpfonts-admin-suite-diagnostics.php:156
+#: includes/admin/trait-wpfonts-admin-v2-fields.php:31
+#: includes/admin/trait-wpfonts-admin-v2-fields.php:296
 #: includes/settings/trait-wpfonts-schema-strings.php:22
 msgid "未开启"
 msgstr ""
 
 #: includes/admin/trait-wpfonts-admin-catalog-fields.php:56
-#: includes/admin/trait-wpfonts-admin-suite-diagnostics.php:182
-#: includes/class-wpfonts-schema.php:150
+#: includes/admin/trait-wpfonts-admin-suite-diagnostics.php:211
+#: includes/class-wpfonts-schema.php:190
 msgid "中国大陆"
 msgstr ""
 
 #: includes/admin/trait-wpfonts-admin-catalog-fields.php:57
-#: includes/admin/trait-wpfonts-admin-suite-diagnostics.php:183
-#: includes/class-wpfonts-schema.php:151
+#: includes/admin/trait-wpfonts-admin-suite-diagnostics.php:212
+#: includes/class-wpfonts-schema.php:191
 msgid "中国香港"
 msgstr ""
 
 #: includes/admin/trait-wpfonts-admin-catalog-fields.php:57
-#: includes/class-wpfonts-schema.php:151
+#: includes/class-wpfonts-schema.php:191
 msgid "hk.windfonts.com · 免 Key 兼容"
 msgstr ""
 
 #: includes/admin/trait-wpfonts-admin-catalog-fields.php:58
-#: includes/admin/trait-wpfonts-admin-suite-diagnostics.php:184
-#: includes/class-wpfonts-schema.php:152
+#: includes/admin/trait-wpfonts-admin-suite-diagnostics.php:213
+#: includes/class-wpfonts-schema.php:192
 msgid "国际"
 msgstr ""
 
 #: includes/admin/trait-wpfonts-admin-catalog-fields.php:59
-#: includes/admin/trait-wpfonts-admin-suite-diagnostics.php:185
-#: includes/class-wpfonts-schema.php:153
+#: includes/admin/trait-wpfonts-admin-suite-diagnostics.php:214
+#: includes/class-wpfonts-schema.php:193
 msgid "日本"
 msgstr ""
 
 #: includes/admin/trait-wpfonts-admin-catalog-fields.php:60
-#: includes/admin/trait-wpfonts-admin-suite-diagnostics.php:186
-#: includes/class-wpfonts-schema.php:154
+#: includes/admin/trait-wpfonts-admin-suite-diagnostics.php:215
+#: includes/class-wpfonts-schema.php:194
 msgid "智能全球双线"
 msgstr ""
 
 #: includes/admin/trait-wpfonts-admin-catalog-fields.php:60
-#: includes/class-wpfonts-schema.php:154
+#: includes/class-wpfonts-schema.php:194
 msgid "cdn.windfonts.com · 需 DNS 启用"
 msgstr ""
 
 #: includes/admin/trait-wpfonts-admin-catalog-fields.php:61
-#: includes/admin/trait-wpfonts-admin-suite-diagnostics.php:187
-#: includes/class-wpfonts-schema.php:155
+#: includes/admin/trait-wpfonts-admin-suite-diagnostics.php:216
+#: includes/class-wpfonts-schema.php:195
 msgid "商业高速专线"
 msgstr ""
 
 #: includes/admin/trait-wpfonts-admin-catalog-fields.php:61
-#: includes/class-wpfonts-schema.php:155
+#: includes/class-wpfonts-schema.php:195
 msgid "pro.windfonts.com · 商业高速专线"
 msgstr ""
 
 #: includes/admin/trait-wpfonts-admin-catalog-fields.php:65
-#: includes/class-wpfonts-schema.php:147
+#: includes/class-wpfonts-schema.php:187
 msgid "区域"
 msgstr ""
 
 #: includes/admin/trait-wpfonts-admin-catalog-fields.php:66
-#: includes/class-wpfonts-schema.php:148
+#: includes/class-wpfonts-schema.php:188
 msgid "选择文风云字体的加速线路。智能全球双线（cdn.windfonts.com）与商业高速专线需对应公网 DNS 启用后生效。"
 msgstr ""
 
 #: includes/admin/trait-wpfonts-admin-catalog-fields.php:90
 #: includes/admin/trait-wpfonts-admin-preview-status.php:203
-#: includes/class-wpfonts-schema.php:188
+#: includes/class-wpfonts-schema.php:228
 msgid "字符范围"
 msgstr ""
 
 #: includes/admin/trait-wpfonts-admin-catalog-fields.php:101
-#: includes/class-wpfonts-schema.php:189
+#: includes/class-wpfonts-schema.php:229
 msgid "字符范围决定远程字体包的大小，范围越小包越小。"
 msgstr ""
 
 #: includes/admin/trait-wpfonts-admin-catalog-fields.php:113
-#: includes/class-wpfonts-schema.php:191
+#: includes/class-wpfonts-schema.php:231
 msgid "西文"
 msgstr ""
 
 #: includes/admin/trait-wpfonts-admin-catalog-fields.php:114
-#: includes/class-wpfonts-schema.php:191
+#: includes/class-wpfonts-schema.php:231
 msgid "体积最小，主要覆盖拉丁字符。"
 msgstr ""
 
 #: includes/admin/trait-wpfonts-admin-catalog-fields.php:117
-#: includes/class-wpfonts-schema.php:192
+#: includes/class-wpfonts-schema.php:232
 msgid "常用中文（推荐）"
 msgstr ""
 
 #: includes/admin/trait-wpfonts-admin-catalog-fields.php:118
-#: includes/class-wpfonts-schema.php:192
+#: includes/class-wpfonts-schema.php:232
 msgid "日常中文站点够用，体积适中。"
 msgstr ""
 
 #: includes/admin/trait-wpfonts-admin-catalog-fields.php:121
-#: includes/class-wpfonts-schema.php:193
+#: includes/class-wpfonts-schema.php:233
 msgid "较全中文"
 msgstr ""
 
 #: includes/admin/trait-wpfonts-admin-catalog-fields.php:122
-#: includes/class-wpfonts-schema.php:193
+#: includes/class-wpfonts-schema.php:233
 msgid "生僻字更多，体积明显更大。"
 msgstr ""
 
 #: includes/admin/trait-wpfonts-admin-catalog-fields.php:125
-#: includes/class-wpfonts-schema.php:194
+#: includes/class-wpfonts-schema.php:234
 msgid "全量"
 msgstr ""
 
 #: includes/admin/trait-wpfonts-admin-catalog-fields.php:126
-#: includes/class-wpfonts-schema.php:194
+#: includes/class-wpfonts-schema.php:234
 msgid "最大包，仅在确实需要时使用。"
 msgstr ""
 
@@ -207,7 +210,7 @@ msgid "还没有字体目录。可点「更新字体目录」再试，或先手�
 msgstr ""
 
 #: includes/admin/trait-wpfonts-admin-catalog-fields.php:159
-#: includes/class-wpfonts-schema.php:224
+#: includes/class-wpfonts-schema.php:264
 msgid "文风 API Key"
 msgstr ""
 
@@ -247,18 +250,18 @@ msgstr ""
 
 #: includes/admin/trait-wpfonts-admin-catalog-fields.php:208
 #: includes/admin/trait-wpfonts-admin-preview-status.php:199
-#: includes/class-wpfonts-schema.php:180
+#: includes/class-wpfonts-schema.php:220
 msgid "字体名"
 msgstr ""
 
 #: includes/admin/trait-wpfonts-admin-catalog-fields.php:211
-#: includes/class-wpfonts-schema.php:181
+#: includes/class-wpfonts-schema.php:221
 msgid "也可直接填写，例如 wenfeng-ibmps。填了项目名后，公开地址可以不填字体名。"
 msgstr ""
 
 #: includes/admin/trait-wpfonts-admin-catalog-fields.php:245
 #: includes/admin/trait-wpfonts-admin-preview-status.php:194
-#: includes/class-wpfonts-schema.php:172
+#: includes/class-wpfonts-schema.php:212
 msgid "选用字体"
 msgstr ""
 
@@ -307,8 +310,8 @@ msgid "永和九年"
 msgstr ""
 
 #: includes/admin/trait-wpfonts-admin-hooks.php:30
-#: includes/admin/trait-wpfonts-admin-suite-diagnostics.php:238
-#: includes/admin/trait-wpfonts-admin-suite-diagnostics.php:264
+#: includes/admin/trait-wpfonts-admin-suite-diagnostics.php:267
+#: includes/admin/trait-wpfonts-admin-suite-diagnostics.php:293
 msgid "字库"
 msgstr ""
 
@@ -317,71 +320,89 @@ msgstr ""
 msgid "自定义域名"
 msgstr ""
 
-#: includes/admin/trait-wpfonts-admin-hooks.php:74
+#: includes/admin/trait-wpfonts-admin-hooks.php:79
+msgid "Google Fonts 加速已开启"
+msgstr ""
+
+#: includes/admin/trait-wpfonts-admin-hooks.php:82
 msgid "文风云已开启"
 msgstr ""
 
 #. translators: 1: selected CDN node label, 2: total enabled webfont count.
-#: includes/admin/trait-wpfonts-admin-hooks.php:78
+#: includes/admin/trait-wpfonts-admin-hooks.php:86
 #, php-format
 msgid "文风云已开启 · 节点 %1$s · 已启用字体 %2$d 款"
 msgstr ""
 
-#: includes/admin/trait-wpfonts-admin-hooks.php:83
+#: includes/admin/trait-wpfonts-admin-hooks.php:91
 msgid "待选字体"
 msgstr ""
 
 #. translators: 1: selected CDN node label, 2: total enabled webfont count.
-#: includes/admin/trait-wpfonts-admin-hooks.php:87
+#: includes/admin/trait-wpfonts-admin-hooks.php:95
 #, php-format
 msgid "文风云已开启 · 节点 %1$s · 已启用字体 %2$d 款（待选择云端字体）"
 msgstr ""
 
-#: includes/admin/trait-wpfonts-admin-hooks.php:92
+#: includes/admin/trait-wpfonts-admin-hooks.php:100
 #: includes/admin/trait-wpfonts-admin-notices-cjk.php:38
 #: includes/admin/trait-wpfonts-admin-notices-cjk.php:387
 #: includes/admin/trait-wpfonts-admin-packages-actions.php:36
-#: includes/class-wpfonts-schema.php:89
+#: includes/class-wpfonts-schema.php:106
 msgid "文风字体包"
 msgstr ""
 
 #. translators: 1: selected CDN node label, 2: enabled local font package count.
-#: includes/admin/trait-wpfonts-admin-hooks.php:96
+#: includes/admin/trait-wpfonts-admin-hooks.php:104
 #, php-format
 msgid "文风云未开启（所选节点 %1$s） · 已启用字体 %2$d 款"
 msgstr ""
 
-#: includes/admin/trait-wpfonts-admin-hooks.php:101
+#: includes/admin/trait-wpfonts-admin-hooks.php:109
+#: includes/admin/trait-wpfonts-admin-suite-diagnostics.php:180
+#: includes/admin/trait-wpfonts-admin-v2-fields.php:27
+#: includes/admin/trait-wpfonts-admin-v2-fields.php:31
+#: includes/admin/trait-wpfonts-admin-v2-fields.php:38
+msgid "Google Fonts 加速"
+msgstr ""
+
+#. translators: 1: Google Fonts mirror host, 2: selected CDN node label.
+#: includes/admin/trait-wpfonts-admin-hooks.php:113
+#, php-format
+msgid "Google Fonts 加速已开启（%1$s） · 文风云未开启（所选节点 %2$s） · 已启用字体 0 款（系统字体）"
+msgstr ""
+
+#: includes/admin/trait-wpfonts-admin-hooks.php:118
 #: includes/admin/trait-wpfonts-admin-notices-cjk.php:30
 #: includes/admin/trait-wpfonts-admin-notices-cjk.php:274
-#: includes/admin/trait-wpfonts-admin-shell.php:217
+#: includes/admin/trait-wpfonts-admin-shell.php:216
 #: includes/admin/trait-wpfonts-admin-suite-diagnostics.php:93
 msgid "系统字体"
 msgstr ""
 
 #. translators: %s: selected CDN node label.
-#: includes/admin/trait-wpfonts-admin-hooks.php:105
+#: includes/admin/trait-wpfonts-admin-hooks.php:122
 #, php-format
 msgid "文风云未开启（所选节点 %s） · 已启用字体 0 款（系统字体）"
 msgstr ""
 
-#: includes/admin/trait-wpfonts-admin-hooks.php:114
+#: includes/admin/trait-wpfonts-admin-hooks.php:131
 #: includes/admin/trait-wpfonts-admin-shell.php:129
 #: includes/admin/trait-wpfonts-admin-shell.php:259
 msgid "设置"
 msgstr ""
 
-#: includes/admin/trait-wpfonts-admin-hooks.php:284
+#: includes/admin/trait-wpfonts-admin-hooks.php:301
 msgid "已保存。"
 msgstr ""
 
-#: includes/admin/trait-wpfonts-admin-hooks.php:294
+#: includes/admin/trait-wpfonts-admin-hooks.php:311
 #: includes/admin/trait-wpfonts-admin-packages-actions.php:260
 #: includes/admin/trait-wpfonts-admin-packages-actions.php:295
 #: includes/admin/trait-wpfonts-admin-packages-actions.php:320
 #: includes/admin/trait-wpfonts-admin-packages-actions.php:351
 #: includes/admin/trait-wpfonts-admin-packages-actions.php:381
-#: includes/admin/trait-wpfonts-admin-v2-fields.php:238
+#: includes/admin/trait-wpfonts-admin-v2-fields.php:324
 msgid "你没有权限做这件事。"
 msgstr ""
 
@@ -417,7 +438,7 @@ msgstr ""
 #: includes/admin/trait-wpfonts-admin-notices-cjk.php:37
 #: includes/admin/trait-wpfonts-admin-notices-cjk.php:388
 #: includes/class-wpfonts-editor.php:68
-#: includes/class-wpfonts-schema.php:90
+#: includes/class-wpfonts-schema.php:107
 #: includes/library/trait-wpfonts-library-collections.php:133
 msgid "文风云"
 msgstr ""
@@ -540,31 +561,31 @@ msgid "打开工具页再检查一次"
 msgstr ""
 
 #: includes/admin/trait-wpfonts-admin-notices-cjk.php:268
-#: includes/class-wpfonts-schema.php:95
-#: wpfonts.php:119
+#: includes/class-wpfonts-schema.php:112
+#: wpfonts.php:121
 msgid "系统 · 中文"
 msgstr ""
 
 #: includes/admin/trait-wpfonts-admin-notices-cjk.php:269
-#: includes/class-wpfonts-schema.php:96
-#: wpfonts.php:125
+#: includes/class-wpfonts-schema.php:113
+#: wpfonts.php:127
 msgid "系统 · 英文"
 msgstr ""
 
 #: includes/admin/trait-wpfonts-admin-notices-cjk.php:270
-#: includes/class-wpfonts-schema.php:97
-#: wpfonts.php:131
+#: includes/class-wpfonts-schema.php:114
+#: wpfonts.php:133
 msgid "系统 · 日文"
 msgstr ""
 
 #: includes/admin/trait-wpfonts-admin-notices-cjk.php:271
-#: includes/class-wpfonts-schema.php:98
-#: wpfonts.php:137
+#: includes/class-wpfonts-schema.php:115
+#: wpfonts.php:139
 msgid "系统 · 韩文"
 msgstr ""
 
 #: includes/admin/trait-wpfonts-admin-notices-cjk.php:276
-#: includes/class-wpfonts-schema.php:104
+#: includes/class-wpfonts-schema.php:121
 msgid "默认都开启。取消勾选后，这一组不再出现在字体库。"
 msgstr ""
 
@@ -591,7 +612,7 @@ msgstr ""
 
 #: includes/admin/trait-wpfonts-admin-notices-cjk.php:322
 #: includes/admin/trait-wpfonts-admin-notices-cjk.php:358
-#: includes/class-wpfonts-schema.php:122
+#: includes/class-wpfonts-schema.php:162
 msgid "中文回退"
 msgstr ""
 
@@ -606,12 +627,12 @@ msgid "未指定"
 msgstr ""
 
 #: includes/admin/trait-wpfonts-admin-notices-cjk.php:341
-#: includes/class-wpfonts-schema.php:123
+#: includes/class-wpfonts-schema.php:163
 msgid "从已启用的文风字体包，或已确认的文风云里选。留空则这一项不单独指定。"
 msgstr ""
 
 #: includes/admin/trait-wpfonts-admin-notices-cjk.php:344
-#: includes/class-wpfonts-schema.php:130
+#: includes/class-wpfonts-schema.php:170
 msgid "正文"
 msgstr ""
 
@@ -621,7 +642,7 @@ msgid "与中文回退相同"
 msgstr ""
 
 #: includes/admin/trait-wpfonts-admin-notices-cjk.php:351
-#: includes/class-wpfonts-schema.php:137
+#: includes/class-wpfonts-schema.php:177
 msgid "标题"
 msgstr ""
 
@@ -816,12 +837,12 @@ msgid "项目与白名单"
 msgstr ""
 
 #: includes/admin/trait-wpfonts-admin-preview-status.php:170
-#: includes/class-wpfonts-schema.php:229
+#: includes/class-wpfonts-schema.php:269
 msgid "项目名"
 msgstr ""
 
 #: includes/admin/trait-wpfonts-admin-preview-status.php:173
-#: includes/class-wpfonts-schema.php:230
+#: includes/class-wpfonts-schema.php:270
 msgid "选填。填写后前台改用项目样式。域名白名单在文风控制台配置，不在本插件里改。"
 msgstr ""
 
@@ -982,7 +1003,7 @@ msgid "这一页暂时打不开。请重新安装插件后再试。"
 msgstr ""
 
 #: includes/admin/trait-wpfonts-admin-shell.php:123
-#: includes/admin/trait-wpfonts-admin-shell.php:210
+#: includes/admin/trait-wpfonts-admin-shell.php:209
 msgid "概览"
 msgstr ""
 
@@ -999,19 +1020,19 @@ msgstr ""
 msgid "使用文档"
 msgstr ""
 
-#: includes/admin/trait-wpfonts-admin-shell.php:211
+#: includes/admin/trait-wpfonts-admin-shell.php:210
 msgid "系统字体开箱即用；需要文风字体时，开启文风云或安装字体包。"
 msgstr ""
 
-#: includes/admin/trait-wpfonts-admin-shell.php:216
+#: includes/admin/trait-wpfonts-admin-shell.php:215
 msgid "运行状态"
 msgstr ""
 
-#: includes/admin/trait-wpfonts-admin-shell.php:217
+#: includes/admin/trait-wpfonts-admin-shell.php:216
 msgid "使用设备自带字体，前台不加载远程字体。"
 msgstr ""
 
-#: includes/admin/trait-wpfonts-admin-shell.php:217
+#: includes/admin/trait-wpfonts-admin-shell.php:216
 msgid "可用"
 msgstr ""
 
@@ -1067,17 +1088,17 @@ msgstr ""
 msgid "已恢复子集服务连接尝试。"
 msgstr ""
 
-#: includes/admin/trait-wpfonts-admin-shell.php:293
-#: includes/class-wpfonts-schema.php:113
+#: includes/admin/trait-wpfonts-admin-shell.php:294
+#: includes/class-wpfonts-schema.php:153
 msgid "开启文风云"
 msgstr ""
 
-#: includes/admin/trait-wpfonts-admin-shell.php:295
-#: includes/class-wpfonts-schema.php:114
+#: includes/admin/trait-wpfonts-admin-shell.php:296
+#: includes/class-wpfonts-schema.php:154
 msgid "默认关闭。开启并保存后，前台加载文风样式；关闭时只使用系统字体。"
 msgstr ""
 
-#: includes/admin/trait-wpfonts-admin-shell.php:325
+#: includes/admin/trait-wpfonts-admin-shell.php:326
 msgid "保存设置"
 msgstr ""
 
@@ -1167,27 +1188,45 @@ msgstr ""
 msgid "未接入（仅本地存储）"
 msgstr ""
 
-#: includes/admin/trait-wpfonts-admin-suite-diagnostics.php:146
+#: includes/admin/trait-wpfonts-admin-suite-diagnostics.php:145
+#: includes/admin/trait-wpfonts-admin-v2-fields.php:35
+#: includes/admin/trait-wpfonts-admin-v2-fields.php:91
+#: includes/class-wpfonts-google-fonts.php:175
+#: includes/class-wpfonts-schema.php:84
+msgid "前后台均加速"
+msgstr ""
+
+#: includes/admin/trait-wpfonts-admin-suite-diagnostics.php:147
+msgid "离线模式已暂停"
+msgstr ""
+
+#. translators: 1: mirror host, 2: scope label.
+#: includes/admin/trait-wpfonts-admin-suite-diagnostics.php:151
+#, php-format
+msgid "已开启（%1$s · %2$s）"
+msgstr ""
+
+#: includes/admin/trait-wpfonts-admin-suite-diagnostics.php:170
 msgid "字体来源"
 msgstr ""
 
-#: includes/admin/trait-wpfonts-admin-suite-diagnostics.php:151
+#: includes/admin/trait-wpfonts-admin-suite-diagnostics.php:175
 msgid "已启用字体"
 msgstr ""
 
-#: includes/admin/trait-wpfonts-admin-suite-diagnostics.php:156
+#: includes/admin/trait-wpfonts-admin-suite-diagnostics.php:185
 msgid "子集与预加载"
 msgstr ""
 
-#: includes/admin/trait-wpfonts-admin-suite-diagnostics.php:161
+#: includes/admin/trait-wpfonts-admin-suite-diagnostics.php:190
 msgid "对象存储联动"
 msgstr ""
 
-#: includes/admin/trait-wpfonts-admin-suite-diagnostics.php:227
+#: includes/admin/trait-wpfonts-admin-suite-diagnostics.php:256
 msgid "未知"
 msgstr ""
 
-#: includes/admin/trait-wpfonts-admin-suite-diagnostics.php:262
+#: includes/admin/trait-wpfonts-admin-suite-diagnostics.php:291
 msgid "（WPFonts）"
 msgstr ""
 
@@ -1239,111 +1278,149 @@ msgstr ""
 msgid "这里显示前台将加载的样式地址。"
 msgstr ""
 
+#: includes/admin/trait-wpfonts-admin-v2-fields.php:27
+msgid "离线模式或服务治理已暂停 Google Fonts 镜像替换。"
+msgstr ""
+
+#: includes/admin/trait-wpfonts-admin-v2-fields.php:27
+msgid "已暂停"
+msgstr ""
+
+#: includes/admin/trait-wpfonts-admin-v2-fields.php:31
+msgid "未开启。开启后将自动替换主题与插件中的 Google Fonts 链接。"
+msgstr ""
+
+#. translators: 1: mirror host, 2: scope label.
+#: includes/admin/trait-wpfonts-admin-v2-fields.php:37
+#, php-format
+msgid "已自动替换主题与插件中的 Google Fonts 链接（%1$s · %2$s）。"
+msgstr ""
+
+#: includes/admin/trait-wpfonts-admin-v2-fields.php:58
+#: includes/class-wpfonts-schema.php:130
+msgid "Google Fonts 国内加速"
+msgstr ""
+
+#: includes/admin/trait-wpfonts-admin-v2-fields.php:60
+#: includes/class-wpfonts-schema.php:131
+msgid "默认开启。自动替换主题与插件中的 Google Fonts 链接为国内镜像节点，无需修改主题代码。"
+msgstr ""
+
+#: includes/admin/trait-wpfonts-admin-v2-fields.php:66
+#: includes/class-wpfonts-schema.php:136
+msgid "Google Fonts 加速节点"
+msgstr ""
+
+#: includes/admin/trait-wpfonts-admin-v2-fields.php:68
+#: includes/class-wpfonts-schema.php:145
+msgid "Google Fonts 生效范围"
+msgstr ""
+
 #. translators: %s: fastest CDN region label and latency summary.
-#: includes/admin/trait-wpfonts-admin-v2-fields.php:28
+#: includes/admin/trait-wpfonts-admin-v2-fields.php:114
 #, php-format
 msgid "最快：%s"
 msgstr ""
 
 #. translators: %s: fastest CDN region label.
-#: includes/admin/trait-wpfonts-admin-v2-fields.php:30
+#: includes/admin/trait-wpfonts-admin-v2-fields.php:116
 #, php-format
 msgid "选用最快线路（%s）"
 msgstr ""
 
 #. translators: %s: selected CDN region label.
-#: includes/admin/trait-wpfonts-admin-v2-fields.php:32
+#: includes/admin/trait-wpfonts-admin-v2-fields.php:118
 #, php-format
 msgid "已选中 %s，点击底部「保存设置」后生效。"
 msgstr ""
 
-#: includes/admin/trait-wpfonts-admin-v2-fields.php:36
+#: includes/admin/trait-wpfonts-admin-v2-fields.php:122
 msgid "正在测试已启用线路延迟…"
 msgstr ""
 
-#: includes/admin/trait-wpfonts-admin-v2-fields.php:37
+#: includes/admin/trait-wpfonts-admin-v2-fields.php:123
 msgid "暂时无法完成线路测速，请稍后再试。"
 msgstr ""
 
-#: includes/admin/trait-wpfonts-admin-v2-fields.php:42
+#: includes/admin/trait-wpfonts-admin-v2-fields.php:128
 msgid "测试各线路延迟"
 msgstr ""
 
-#: includes/admin/trait-wpfonts-admin-v2-fields.php:43
+#: includes/admin/trait-wpfonts-admin-v2-fields.php:129
 msgid "选用最快线路"
 msgstr ""
 
-#: includes/admin/trait-wpfonts-admin-v2-fields.php:65
-#: includes/class-wpfonts-schema.php:163
+#: includes/admin/trait-wpfonts-admin-v2-fields.php:151
+#: includes/class-wpfonts-schema.php:203
 msgid "企业自定义域名"
 msgstr ""
 
-#: includes/admin/trait-wpfonts-admin-v2-fields.php:68
-#: includes/class-wpfonts-schema.php:165
+#: includes/admin/trait-wpfonts-admin-v2-fields.php:154
+#: includes/class-wpfonts-schema.php:205
 msgid "选填。仅支持已在文风控制台绑定并解析的纯 HTTPS 域名（不含路径或端口），留空则使用上方区域线路。"
 msgstr ""
 
-#: includes/admin/trait-wpfonts-admin-v2-fields.php:90
+#: includes/admin/trait-wpfonts-admin-v2-fields.php:176
 msgid "当前站点为简体中文，切换为思源黑体 CN（wenfeng-syhtcn）可减少约 60% 字体流量"
 msgstr ""
 
-#: includes/admin/trait-wpfonts-admin-v2-fields.php:92
+#: includes/admin/trait-wpfonts-admin-v2-fields.php:178
 msgid "改用思源黑体 CN"
 msgstr ""
 
-#: includes/admin/trait-wpfonts-admin-v2-fields.php:93
+#: includes/admin/trait-wpfonts-admin-v2-fields.php:179
 msgid "忽略"
 msgstr ""
 
-#: includes/admin/trait-wpfonts-admin-v2-fields.php:107
-#: includes/class-wpfonts-schema.php:202
+#: includes/admin/trait-wpfonts-admin-v2-fields.php:193
+#: includes/class-wpfonts-schema.php:242
 msgid "按页面按需加载"
 msgstr ""
 
-#: includes/admin/trait-wpfonts-admin-v2-fields.php:116
-#: includes/class-wpfonts-schema.php:203
+#: includes/admin/trait-wpfonts-admin-v2-fields.php:202
+#: includes/class-wpfonts-schema.php:243
 msgid "仅在页面实际用到对应字族时输出样式表。"
 msgstr ""
 
-#: includes/admin/trait-wpfonts-admin-v2-fields.php:122
-#: includes/class-wpfonts-schema.php:210
+#: includes/admin/trait-wpfonts-admin-v2-fields.php:208
+#: includes/class-wpfonts-schema.php:250
 msgid "标题与导航精准子集"
 msgstr ""
 
-#: includes/admin/trait-wpfonts-admin-v2-fields.php:131
+#: includes/admin/trait-wpfonts-admin-v2-fields.php:217
 msgid "仅对 300 字以内的标题、导航与艺术字启用按需裁剪，超限或异常时自动回退标准静态分片，正文不受影响。"
 msgstr ""
 
-#: includes/admin/trait-wpfonts-admin-v2-fields.php:135
+#: includes/admin/trait-wpfonts-admin-v2-fields.php:221
 msgid "子集服务暂时繁忙，当前已自动回退标准静态分片，前台显示不受影响。"
 msgstr ""
 
-#: includes/admin/trait-wpfonts-admin-v2-fields.php:136
+#: includes/admin/trait-wpfonts-admin-v2-fields.php:222
 msgid "恢复尝试"
 msgstr ""
 
-#: includes/admin/trait-wpfonts-admin-v2-fields.php:162
-#: includes/class-wpfonts-schema.php:218
+#: includes/admin/trait-wpfonts-admin-v2-fields.php:248
+#: includes/class-wpfonts-schema.php:258
 msgid "子集签发密钥"
 msgstr ""
 
-#: includes/admin/trait-wpfonts-admin-v2-fields.php:163
+#: includes/admin/trait-wpfonts-admin-v2-fields.php:249
 msgid "已配置，留空保持不变"
 msgstr ""
 
-#: includes/admin/trait-wpfonts-admin-v2-fields.php:163
+#: includes/admin/trait-wpfonts-admin-v2-fields.php:249
 msgid "粘贴子集签发密钥"
 msgstr ""
 
-#: includes/admin/trait-wpfonts-admin-v2-fields.php:166
+#: includes/admin/trait-wpfonts-admin-v2-fields.php:252
 msgid "已配置，留空保持不变。"
 msgstr ""
 
-#: includes/admin/trait-wpfonts-admin-v2-fields.php:168
+#: includes/admin/trait-wpfonts-admin-v2-fields.php:254
 msgid "清除已保存的密钥"
 msgstr ""
 
-#: includes/admin/trait-wpfonts-admin-v2-fields.php:171
+#: includes/admin/trait-wpfonts-admin-v2-fields.php:257
 msgid "在文风控制台获取。未配置密钥时自动使用标准静态分片。"
 msgstr ""
 
@@ -1496,27 +1573,50 @@ msgstr ""
 msgid "已用在这段。"
 msgstr ""
 
-#: includes/class-wpfonts-schema.php:211
+#: includes/class-wpfonts-google-fonts.php:157
+#: includes/class-wpfonts-schema.php:76
+msgid "googlefonts.admincdn.com（推荐 · 文风加速节点）"
+msgstr ""
+
+#: includes/class-wpfonts-google-fonts.php:176
+#: includes/class-wpfonts-schema.php:85
+msgid "仅前台"
+msgstr ""
+
+#: includes/class-wpfonts-google-fonts.php:177
+#: includes/class-wpfonts-schema.php:86
+msgid "仅后台"
+msgstr ""
+
+#: includes/class-wpfonts-schema.php:137
+msgid "自动同步替换 fonts.googleapis.com 与 fonts.gstatic.com。默认使用文风加速节点。"
+msgstr ""
+
+#: includes/class-wpfonts-schema.php:146
+msgid "可按需限定在前台、后台或前后台同时替换，默认前后台均加速。"
+msgstr ""
+
+#: includes/class-wpfonts-schema.php:251
 msgid "仅对 300 字以内的标题、导航与艺术字启用按需裁剪，超限或连接受阻时自动回退标准静态分片，正文不受影响。"
 msgstr ""
 
-#: includes/class-wpfonts-schema.php:236
+#: includes/class-wpfonts-schema.php:276
 msgid "已确认的文风云字体"
 msgstr ""
 
-#: includes/class-wpfonts-schema.php:237
+#: includes/class-wpfonts-schema.php:277
 msgid "API Key 验证状态"
 msgstr ""
 
-#: includes/class-wpfonts-schema.php:238
+#: includes/class-wpfonts-schema.php:278
 msgid "API Key 验证时间"
 msgstr ""
 
-#: includes/class-wpfonts-schema.php:239
+#: includes/class-wpfonts-schema.php:279
 msgid "样式表检查状态"
 msgstr ""
 
-#: includes/class-wpfonts-schema.php:240
+#: includes/class-wpfonts-schema.php:280
 msgid "样式表字体名"
 msgstr ""
 
@@ -1906,34 +2006,34 @@ msgstr ""
 msgid "生成"
 msgstr ""
 
-#: wpfonts.php:101
+#: wpfonts.php:103
 msgid "Sans Serif"
 msgstr ""
 
-#: wpfonts.php:105
+#: wpfonts.php:107
 msgid "Serif"
 msgstr ""
 
-#: wpfonts.php:109
+#: wpfonts.php:111
 msgid "Monospace"
 msgstr ""
 
-#: wpfonts.php:113
+#: wpfonts.php:115
 msgid "Handwriting"
 msgstr ""
 
-#: wpfonts.php:120
+#: wpfonts.php:122
 msgid "使用设备自带的中文字体，无需下载。"
 msgstr ""
 
-#: wpfonts.php:126
+#: wpfonts.php:128
 msgid "使用设备自带的西文字体，无需下载。"
 msgstr ""
 
-#: wpfonts.php:132
+#: wpfonts.php:134
 msgid "使用设备自带的日文字体，无需下载。"
 msgstr ""
 
-#: wpfonts.php:138
+#: wpfonts.php:140
 msgid "使用设备自带的韩文字体，无需下载。"
 msgstr ""

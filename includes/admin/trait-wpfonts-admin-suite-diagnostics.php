@@ -132,6 +132,30 @@ trait WPFonts_Admin_Suite_Diagnostics_Trait {
 		}
 
 		$runtime = sprintf( 'WP %s / PHP %s', self::wp_version_label(), PHP_VERSION );
+		$gf_off  = class_exists( 'WPFonts_Google_Fonts', false )
+			? WPFonts_Google_Fonts::is_offline()
+			: ( defined( 'WENPAI_OFFLINE_MODE' ) && WENPAI_OFFLINE_MODE );
+		$gf_on   = class_exists( 'WPFonts_Google_Fonts', false )
+			? WPFonts_Google_Fonts::is_enabled( $settings )
+			: ( ! $gf_off && ( ! array_key_exists( 'google_fonts_accel', $settings ) || ! empty( $settings['google_fonts_accel'] ) ) );
+		$gf_host = class_exists( 'WPFonts_Google_Fonts', false )
+			? WPFonts_Google_Fonts::mirror_host( isset( $settings['google_fonts_mirror'] ) ? $settings['google_fonts_mirror'] : 'admincdn' )
+			: 'googlefonts.admincdn.com';
+		$gf_sc   = class_exists( 'WPFonts_Google_Fonts', false )
+			? WPFonts_Google_Fonts::scope_label( isset( $settings['google_fonts_scope'] ) ? $settings['google_fonts_scope'] : 'both' )
+			: __( '前后台均加速', 'wpfonts' );
+		if ( $gf_off ) {
+			$gf_label = __( '离线模式已暂停', 'wpfonts' );
+		} elseif ( $gf_on ) {
+			$gf_label = sprintf(
+				/* translators: 1: mirror host, 2: scope label. */
+				__( '已开启（%1$s · %2$s）', 'wpfonts' ),
+				$gf_host,
+				$gf_sc
+			);
+		} else {
+			$gf_label = __( '未开启', 'wpfonts' );
+		}
 
 		$entries['wpfonts'] = array(
 			'slug'        => 'wpfonts',
@@ -151,6 +175,11 @@ trait WPFonts_Admin_Suite_Diagnostics_Trait {
 					'key'   => 'active_fonts',
 					'label' => __( '已启用字体', 'wpfonts' ),
 					'value' => $active_label,
+				),
+				array(
+					'key'   => 'google_fonts_accel',
+					'label' => __( 'Google Fonts 加速', 'wpfonts' ),
+					'value' => $gf_label,
 				),
 				array(
 					'key'   => 'subset_preload',

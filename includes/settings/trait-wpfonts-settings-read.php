@@ -45,8 +45,11 @@ trait WPFonts_Settings_Read_Trait {
 			'cjk_fallback'     => '',
 			'cjk_body'         => '',
 			'cjk_heading'      => '',
-			'conditional_load' => 0,
-			'precision_subset' => 0,
+			'conditional_load'    => 0,
+			'precision_subset'    => 0,
+			'google_fonts_accel'  => 1,
+			'google_fonts_mirror' => 'admincdn',
+			'google_fonts_scope'  => 'both',
 		);
 	}
 
@@ -65,9 +68,12 @@ trait WPFonts_Settings_Read_Trait {
 			: array_merge( self::defaults(), $saved );
 		$settings                     = $effective;
 		$settings['cdn_enabled']      = empty( $settings['cdn_enabled'] ) ? 0 : 1;
-		$settings['conditional_load'] = empty( $settings['conditional_load'] ) ? 0 : 1;
-		$settings['precision_subset'] = empty( $settings['precision_subset'] ) ? 0 : 1;
-		$settings['follow_wpcy_region'] = empty( $settings['follow_wpcy_region'] ) ? 0 : 1;
+		$settings['conditional_load']    = empty( $settings['conditional_load'] ) ? 0 : 1;
+		$settings['precision_subset']    = empty( $settings['precision_subset'] ) ? 0 : 1;
+		$settings['follow_wpcy_region']  = empty( $settings['follow_wpcy_region'] ) ? 0 : 1;
+		$settings['google_fonts_accel']  = empty( $settings['google_fonts_accel'] ) ? 0 : 1;
+		$settings['google_fonts_mirror'] = self::clean_google_fonts_mirror( isset( $settings['google_fonts_mirror'] ) ? $settings['google_fonts_mirror'] : 'admincdn' );
+		$settings['google_fonts_scope']  = self::clean_google_fonts_scope( isset( $settings['google_fonts_scope'] ) ? $settings['google_fonts_scope'] : 'both' );
 		$settings['region']           = WPFonts_Link::region( $settings['region'] );
 		$settings['custom_cdn_host']  = WPFonts_Link::clean_custom_host( isset( $settings['custom_cdn_host'] ) ? $settings['custom_cdn_host'] : '' );
 		$settings['subset']           = WPFonts_Link::subset( $settings['subset'] );
@@ -96,6 +102,38 @@ trait WPFonts_Settings_Read_Trait {
 			$settings[ $key ] = self::clean_cjk_choice( isset( $settings[ $key ] ) ? $settings[ $key ] : '' );
 		}
 		return $settings;
+	}
+
+	/**
+	 * Normalize a Google Fonts mirror identifier even when WPFonts_Google_Fonts is not loaded.
+	 *
+	 * @since 1.3.0
+	 *
+	 * @param mixed $raw Candidate mirror key.
+	 * @return string
+	 */
+	public static function clean_google_fonts_mirror( $raw ) {
+		if ( class_exists( 'WPFonts_Google_Fonts', false ) ) {
+			return WPFonts_Google_Fonts::clean_mirror( $raw );
+		}
+		$val = strtolower( trim( (string) $raw ) );
+		return in_array( $val, array( 'admincdn', 'wenpai', 'feibisi', 'googleapis_cn' ), true ) ? $val : 'admincdn';
+	}
+
+	/**
+	 * Normalize a Google Fonts acceleration scope identifier.
+	 *
+	 * @since 1.3.0
+	 *
+	 * @param mixed $raw Candidate scope key.
+	 * @return string
+	 */
+	public static function clean_google_fonts_scope( $raw ) {
+		if ( class_exists( 'WPFonts_Google_Fonts', false ) ) {
+			return WPFonts_Google_Fonts::clean_scope( $raw );
+		}
+		$val = strtolower( trim( (string) $raw ) );
+		return in_array( $val, array( 'both', 'frontend', 'admin' ), true ) ? $val : 'both';
 	}
 
 	/**
