@@ -4,3 +4,4 @@
 /scripts export-ignore
 /.gitattributes export-ignore
 /blueprint.json export-ignore
+/.wordpress-org export-ignore

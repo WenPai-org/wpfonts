@@ -28,3 +28,7 @@ tests
 dist
 node_modules
 vendor
+
+# WordPress.org & repository visual assets (never ship in plugin ZIP)
+.wordpress-org
+.wordpress-org/
