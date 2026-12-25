@@ -35,5 +35,10 @@
     "includes",
     "languages",
     "lib"
-  ]
+  ],
+  "visual": {
+    "store_assets_dir": ".wordpress-org",
+    "accent": "#4E5D78",
+    "archetype": "typographic-baseline-grid"
+  }
 }

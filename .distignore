@@ -9,6 +9,7 @@ AGENTS.md
 CLAUDE.md
 CHANGELOG.md
 CONTRIBUTING.md
+DESIGN.md
 SECURITY.md
 composer.json
 composer.lock
