@@ -66,6 +66,7 @@ trait WPFonts_Catalog_Sync_Trait {
 			$headers['If-None-Match'] = $etag;
 		}
 
+		// wenpai-lint-disable-next-line no-sync-http-on-render -- triggered only via AJAX refresh or WP-Cron, never on GET render.
 		$response = wp_remote_get(
 			$url,
 			array(
@@ -229,6 +230,7 @@ trait WPFonts_Catalog_Sync_Trait {
 		if ( '' !== $key ) {
 			$headers['X-API-Key'] = $key;
 		}
+		// wenpai-lint-disable-next-line no-sync-http-on-render -- triggered only via AJAX refresh or WP-Cron, never on GET render.
 		$response = wp_remote_get(
 			$url,
 			array(

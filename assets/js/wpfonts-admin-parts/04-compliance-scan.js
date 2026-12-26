@@ -13,7 +13,7 @@
 
 	var cfg = window.wpfontsCompliance || {};
 	var busy = false;
-	var busyText = root.getAttribute("data-busy") || "正在扫描当前主题字体合规状态…";
+	var busyText = root.getAttribute("data-busy") || "正在扫描主题字体合规状态";
 	var failText = root.getAttribute("data-fail") || "扫描失败，请稍后重试。";
 	var copiedText = root.getAttribute("data-copied") || "已复制 Markdown 清单";
 
@@ -31,12 +31,12 @@
 		if (data && data.source === "remote_api") {
 			var fp = data.attestation && data.attestation.publicKeyFingerprint ? data.attestation.publicKeyFingerprint : "";
 			if (data.attestation && data.attestation.signed && fp) {
-				parts.push("来源：文风云在线接口（Ed25519 公钥指纹 " + fp + "）");
+				parts.push("来源：文风云在线接口（签章指纹 " + fp + "）");
 			} else {
 				parts.push("来源：文风云在线接口");
 			}
 		} else {
-			parts.push("来源：本地目录离线兜底（未附加远端 Ed25519 签章）");
+			parts.push("来源：本地目录离线核验（未附加远端数字签章）");
 		}
 		return parts.join(" · ");
 	}

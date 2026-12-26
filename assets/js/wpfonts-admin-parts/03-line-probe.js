@@ -170,7 +170,7 @@
 			okRows.sort(function (a, b) { return a.ms - b.ms; });
 			fastestLine = okRows[0];
 			statusEl.textContent = results.map(function (r) {
-				return r.ok ? (r.label + " " + r.ms + " ms") : (r.label + " —");
+				return r.ok ? (r.label + " " + r.ms + " ms") : (r.label + " 超时");
 			}).join(" · ") + "（" + fmt(fastestTpl, fastestLine.label) + "）";
 			if (applyBtn) {
 				applyBtn.textContent = fmt(applyTpl, fastestLine.label);

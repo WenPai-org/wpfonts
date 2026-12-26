@@ -36,12 +36,17 @@ class WPFonts_Schema {
 		}
 		$fw = Wenpai_Admin_Settings::get_instance( self::OPTION );
 		if ( null === $fw ) {
+			$locked_keys = class_exists( 'WPFonts_Multisite_UI', false ) && method_exists( 'WPFonts_Multisite_UI', 'locked_field_keys' )
+				? WPFonts_Multisite_UI::locked_field_keys()
+				: array();
 			$fw = Wenpai_Admin_Settings::register(
 				self::OPTION,
 				self::fields(),
 				array(
-					'group'   => self::GROUP,
-					'strings' => self::strings(),
+					'group'       => self::GROUP,
+					'layout'      => 'row',
+					'locked_keys' => $locked_keys,
+					'strings'     => self::strings(),
 				)
 			);
 			if ( function_exists( 'remove_action' ) ) {
@@ -149,7 +154,7 @@ class WPFonts_Schema {
 				'cdn_enabled'         => array(
 					'type'    => 'toggle',
 					'default' => 0,
-					'label'   => __( '开启文风云', 'wpfonts' ),
+					'label'   => __( '文风云', 'wpfonts' ),
 					'desc'    => __( '默认关闭。开启并保存后，前台加载文风样式；关闭时只使用系统字体。', 'wpfonts' ),
 				),
 			),
@@ -186,10 +191,10 @@ class WPFonts_Schema {
 					'label'      => __( '区域', 'wpfonts' ),
 					'tip'        => __( '选择文风云字体的加速线路。', 'wpfonts' ),
 					'choices'    => array(
-						'cn' => array( 'label' => __( '中国大陆', 'wpfonts' ), 'desc' => 'cn.windfonts.com' ),
-						'hk' => array( 'label' => __( '中国香港', 'wpfonts' ), 'desc' => 'hk.windfonts.com' ),
-						'en' => array( 'label' => __( '国际', 'wpfonts' ), 'desc' => 'en.windfonts.com' ),
-						'jp' => array( 'label' => __( '日本', 'wpfonts' ), 'desc' => 'jp.windfonts.com' ),
+						'cn' => array( 'label' => __( '中国大陆', 'wpfonts' ), 'desc' => __( '适合中国大陆访客', 'wpfonts' ) ),
+						'hk' => array( 'label' => __( '中国香港', 'wpfonts' ), 'desc' => __( '适合港澳台及华南访客', 'wpfonts' ) ),
+						'en' => array( 'label' => __( '国际', 'wpfonts' ), 'desc' => __( '适合海外及全球访客', 'wpfonts' ) ),
+						'jp' => array( 'label' => __( '日本', 'wpfonts' ), 'desc' => __( '适合日本及东亚访客', 'wpfonts' ) ),
 					),
 					'depends_on' => $cdn,
 				),
@@ -198,11 +203,11 @@ class WPFonts_Schema {
 					'default'              => 0,
 					'mode'                 => 'advanced',
 					'label'                => __( '跟随文派叶子区域加速策略', 'wpfonts' ),
-					'tip'                  => __( '启用文派叶子后自动匹配区域加速线路并继承白标。', 'wpfonts' ),
 					'depends_on'           => $cdn,
 					'requires_plugin'      => 'wp-china-yes',
 					'requires_plugin_args' => array(
-						'feature_desc' => __( '启用文派叶子，自动匹配区域线路并继承白标。', 'wpfonts' ),
+						'feature_desc' => __( '启用文派叶子后自动匹配区域线路并继承白标。', 'wpfonts' ),
+						'active_desc'  => __( '已跟随文派叶子区域线路并继承白标。', 'wpfonts' ),
 						'cta_label'    => __( '了解文派叶子', 'wpfonts' ),
 						'manage_label' => __( '打开设置', 'wpfonts' ),
 					),
@@ -212,7 +217,7 @@ class WPFonts_Schema {
 					'default'     => '',
 					'mode'        => 'advanced',
 					'label'       => __( '企业自定义域名', 'wpfonts' ),
-					'placeholder' => 'fonts.example.com',
+					'placeholder' => __( '输入已绑定的 HTTPS 域名', 'wpfonts' ),
 					'desc'        => __( '选填。仅支持已在文风控制台绑定并解析的纯 HTTPS 域名（不含路径或端口），留空则使用上方区域线路。', 'wpfonts' ),
 					'sanitize'    => array( 'WPFonts_Link', 'clean_custom_host' ),
 					'depends_on'  => $cdn,
@@ -229,7 +234,7 @@ class WPFonts_Schema {
 					'type'       => 'text',
 					'default'    => '',
 					'label'      => __( '字体名', 'wpfonts' ),
-					'desc'       => __( '也可直接填写，例如 wenfeng-ibmps。填了项目名后，公开地址可以不填字体名。', 'wpfonts' ),
+					'desc'       => __( '也可直接填写字体标识。填了项目名后，公开地址可以不填字体名。', 'wpfonts' ),
 					'depends_on' => $cdn,
 				),
 				'subset'           => array(
@@ -240,7 +245,7 @@ class WPFonts_Schema {
 					'desc'       => __( '字符范围决定远程字体包的大小，范围越小包越小。', 'wpfonts' ),
 					'choices'    => array(
 						'en'        => array( 'label' => __( '西文', 'wpfonts' ), 'desc' => __( '体积最小，主要覆盖拉丁字符。', 'wpfonts' ) ),
-						'zh-common' => array( 'label' => __( '常用中文（推荐）', 'wpfonts' ), 'desc' => __( '日常中文站点够用，体积适中。', 'wpfonts' ) ),
+						'zh-common' => array( 'label' => __( '常用中文', 'wpfonts' ), 'desc' => __( '日常中文站点够用，体积适中。', 'wpfonts' ) ),
 						'zh'        => array( 'label' => __( '较全中文', 'wpfonts' ), 'desc' => __( '生僻字更多，体积明显更大。', 'wpfonts' ) ),
 						'full'      => array( 'label' => __( '全量', 'wpfonts' ), 'desc' => __( '最大包，仅在确实需要时使用。', 'wpfonts' ) ),
 					),

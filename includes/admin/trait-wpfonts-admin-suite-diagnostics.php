@@ -213,12 +213,10 @@ trait WPFonts_Admin_Suite_Diagnostics_Trait {
 	 */
 	private static function region_labels() {
 		return array(
-			'cn'   => __( '中国大陆', 'wpfonts' ),
-			'hk'   => __( '中国香港', 'wpfonts' ),
-			'en'   => __( '国际', 'wpfonts' ),
-			'jp'   => __( '日本', 'wpfonts' ),
-			'auto' => __( '智能全球双线', 'wpfonts' ),
-			'pro'  => __( '商业高速专线', 'wpfonts' ),
+			'cn' => __( '中国大陆', 'wpfonts' ),
+			'hk' => __( '中国香港', 'wpfonts' ),
+			'en' => __( '国际', 'wpfonts' ),
+			'jp' => __( '日本', 'wpfonts' ),
 		);
 	}
 
@@ -291,9 +289,7 @@ trait WPFonts_Admin_Suite_Diagnostics_Trait {
 		if ( '' !== $display['brand'] ) {
 			$title           = self::display_title( $display );
 			$args['name']    = $title;
-			$args['version'] = $wl
-				? $title . ' · ' . WPFONTS_VERSION
-				: $title . __( '（WPFonts）', 'wpfonts' ) . ' · ' . WPFONTS_VERSION;
+			$args['version'] = $title . ' · ' . WPFONTS_VERSION;
 		} elseif ( $wl ) {
 			$args['version'] = __( '字库', 'wpfonts' ) . ' · ' . WPFONTS_VERSION;
 		}
@@ -316,25 +312,36 @@ trait WPFonts_Admin_Suite_Diagnostics_Trait {
 	 * @return void
 	 */
 	private static function render_wpcy_overview_gate() {
-		if ( ! class_exists( 'Wenpai_Admin_UI', false ) || ! method_exists( 'Wenpai_Admin_UI', 'unlock_gate' ) ) {
+		if ( ! class_exists( 'Wenpai_Admin_UI', false ) ) {
 			return;
 		}
-		$display = method_exists( __CLASS__, 'suite_display' ) ? self::suite_display() : array();
-		$active  = Wenpai_Admin_UI::is_required_plugin_active( 'wp-china-yes' );
-		Wenpai_Admin_UI::unlock_gate(
-			array(
-				'requires_plugin'     => 'wp-china-yes',
-				'active'              => $active,
-				'whitelabel'          => ! empty( $display['whitelabel'] ) || ! empty( $display['hide_links'] ),
-				'inline'              => false,
-				'feature_title'       => __( '区域节点跟随与白标协同', 'wpfonts' ),
-				'feature_desc'        => $active
-					? __( '已跟随文派叶子区域线路并继承白标。', 'wpfonts' )
-					: __( '启用文派叶子，自动匹配区域线路并继承白标。', 'wpfonts' ),
-				'active_status_label' => __( '已联动', 'wpfonts' ),
-				'manage_label'        => __( '打开设置', 'wpfonts' ),
-				'manage_url'          => self::page_url( array( 'tab' => 'settings', 'mode' => 'advanced' ) ),
-			)
+		$display  = method_exists( __CLASS__, 'suite_display' ) ? self::suite_display() : array();
+		$wl       = ! empty( $display['whitelabel'] ) || ! empty( $display['hide_links'] );
+		$wpcy_url = class_exists( 'Wenpai_Admin_Menu', false )
+			? Wenpai_Admin_Menu::url( 'wpcy' )
+			: add_query_arg( array( 'page' => 'wpcy' ), admin_url() );
+		$gate     = array(
+			'requires_plugin'     => 'wp-china-yes',
+			'whitelabel'          => $wl,
+			'feature_title'       => __( '区域节点跟随与白标协同', 'wpfonts' ),
+			'feature_desc'        => __( '启用文派叶子后自动匹配区域线路并继承白标。', 'wpfonts' ),
+			'active_desc'         => __( '已跟随文派叶子区域线路并继承白标。', 'wpfonts' ),
+			'active_status_label' => __( '已联动', 'wpfonts' ),
+			'manage_label'        => __( '打开设置', 'wpfonts' ),
+			'manage_url'          => $wpcy_url,
 		);
+		if ( method_exists( 'Wenpai_Admin_UI', 'ecosystem_card' ) ) {
+			Wenpai_Admin_UI::ecosystem_card(
+				array( $gate ),
+				array(
+					'caller_slug' => 'wpfonts',
+					'whitelabel'  => $wl,
+				)
+			);
+			return;
+		}
+		if ( method_exists( 'Wenpai_Admin_UI', 'unlock_gate' ) ) {
+			Wenpai_Admin_UI::unlock_gate( $gate );
+		}
 	}
 }

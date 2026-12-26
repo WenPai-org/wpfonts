@@ -1,5 +1,5 @@
 .wpfonts-preview {
-	margin: 0 0 18px;
+	margin: 0 0 var(--wenpai-space-4);
 }
 
 .wpfonts-specimen {
@@ -9,7 +9,7 @@
 	height: auto;
 	margin: var(--wenpai-space-2) 0 var(--wenpai-space-3);
 	background: var(--wenpai-card);
-	border-radius: 6px;
+	border-radius: var(--wenpai-radius-sm);
 	object-fit: contain;
 	object-position: left center;
 }
@@ -52,7 +52,7 @@
 	object-position: left center;
 	margin: 0;
 	background: var(--wenpai-card);
-	border-radius: var(--wenpai-radius-md, 6px);
+	border-radius: var(--wenpai-radius-sm);
 }
 
 .wenpai-app .wpfonts-catalog-list .choice .t {
@@ -74,7 +74,7 @@
 }
 
 .wpfonts-preview-zh {
-	font-size: 22px;
+	font-size: var(--wenpai-text-h1);
 	line-height: 1.7;
 }
 
@@ -86,7 +86,7 @@
 .wpfonts-glyph-sample {
 	display: block;
 	margin-top: var(--wenpai-space-0-5);
-	font-size: 22px;
+	font-size: var(--wenpai-text-h1);
 	line-height: 1.5;
 	color: var(--wenpai-ink);
 }
@@ -94,13 +94,13 @@
 .wpfonts-preview-en,
 .wpfonts-preview-num {
 	margin-top: var(--wenpai-space-2);
-	font-size: 18px;
+	font-size: var(--wenpai-text-brand);
 	line-height: 1.6;
 }
 
 .wenpai-app #wpfonts-font-pick > .field {
 	border-top: 1px solid var(--wenpai-line-soft);
-	padding-top: 22px;
+	padding-top: var(--wenpai-space-5);
 }
 
 .wenpai-app #wpfonts-catalog-field .field-ctl > p {
@@ -108,8 +108,6 @@
 	margin-bottom: 0;
 }
 
-.wenpai-app #wpfonts-catalog-note,
-.wenpai-app #wpfonts-catalog-actions,
 .wenpai-app #wpfonts-catalog-search {
 	margin-top: var(--wenpai-space-3);
 }
@@ -199,49 +197,16 @@ body.wenpai-ui-page .wenpai-app .wpfonts-catalog-list .choice input[type="checkb
 	white-space: nowrap;
 }
 
-.wenpai-app .wpfonts-catalog-list .choice .d > .wpfonts-preview-link::after,
-.wenpai-app .wpfonts-catalog-list .choice .d > .wpfonts-source-link::after,
-.wenpai-app .wpfonts-catalog-list .choice .d > .wpfonts-license-link::after {
-	content: " ↗";
-	font-size: 0.8em;
-}
-
 .wenpai-app #wpfonts-project-wrap {
-	border-top: 1px solid var(--wenpai-line-soft);
 	margin-top: var(--wenpai-space-3);
-	padding-top: var(--wenpai-space-3);
 }
 
-.wenpai-app .wpfonts-cjk-empty { margin: 0; }
+.wenpai-app .wpfonts-cjk-blank { margin: 0; }
 .wenpai-app .wpfonts-cjk-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--wenpai-space-3); }
 .wenpai-app .wpfonts-cjk-item { display: flex; flex-direction: column; gap: var(--wenpai-space-1-5); min-width: 0; }
 .wenpai-app .wpfonts-cjk-label { font-size: var(--wenpai-text-caption); line-height: var(--wenpai-leading-caption); color: var(--wenpai-ink-2); }
 .wenpai-app .wpfonts-cjk-item select { max-width: none; }
 @media (max-width: 782px) { .wenpai-app .wpfonts-cjk-grid { grid-template-columns: 1fr; } }
-
-.wenpai-app #wpfonts-project > summary {
-	display: flex;
-	align-items: center;
-	gap: var(--wenpai-space-2);
-	color: var(--wenpai-ink);
-	font-size: var(--wenpai-text-body);
-}
-
-.wenpai-app #wpfonts-project > summary::before {
-	content: "";
-	width: 8px;
-	height: 8px;
-	margin-inline-start: auto;
-	flex: none;
-	border-right: 2px solid var(--wenpai-ink-3);
-	border-bottom: 2px solid var(--wenpai-ink-3);
-	transform: rotate(45deg);
-	transition: transform 0.15s ease;
-}
-
-.wenpai-app #wpfonts-project[open] > summary::before {
-	transform: rotate(-135deg);
-}
 
 .wenpai-app .wpfonts-locale-tip,
 .wenpai-app .wpfonts-breaker-tip {
@@ -253,7 +218,7 @@ body.wenpai-ui-page .wenpai-app .wpfonts-catalog-list .choice input[type="checkb
 	padding: var(--wenpai-space-2-5) var(--wenpai-space-3-5);
 	border: 1px solid var(--wenpai-line);
 	border-radius: var(--wenpai-radius-md);
-	background: var(--wenpai-line-soft);
+	background: var(--wenpai-surface-soft);
 	color: var(--wenpai-ink-2);
 	font-size: var(--wenpai-text-meta);
 	line-height: var(--wenpai-leading-meta);

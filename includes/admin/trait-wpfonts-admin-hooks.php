@@ -75,7 +75,7 @@ trait WPFonts_Admin_Hooks_Trait {
 		$gf_active   = class_exists( 'WPFonts_Google_Fonts', false )
 			? WPFonts_Google_Fonts::is_enabled( $settings )
 			: ( ! ( defined( 'WENPAI_OFFLINE_MODE' ) && WENPAI_OFFLINE_MODE ) && ( ! array_key_exists( 'google_fonts_accel', $settings ) || ! empty( $settings['google_fonts_accel'] ) ) );
-		$gf_suffix   = $gf_active ? ' · ' . __( 'Google fonts 加速已开启', 'wpfonts' ) : '';
+		$gf_suffix   = $gf_active ? ' · ' . __( 'Google Fonts 加速已开启', 'wpfonts' ) : '';
 
 		if ( $cdn_on && $cloud_count > 0 ) {
 			$pill    = __( '文风云已开启', 'wpfonts' );
@@ -109,7 +109,7 @@ trait WPFonts_Admin_Hooks_Trait {
 			$state   = 'ok';
 			$summary = sprintf(
 				/* translators: %s: selected CDN node label. */
-				__( 'Google fonts 加速已开启 · 文风云未开启（所选节点 %s） · 已启用字体 0 款（系统字体）', 'wpfonts' ),
+				__( 'Google Fonts 加速已开启 · 文风云未开启（所选节点 %s） · 已启用字体 0 款（系统字体）', 'wpfonts' ),
 				$node_label
 			);
 		} else {

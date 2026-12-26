@@ -314,6 +314,7 @@ trait WPFonts_Link_Embed_Probe_Trait {
 		try {
 			$response = $has_safe
 				? wp_safe_remote_get( $url, $http_args )
+				// wenpai-lint-disable-next-line no-sync-http-on-render -- triggered only on POST save or recheck, never on GET render.
 				: wp_remote_get( $url, $http_args );
 		} finally {
 			if ( $has_lock ) {

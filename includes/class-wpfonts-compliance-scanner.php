@@ -254,6 +254,7 @@ class WPFonts_Compliance_Scanner {
 		if ( is_callable( $transport ) ) {
 			$res = call_user_func( $transport, self::REPORT_URL, $args );
 		} elseif ( function_exists( 'wp_remote_post' ) ) {
+			// wenpai-lint-disable-next-line no-sync-http-on-render -- triggered only by wp_ajax_wpfonts_compliance_scan.
 			$res = wp_remote_post( self::REPORT_URL, $args );
 		} else {
 			return null;
@@ -274,7 +275,7 @@ class WPFonts_Compliance_Scanner {
 			'ok'             => true,
 			'source'         => 'remote_api',
 			'summary'        => isset( $data['summary'] ) && is_array( $data['summary'] ) ? $data['summary'] : array(),
-			'attestation'    => isset( $data['attestation'] ) && is_array( $data['attestation'] ) ? $data['attestation'] : array( 'signed' => false, 'algorithm' => 'Ed25519', 'signature' => null ),
+			'attestation'    => isset( $data['attestation'] ) && is_array( $data['attestation'] ) ? $data['attestation'] : array( 'signed' => false, 'algorithm' => '', 'signature' => null ),
 			'items'          => $data['items'],
 			'markdownReport' => isset( $data['markdownReport'] ) && is_string( $data['markdownReport'] ) ? $data['markdownReport'] : '',
 		);

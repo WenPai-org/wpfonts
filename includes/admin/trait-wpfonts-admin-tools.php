@@ -61,10 +61,9 @@ trait WPFonts_Admin_Tools_Trait {
 		self::render_state_banner( $state, 'tools' );
 		self::render_selection_summary( $settings );
 
-		echo Wenpai_Admin_UI::card_open_html( array( 'title' => __( '健康检查', 'wpfonts' ), 'tip' => __( '由服务器向文风接口验证 API Key，页面上不会暴露明文密钥。', 'wpfonts' ), 'icon' => 'info', 'state' => 'warn' ) );
-		echo '<div class="field wenpai-field--row"><div class="field-label">' . esc_html__( '检测接口', 'wpfonts' ) . '</div><div class="field-ctl">';
-		echo Wenpai_Admin_UI::code_inline_html( array( 'code' => 'GET /api/key/status', 'copy' => false ) );
-		echo '<p class="hint">' . esc_html__( '请求发往 app.windfonts.com，不走字体 CDN。', 'wpfonts' ) . '</p>';
+		echo Wenpai_Admin_UI::card_open_html( array( 'title' => __( '健康检查', 'wpfonts' ), 'tip' => __( '由服务器向文风接口验证 API Key，页面上不会暴露明文密钥。', 'wpfonts' ), 'tile' => false ) );
+		echo '<div class="field wenpai-field--row"><div class="field-label">' . esc_html__( '检测方式', 'wpfonts' ) . '</div><div class="field-ctl">';
+		echo '<p class="hint">' . esc_html__( '由服务器直连验证授权状态，不经过前台字体加速线路。', 'wpfonts' ) . '</p>';
 		echo '</div></div>';
 		echo '<div class="field wenpai-field--row"><div class="field-label">' . esc_html__( '检查结果', 'wpfonts' ) . '</div><div class="field-ctl">';
 		self::render_health_result( $settings['key_status'], $has_key );
@@ -78,18 +77,19 @@ trait WPFonts_Admin_Tools_Trait {
 				'meta'    => __( '随时可手动复检文风 API Key 与接口连通状态。', 'wpfonts' ),
 				'actions' => array(
 					array(
-						'label'   => __( '再检查一次', 'wpfonts' ),
+						'label'   => __( '重新检查', 'wpfonts' ),
 						'variant' => 'secondary',
 						'type'    => 'submit',
 					),
 				),
 			)
 		);
-		echo '</form></section>';
+		echo '</form>';
+		echo Wenpai_Admin_UI::card_close_html();
 
-		echo Wenpai_Admin_UI::card_open_html( array( 'title' => __( '样式链接', 'wpfonts' ), 'tip' => __( '预览前台将加载的公开样式链接文本，本页不下载远程字体。', 'wpfonts' ), 'icon' => 'external' ) );
+		echo Wenpai_Admin_UI::card_open_html( array( 'title' => __( '样式链接', 'wpfonts' ), 'tip' => __( '预览前台将加载的公开样式链接文本，本页不下载远程字体。', 'wpfonts' ), 'tile' => false ) );
 		self::render_link_preview( $settings, $state, false );
-		echo '</section>';
+		echo Wenpai_Admin_UI::card_close_html();
 
 		self::render_compliance_scan_card();
 
@@ -102,19 +102,21 @@ trait WPFonts_Admin_Tools_Trait {
 	 * @return void
 	 */
 	private static function render_compliance_scan_card() {
+		$display = method_exists( __CLASS__, 'suite_display' ) ? self::suite_display() : array();
+		$wl_hide = ! empty( $display['whitelabel'] ) || ! empty( $display['hide_links'] );
 		echo Wenpai_Admin_UI::card_open_html(
 			array(
 				'title' => __( '主题字体合规扫描', 'wpfonts' ),
 				'tip'   => __( '扫描当前主题与已选文风字体，生成可留档的 Markdown 合规清单。', 'wpfonts' ),
-				'icon'  => 'info',
+				'tile'  => false,
 			)
 		);
-		echo '<div id="wpfonts-compliance-scan" class="field" data-busy="' . esc_attr__( '正在扫描当前主题字体合规状态…', 'wpfonts' ) . '" data-fail="' . esc_attr__( '扫描失败，请稍后重试。', 'wpfonts' ) . '" data-copied="' . esc_attr__( '已复制 Markdown 清单', 'wpfonts' ) . '">';
+		echo '<div id="wpfonts-compliance-scan" class="field wenpai-field--row" data-busy="' . esc_attr__( '正在扫描主题字体合规状态', 'wpfonts' ) . '" data-fail="' . esc_attr__( '暂时无法扫描主题字体合规状态，请稍后再试。', 'wpfonts' ) . '" data-copied="' . esc_attr__( '已复制 Markdown 清单', 'wpfonts' ) . '">';
 		echo '<div class="field-label">' . esc_html__( '合规清单', 'wpfonts' ) . '</div>';
 		echo '<div class="field-ctl">';
 		echo '<div class="wpfonts-compliance-actions">';
-		echo '<button type="button" class="btn btn-secondary" id="wpfonts-compliance-scan-btn">' . esc_html__( '扫描当前主题字体合规', 'wpfonts' ) . '</button>';
-		echo '<button type="button" class="btn btn-secondary" id="wpfonts-compliance-copy-btn" hidden>' . esc_html__( '复制 Markdown', 'wpfonts' ) . '</button>';
+		echo '<button type="button" class="btn btn-secondary" id="wpfonts-compliance-scan-btn">' . esc_html__( '合规扫描', 'wpfonts' ) . '</button>';
+		echo '<button type="button" class="btn btn-secondary" id="wpfonts-compliance-copy-btn" hidden>' . esc_html__( '复制清单', 'wpfonts' ) . '</button>';
 		echo '<button type="button" class="btn btn-secondary" id="wpfonts-compliance-download-btn" hidden>' . esc_html__( '下载清单', 'wpfonts' ) . '</button>';
 		echo '</div>';
 		echo '<p class="hint" id="wpfonts-compliance-status" hidden></p>';
@@ -122,8 +124,13 @@ trait WPFonts_Admin_Tools_Trait {
 		echo '<p class="hint" id="wpfonts-compliance-meta"></p>';
 		echo '<textarea id="wpfonts-compliance-md" class="wpfonts-compliance-md" rows="10" readonly aria-label="' . esc_attr__( '主题字体合规清单 Markdown', 'wpfonts' ) . '"></textarea>';
 		echo '</div>';
-		echo '<p class="hint">' . esc_html__( '离线或无法连接接口时会自动回退到本地目录核验；如需项目级商用字体托管与授权管理，可前往', 'wpfonts' ) . ' <a href="' . esc_url( WPFonts_Link::CONSOLE_URL ) . '" target="_blank" rel="noopener noreferrer">' . esc_html__( '文风云（app.windfonts.com）', 'wpfonts' ) . '</a>。</p>';
+		if ( ! $wl_hide ) {
+			$console_href = Wenpai_Admin_UI::outbound_url( WPFonts_Link::CONSOLE_URL, 'wpfonts', 'tools_compliance', $display );
+			echo '<p class="hint">' . esc_html__( '离线或无法连接接口时会自动回退到本地目录核验；如需项目级商用字体托管与授权管理，可访问', 'wpfonts' ) . ' <a href="' . esc_url( $console_href ) . '" target="_blank" rel="noopener noreferrer">' . esc_html__( '文风云控制台', 'wpfonts' ) . ' <span aria-hidden="true">↗</span></a>。</p>';
+		} else {
+			echo '<p class="hint">' . esc_html__( '离线或无法连接接口时会自动回退到本地目录核验。', 'wpfonts' ) . '</p>';
+		}
 		echo '</div></div>';
-		echo '</section>';
+		echo Wenpai_Admin_UI::card_close_html();
 	}
 }

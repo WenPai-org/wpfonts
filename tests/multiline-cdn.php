@@ -229,7 +229,7 @@ $_GET                                   = array( 'page' => 'wpfonts', 'tab' => '
 ob_start();
 WPFonts_Admin::render();
 $admin_html = (string) ob_get_clean();
-$assert( false !== strpos( $admin_html, 'id="wpfonts-line-probe-btn"' ) && false !== strpos( $admin_html, '测试各线路延迟' ), 'settings missing line probe button' );
+$assert( false !== strpos( $admin_html, 'id="wpfonts-line-probe-btn"' ) && false !== strpos( $admin_html, '线路测速' ), 'settings missing line probe button' );
 $assert( false !== strpos( $admin_html, 'name="wpfonts_settings[custom_cdn_host]"' ), 'settings missing custom_cdn_host input' );
 $assert( false === strpos( $admin_html, 'https://fonts.acme.com/fonts-packages/' ) && false === strpos( $admin_html, '"cssUrl":"https:\/\/fonts.acme.com' ), 'wp-admin catalog leaked background requests to custom_cdn_host' );
 

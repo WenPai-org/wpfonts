@@ -48,7 +48,7 @@ trait WPFonts_Admin_V2_Fields_Trait {
 	private static function render_google_fonts_fields( array $settings, $mode ) {
 		$on = ! array_key_exists( 'google_fonts_accel', $settings ) || ! empty( $settings['google_fonts_accel'] );
 		echo '<div class="field wenpai-field--row wenpai-field--center">';
-		echo '<div class="field-label" id="wpfonts-gf-accel-t"><span>' . esc_html__( '启用国内加速', 'wpfonts' ) . '</span>'
+		echo '<div class="field-label" id="wpfonts-gf-accel-t"><span>' . esc_html__( '国内加速', 'wpfonts' ) . '</span>'
 			. Wenpai_Admin_UI::tip_html( __( '默认开启。自动替换主题与插件中的 Google Fonts 链接为国内镜像节点。', 'wpfonts' ) )
 			. '</div><div class="field-ctl">';
 		self::toggle_switch( 'wpfonts-gf-accel', 'wpfonts_settings[google_fonts_accel]', $on, 'wpfonts-gf-accel-t', '' );
@@ -80,7 +80,7 @@ trait WPFonts_Admin_V2_Fields_Trait {
 			? ( $has_gf ? WPFonts_Google_Fonts::mirror_choices() : array( 'admincdn' => __( 'adminCDN 国内加速', 'wpfonts' ) ) )
 			: ( $has_gf ? WPFonts_Google_Fonts::scope_choices() : array( 'both' => __( '前后台均加速', 'wpfonts' ) ) );
 		$current = isset( $settings[ $id ] ) ? (string) $settings[ $id ] : '';
-		echo '<div class="field" data-wenpai-depends-on="wpfonts_settings[google_fonts_accel]" data-wenpai-depends-value="1"><label class="field-label" for="wpfonts-' . esc_attr( $id ) . '">' . esc_html( $label ) . '</label><div class="field-ctl"><select id="wpfonts-' . esc_attr( $id ) . '" name="wpfonts_settings[' . esc_attr( $id ) . ']">';
+		echo '<div class="field wenpai-field--row" data-wenpai-depends-on="wpfonts_settings[google_fonts_accel]" data-wenpai-depends-value="1"><label class="field-label" for="wpfonts-' . esc_attr( $id ) . '">' . esc_html( $label ) . '</label><div class="field-ctl"><select id="wpfonts-' . esc_attr( $id ) . '" name="wpfonts_settings[' . esc_attr( $id ) . ']">';
 		foreach ( $choices as $val => $text ) {
 			echo '<option value="' . esc_attr( $val ) . '"' . selected( $current, $val, false ) . '>' . esc_html( $text ) . '</option>';
 		}
@@ -109,13 +109,13 @@ trait WPFonts_Admin_V2_Fields_Trait {
 
 		return '<div class="wpfonts-line-probe" id="wpfonts-line-probe"'
 			. ' data-lines="' . esc_attr( $json ) . '"'
-			. ' data-busy="' . esc_attr__( '正在测试已启用线路延迟…', 'wpfonts' ) . '"'
+			. ' data-busy="' . esc_attr__( '正在测试线路延迟', 'wpfonts' ) . '"'
 			. ' data-fail="' . esc_attr__( '暂时无法完成线路测速，请稍后再试。', 'wpfonts' ) . '"'
 			. ' data-fastest="' . $fastest_tpl . '"'
 			. ' data-apply-tpl="' . $apply_tpl . '"'
 			. ' data-applied="' . $applied_tpl . '">'
 			. '<div class="wpfonts-line-probe__actions">'
-			. '<button type="button" class="btn btn-secondary btn-sm" id="wpfonts-line-probe-btn">' . esc_html__( '测试各线路延迟', 'wpfonts' ) . '</button>'
+			. '<button type="button" class="btn btn-secondary btn-sm" id="wpfonts-line-probe-btn">' . esc_html__( '线路测速', 'wpfonts' ) . '</button>'
 			. '<button type="button" class="btn btn-ghost btn-sm" id="wpfonts-line-probe-apply" hidden>' . esc_html__( '选用最快线路', 'wpfonts' ) . '</button>'
 			. '</div>'
 			. '<p class="hint wpfonts-line-probe__status" id="wpfonts-line-probe-status" role="status" aria-live="polite" hidden></p>'
@@ -135,12 +135,12 @@ trait WPFonts_Admin_V2_Fields_Trait {
 			return;
 		}
 		$val = isset( $settings['custom_cdn_host'] ) ? (string) $settings['custom_cdn_host'] : '';
-		echo '<div class="field" id="wpfonts-custom-cdn-field"';
-		self::cdn_depends();
+		echo '<div class="field wenpai-field--row" id="wpfonts-custom-cdn-field"';
+		self::cdn_depends( ! empty( $settings['cdn_enabled'] ) );
 		echo '>';
 		echo '<label class="field-label" for="wpfonts-custom-cdn-host">' . esc_html__( '企业自定义域名', 'wpfonts' ) . '</label>';
 		echo '<div class="field-ctl">';
-		echo '<input type="text" id="wpfonts-custom-cdn-host" name="wpfonts_settings[custom_cdn_host]" value="' . esc_attr( $val ) . '" placeholder="fonts.example.com" autocomplete="off" spellcheck="false">';
+		echo '<input type="text" id="wpfonts-custom-cdn-host" name="wpfonts_settings[custom_cdn_host]" value="' . esc_attr( $val ) . '" placeholder="' . esc_attr__( '输入已绑定的 HTTPS 域名', 'wpfonts' ) . '" autocomplete="off" spellcheck="false">';
 		echo '<p class="hint">' . esc_html__( '选填。仅支持已在文风控制台绑定并解析的纯 HTTPS 域名（不含路径或端口），留空则使用上方区域线路。', 'wpfonts' ) . '</p>';
 		echo '</div></div>';
 	}
@@ -162,8 +162,10 @@ trait WPFonts_Admin_V2_Fields_Trait {
 		if ( ! WPFonts_CJK::should_suggest_syhtcn( $settings, $locale ) ) {
 			return;
 		}
-		echo '<div class="wpfonts-locale-tip" id="wpfonts-locale-tip" role="status">';
-		echo '<span class="wpfonts-locale-tip__text">' . esc_html__( '当前站点为简体中文，切换为思源黑体 CN（wenfeng-syhtcn）可减少约 60% 字体流量', 'wpfonts' ) . '</span>';
+		echo '<div class="wpfonts-locale-tip" id="wpfonts-locale-tip" role="status"';
+		self::cdn_depends( ! empty( $settings['cdn_enabled'] ) );
+		echo '>';
+		echo '<span class="wpfonts-locale-tip__text">' . esc_html__( '当前站点为简体中文，切换为思源黑体 CN 可减少约 60% 字体流量', 'wpfonts' ) . '</span>';
 		echo '<span class="wpfonts-locale-tip__actions">';
 		echo '<button type="submit" class="btn btn-secondary btn-sm" name="wpfonts_settings[switch_syhtcn]" value="1">' . esc_html__( '改用思源黑体 CN', 'wpfonts' ) . '</button>';
 		echo '<button type="button" class="btn btn-ghost btn-sm" data-wpfonts-dismiss-tip>' . esc_html__( '忽略', 'wpfonts' ) . '</button>';
@@ -178,7 +180,7 @@ trait WPFonts_Admin_V2_Fields_Trait {
 	 */
 	private static function render_v2_accel_fields( array $settings ) {
 		echo '<div class="field wenpai-field--row wenpai-field--center" id="wpfonts-conditional-load-field"';
-		self::cdn_depends();
+		self::cdn_depends( ! empty( $settings['cdn_enabled'] ) );
 		echo '><div class="field-label" id="wpfonts-conditional-load-t"><span>' . esc_html__( '按页面按需加载', 'wpfonts' ) . '</span>'
 			. Wenpai_Admin_UI::tip_html( __( '仅在页面实际用到对应字族时输出样式表。', 'wpfonts' ) )
 			. '</div><div class="field-ctl">';
@@ -186,7 +188,7 @@ trait WPFonts_Admin_V2_Fields_Trait {
 		echo '</div></div>';
 
 		echo '<div class="field wenpai-field--row" id="wpfonts-precision-subset-field"';
-		self::cdn_depends();
+		self::cdn_depends( ! empty( $settings['cdn_enabled'] ) );
 		echo '><div class="field-label" id="wpfonts-precision-subset-t"><span>' . esc_html__( '标题与导航精准子集', 'wpfonts' ) . '</span>'
 			. Wenpai_Admin_UI::tip_html( __( '仅对 300 字以内的标题、导航与艺术字启用按需裁剪，超限或异常时自动回退标准静态分片，正文不受影响。', 'wpfonts' ) )
 			. '</div><div class="field-ctl">';
@@ -223,7 +225,7 @@ trait WPFonts_Admin_V2_Fields_Trait {
 		echo '>';
 		echo '<label class="field-label" for="wpfonts-subset-secret">' . esc_html__( '子集签发密钥', 'wpfonts' ) . '</label>';
 		$placeholder = $has_secret ? __( '已配置，留空保持不变', 'wpfonts' ) : __( '粘贴子集签发密钥', 'wpfonts' );
-		echo '<input type="password" id="wpfonts-subset-secret" name="wpfonts_settings[subset_secret]" value="" autocomplete="new-password" spellcheck="false" placeholder="' . esc_attr( $placeholder ) . '">';
+		echo '<input type="password" id="wpfonts-subset-secret" name="wpfonts_settings[subset_secret]" value="" autocomplete="new-password" spellcheck="false" data-wenpai-secret="1" placeholder="' . esc_attr( $placeholder ) . '">';
 		if ( $has_secret ) {
 			echo '<p class="hint is-ok">' . esc_html__( '已配置，留空保持不变。', 'wpfonts' ) . '</p>';
 			if ( $stored_opt ) {

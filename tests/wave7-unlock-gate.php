@@ -214,6 +214,7 @@ $open_gate = Wenpai_Admin_UI::unlock_gate_html(
 	array(
 		'requires_plugin'     => 'wp-china-yes',
 		'active'              => true,
+		'active_desc'         => '已跟随文派叶子区域线路并继承白标。',
 		'active_status_label' => '已联动',
 		'inline'              => true,
 	)
@@ -228,7 +229,7 @@ $shell_src = (string) file_get_contents( $root . '/includes/admin/trait-wpfonts-
 $diag_src  = (string) file_get_contents( $root . '/includes/admin/trait-wpfonts-admin-suite-diagnostics.php' );
 $assert(
 	false !== strpos( $shell_src, 'self::render_wpcy_overview_gate()' )
-	&& false !== strpos( $diag_src, 'Wenpai_Admin_UI::unlock_gate(' ),
+	&& false !== strpos( $diag_src, 'Wenpai_Admin_UI::ecosystem_card(' ),
 	'Overview status card delegates to render_wpcy_overview_gate() using native Wenpai_Admin_UI::unlock_gate()'
 );
 

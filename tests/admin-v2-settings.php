@@ -134,7 +134,7 @@ $GLOBALS['fixture_options'] = array(
 $GLOBALS['wpfonts_locale'] = 'zh_CN';
 $cn_adv_html               = $render_settings_html( 'advanced' );
 $cn_sim_html               = $render_settings_html( 'simple' );
-$tip_copy                  = '当前站点为简体中文，切换为思源黑体 CN（wenfeng-syhtcn）可减少约 60% 字体流量';
+$tip_copy                  = '当前站点为简体中文，切换为思源黑体 CN 可减少约 60% 字体流量';
 $assert( false !== strpos( $cn_adv_html, 'id="wpfonts-locale-tip"' ) && false !== strpos( $cn_adv_html, $tip_copy ), 'zh_CN + wenfeng-syhtcjk missing locale tip in advanced mode' );
 $assert( false !== strpos( $cn_sim_html, 'id="wpfonts-locale-tip"' ) && false !== strpos( $cn_sim_html, $tip_copy ), 'zh_CN + wenfeng-syhtcjk missing locale tip in simple mode' );
 

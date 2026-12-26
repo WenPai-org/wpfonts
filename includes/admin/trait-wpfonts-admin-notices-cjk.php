@@ -36,7 +36,7 @@ trait WPFonts_Admin_Notices_CJK_Trait {
 				'steps' => array(
 					array( 'title' => __( '文风云', 'wpfonts' ), 'body' => __( '默认关闭。开启并保存后，每条已确认的文风云字体各加一条样式链接，可选中国大陆、中国香港、国际、日本或已绑定的企业自定义域名。网页中不会出现 API Key。', 'wpfonts' ) ),
 					array( 'title' => __( '文风字体包', 'wpfonts' ), 'body' => __( '安装文风已切好的字体包，文件保存在本站，由本站直接加载。', 'wpfonts' ) ),
-					array( 'title' => __( '字体目录', 'wpfonts' ), 'body' => __( '目录保存在本站，每月自动更新一次；在设置里也可立即刷新。选中的字体会写入字体名。', 'wpfonts' ) ),
+					array( 'title' => __( '字体目录', 'wpfonts' ), 'body' => __( '目录保存在本站，每月自动更新一次；在设置里也可手动刷新。选中的字体会写入字体名。', 'wpfonts' ) ),
 					array( 'title' => __( '使用范围', 'wpfonts' ), 'body' => __( '字体切分在文风侧完成，主题文件无需改动。已启用的文风字体包和确认能打开的文风云会出现在全站样式里；卸载插件时不删除全站样式。', 'wpfonts' ) ),
 				),
 			),
@@ -104,10 +104,9 @@ trait WPFonts_Admin_Notices_CJK_Trait {
 	 * @return void
 	 */
 	private static function help_card( $title, $body ) {
-		echo '<section class="card">';
-		echo '<h2 class="card-title">' . esc_html( $title ) . '</h2>';
+		echo Wenpai_Admin_UI::card_open_html( array( 'title' => $title, 'tile' => false ) );
 		echo '<p>' . esc_html( $body ) . '</p>';
-		echo '</section>';
+		echo Wenpai_Admin_UI::card_close_html();
 	}
 
 	/**
@@ -352,7 +351,7 @@ trait WPFonts_Admin_Notices_CJK_Trait {
 		echo '<div class="field-ctl">';
 		echo '<input type="hidden" name="wpfonts_settings[cjk_form]" value="1">';
 		if ( array() === $choices && ! $has_saved ) {
-			echo '<p class="hint wpfonts-cjk-empty">' . esc_html__( '还没有可以选的中文。安装文风字体包或开启文风云并确认后，就能在这里指定中文回退。', 'wpfonts' ) . '</p>';
+			echo '<p class="hint wpfonts-cjk-blank">' . esc_html__( '还没有可以选的中文。安装文风字体包或开启文风云并确认后，就能在这里指定中文回退。', 'wpfonts' ) . '</p>';
 		} else {
 			echo '<div class="wpfonts-cjk-grid">';
 			self::render_cjk_select( 'cjk_body', __( '正文', 'wpfonts' ), __( '与中文回退相同', 'wpfonts' ), $settings, $choices );
@@ -445,20 +444,27 @@ trait WPFonts_Admin_Notices_CJK_Trait {
 			self::notice( 'warn', __( '没有读到文件。', 'wpfonts' ) );
 		}
 
-		echo Wenpai_Admin_UI::card_open_html( array( 'title' => __( '导出', 'wpfonts' ), 'tip' => __( '下载不含 API Key 的 JSON，便于在另一站点恢复已启用的文风字体包和已确认的文风云。', 'wpfonts' ), 'icon' => 'download' ) );
+		echo Wenpai_Admin_UI::card_open_html( array( 'title' => __( '导出', 'wpfonts' ), 'tip' => __( '下载不含 API Key 的 JSON，便于在另一站点恢复已启用的文风字体包和已确认的文风云。', 'wpfonts' ), 'tile' => false ) );
 		echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '">';
 		echo '<input type="hidden" name="action" value="wpfonts_export">';
 		wp_nonce_field( 'wpfonts_export' );
-		echo '<div class="card-foot start">';
-		echo '<span class="meta">' . esc_html__( 'API Key 不会出现在文件中。', 'wpfonts' ) . '</span>';
-		echo '<button class="btn btn-secondary" type="submit">' . esc_html__( '导出 JSON', 'wpfonts' ) . '</button>';
-		echo '</div></form></section>';
+		echo Wenpai_Admin_UI::card_foot_html(
+			array(
+				'start'   => true,
+				'meta'    => __( 'API Key 不会出现在文件中。', 'wpfonts' ),
+				'actions' => array(
+					array( 'label' => __( '导出 JSON', 'wpfonts' ), 'type' => 'submit', 'variant' => 'secondary' ),
+				),
+			)
+		);
+		echo '</form>';
+		echo Wenpai_Admin_UI::card_close_html();
 
-		echo Wenpai_Admin_UI::card_open_html( array( 'title' => __( '导入', 'wpfonts' ), 'tip' => __( '写入已启用的字体包记录和已确认的文风云。本站没有对应文件的字体包会跳过，带密钥的文件会被拒绝。', 'wpfonts' ), 'icon' => 'info', 'state' => 'warn' ) );
+		echo Wenpai_Admin_UI::card_open_html( array( 'title' => __( '导入', 'wpfonts' ), 'tip' => __( '写入已启用的字体包记录和已确认的文风云。本站没有对应文件的字体包会跳过，带密钥的文件会被拒绝。', 'wpfonts' ), 'tile' => false ) );
 		echo '<form method="post" enctype="multipart/form-data" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '">';
 		echo '<input type="hidden" name="action" value="wpfonts_import">';
 		wp_nonce_field( 'wpfonts_import' );
-		echo '<div class="wenpai-field"><label class="wenpai-field__label" for="wpfonts-import-file">' . esc_html__( 'JSON 文件', 'wpfonts' ) . '</label>';
+		echo '<div class="wenpai-field wenpai-field--row"><label class="wenpai-field__label" for="wpfonts-import-file">' . esc_html__( 'JSON 文件', 'wpfonts' ) . '</label>';
 		echo '<span class="wenpai-file" data-wenpai-file data-wenpai-file-local data-multiple="0" data-name="wpfonts_import" data-remove="' . esc_attr__( '移除', 'wpfonts' ) . '">';
 		echo '<span class="wenpai-file__drop" role="button" tabindex="0" aria-label="' . esc_attr__( '拖入 JSON 文件，或点击选择', 'wpfonts' ) . '">';
 		self::icon( 'upload' );
@@ -475,9 +481,16 @@ trait WPFonts_Admin_Notices_CJK_Trait {
 				'label' => __( '我确认用这份文件更新已启用的字体包，并覆盖已确认的文风云列表。', 'wpfonts' ),
 			)
 		);
-		echo '<div class="card-foot start">';
-		echo '<span class="meta">' . esc_html__( '未勾选不能点。密钥不会写入。', 'wpfonts' ) . '</span>';
-		echo '<button type="submit" class="btn btn-secondary" data-wenpai-need-apply disabled>' . esc_html__( '导入 JSON', 'wpfonts' ) . '</button>';
-		echo '</div></form></section>';
+		echo Wenpai_Admin_UI::card_foot_html(
+			array(
+				'start'   => true,
+				'meta'    => __( '未勾选不能点。密钥不会写入。', 'wpfonts' ),
+				'actions' => array(
+					array( 'label' => __( '导入 JSON', 'wpfonts' ), 'type' => 'submit', 'variant' => 'secondary', 'need_apply' => true ),
+				),
+			)
+		);
+		echo '</form>';
+		echo Wenpai_Admin_UI::card_close_html();
 	}
 }

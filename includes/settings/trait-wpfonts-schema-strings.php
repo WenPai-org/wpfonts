@@ -30,7 +30,7 @@ trait WPFonts_Schema_Strings_Trait {
 			'media_clear'            => __( '清除', 'wpfonts' ),
 			'media_empty'            => __( '未选择', 'wpfonts' ),
 			'saved'                  => __( '设置已保存。', 'wpfonts' ),
-			'saving'                 => __( '正在保存…', 'wpfonts' ),
+			'saving'                 => __( '正在保存', 'wpfonts' ),
 			'partial_saved'          => __( '其余设置已保存。', 'wpfonts' ),
 			/* translators: %d: number of fields that were not saved. */
 			'invalid'                => __( '暂时无法保存 %d 项设置，请按字段下的提示修改。', 'wpfonts' ),
@@ -80,7 +80,7 @@ trait WPFonts_Schema_Strings_Trait {
 			'tools_reset_export'     => __( '导出一份', 'wpfonts' ),
 			'tools_reset_button'     => __( '重置设置', 'wpfonts' ),
 			'tools_reset_clear'      => __( '同时清除已保存的密钥', 'wpfonts' ),
-			'tools_reset_busy'       => __( '正在重置…', 'wpfonts' ),
+			'tools_reset_busy'       => __( '正在重置', 'wpfonts' ),
 			/* translators: %d: item position in the list. */
 			'repeater_item'          => __( '第 %d 项', 'wpfonts' ),
 			/* translators: %d: item position in the list. */
@@ -99,7 +99,7 @@ trait WPFonts_Schema_Strings_Trait {
 			'file_choose'            => __( '选择文件', 'wpfonts' ),
 			'file_drop'              => __( '拖入文件，或点击选择', 'wpfonts' ),
 			'file_remove'            => __( '移除', 'wpfonts' ),
-			'file_uploading'         => __( '上传中…', 'wpfonts' ),
+			'file_uploading'         => __( '上传中', 'wpfonts' ),
 			'file_failed'            => __( '上传失败', 'wpfonts' ),
 			'tags_placeholder'       => __( '输入后回车添加', 'wpfonts' ),
 			/* translators: %s: human-readable next run time. */

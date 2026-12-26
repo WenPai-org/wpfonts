@@ -161,22 +161,36 @@ trait WPFonts_Admin_Preview_Status_Trait {
 	 * @return void
 	 */
 	private static function render_project_field( array $settings ) {
+		$display = method_exists( __CLASS__, 'suite_display' ) ? self::suite_display() : array();
+		$wl_hide = ! empty( $display['whitelabel'] ) || ! empty( $display['hide_links'] );
+		$body    = '<div class="field wenpai-field--row">'
+			. '<label class="field-label" for="wpfonts-slug">' . esc_html__( '项目名', 'wpfonts' ) . '</label>'
+			. '<div class="field-ctl">'
+			. '<input type="text" id="wpfonts-slug" name="wpfonts_settings[project_slug]" value="' . esc_attr( $settings['project_slug'] ) . '" autocomplete="off" spellcheck="false">'
+			. '<p class="hint">' . esc_html__( '选填。填写后前台改用项目样式。域名白名单在文风控制台配置，不在本插件里改。', 'wpfonts' ) . '</p>';
+		if ( ! $wl_hide ) {
+			$console_href = Wenpai_Admin_UI::outbound_url( WPFonts_Link::CONSOLE_URL, 'wpfonts', 'settings_project', $display );
+			$body        .= '<p><a class="btn btn-secondary" href="' . esc_url( $console_href ) . '" target="_blank" rel="noopener noreferrer">'
+				. esc_html__( '打开文风控制台', 'wpfonts' ) . ' <span aria-hidden="true">↗</span>'
+				. '<span class="screen-reader-text">' . esc_html__( '（在新标签页打开）', 'wpfonts' ) . '</span></a></p>';
+		}
+		$body .= '</div></div>';
 		echo '<div id="wpfonts-project-wrap"';
-		self::cdn_depends();
+		self::cdn_depends( ! empty( $settings['cdn_enabled'] ) );
 		echo '>';
-		echo '<details id="wpfonts-project">';
-		echo '<summary>' . esc_html__( '项目与白名单', 'wpfonts' ) . '</summary>';
-		echo '<div class="field">';
-		echo '<label class="field-label" for="wpfonts-slug">' . esc_html__( '项目名', 'wpfonts' ) . '</label>';
-		echo '<div class="field-ctl">';
-		echo '<input type="text" id="wpfonts-slug" name="wpfonts_settings[project_slug]" value="' . esc_attr( $settings['project_slug'] ) . '" autocomplete="off" spellcheck="false">';
-		echo '<p class="hint">' . esc_html__( '选填。填写后前台改用项目样式。域名白名单在文风控制台配置，不在本插件里改。', 'wpfonts' ) . '</p>';
-		echo '<p><a class="btn btn-secondary" href="' . esc_url( WPFonts_Link::CONSOLE_URL ) . '" target="_blank" rel="noopener noreferrer">';
-		echo esc_html__( '打开文风控制台', 'wpfonts' );
-		echo '<span class="screen-reader-text">' . esc_html__( '（在新标签页打开）', 'wpfonts' ) . '</span>';
-		echo '</a></p>';
-		echo '</div></div>';
-		echo '</details></div>';
+		Wenpai_Admin_UI::fold_list(
+			array(
+				'items' => array(
+					array(
+						'icon'      => 'settings',
+						'title'     => __( '项目与白名单', 'wpfonts' ),
+						'body_html' => $body,
+						'open'      => '' !== (string) $settings['project_slug'],
+					),
+				),
+			)
+		);
+		echo '</div>';
 	}
 
 	/**
@@ -190,8 +204,7 @@ trait WPFonts_Admin_Preview_Status_Trait {
 		$subset  = WPFonts_Link::subset( isset( $settings['subset'] ) ? $settings['subset'] : '' );
 		$choices = self::subset_choices();
 		$choice  = isset( $choices[ $subset ] ) ? $choices[ $subset ] : $choices['zh-common'];
-		echo '<section class="card" id="wpfonts-selection-summary">';
-		echo '<h2 class="card-title">' . esc_html__( '选用字体', 'wpfonts' ) . '</h2>';
+		echo Wenpai_Admin_UI::card_open_html( array( 'title' => __( '选用字体', 'wpfonts' ), 'tile' => false, 'attrs' => array( 'id' => 'wpfonts-selection-summary' ) ) );
 		$items = array(
 			array(
 				'label' => __( '字体名', 'wpfonts' ),
@@ -211,9 +224,20 @@ trait WPFonts_Admin_Preview_Status_Trait {
 		}
 		echo Wenpai_Admin_UI::status_list_html( array( 'items' => $items ) );
 		if ( '' === $family ) {
-			echo '<div class="card-foot start"><a class="btn btn-secondary" href="' . esc_url( self::page_url( array( 'tab' => 'settings' ) ) ) . '">' . esc_html__( '去设置', 'wpfonts' ) . '</a></div>';
+			echo Wenpai_Admin_UI::card_foot_html(
+				array(
+					'start'   => true,
+					'actions' => array(
+						array(
+							'label'   => __( '去设置', 'wpfonts' ),
+							'href'    => self::page_url( array( 'tab' => 'settings' ) ),
+							'variant' => 'secondary',
+						),
+					),
+				)
+			);
 		}
-		echo '</section>';
+		echo Wenpai_Admin_UI::card_close_html();
 	}
 
 	/**
@@ -224,8 +248,8 @@ trait WPFonts_Admin_Preview_Status_Trait {
 	 * @return void
 	 */
 	private static function render_link_field( array $settings, $state ) {
-		echo '<div class="field"';
-		self::cdn_depends();
+		echo '<div class="field wenpai-field--row"';
+		self::cdn_depends( ! empty( $settings['cdn_enabled'] ) );
 		echo '>';
 		echo '<div class="field-label">' . esc_html__( '样式链接', 'wpfonts' ) . '</div>';
 		echo '<div class="field-ctl">';
@@ -444,12 +468,7 @@ trait WPFonts_Admin_Preview_Status_Trait {
 		return 'warn';
 	}
 
-	/**
-	 * CDN pill label.
-	 *
-	 * @param string $state View state.
-	 * @return string
-	 */
+	/** CDN pill label. @param string $state View state. @return string */
 	private static function cdn_pill_label( $state ) {
 		if ( 'empty' === $state ) {
 			return __( '未开启', 'wpfonts' );

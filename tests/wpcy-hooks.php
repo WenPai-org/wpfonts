@@ -155,7 +155,7 @@ $assert( $status_default['wpfonts'] === $status_default['windfonts'], 'wpfonts a
 $assert( '已接管' === $status_default['windfonts']['pill'], 'default pill mismatch when Google Fonts accel is on' );
 $assert( 'ok' === $status_default['windfonts']['state'], 'default state mismatch' );
 $assert(
-	'Google fonts 加速已开启 · 文风云未开启（所选节点 中国大陆（cn.windfonts.com）） · 已启用字体 0 款（系统字体）' === $status_default['windfonts']['summary'],
+	'Google Fonts 加速已开启 · 文风云未开启（所选节点 中国大陆（cn.windfonts.com）） · 已启用字体 0 款（系统字体）' === $status_default['windfonts']['summary'],
 	'default summary must match exact Google fonts status copy'
 );
 $assert( false === strpos( $status_default['windfonts']['summary'], 'googlefonts.admincdn.com' ), 'default summary must omit admincdn mirror host' );
@@ -170,7 +170,7 @@ $GLOBALS['wpfonts_options']['wpfonts_settings'] = array(
 );
 $status_no_gf = apply_filters( 'wpcy_service_status', array(), array() );
 $assert( '系统字体' === $status_no_gf['windfonts']['pill'], 'pill should fall back to 系统字体 when Google Fonts accel is off' );
-$assert( false === strpos( $status_no_gf['windfonts']['summary'], 'Google fonts 加速已开启' ), 'summary must omit Google Fonts accel when disabled' );
+$assert( false === strpos( $status_no_gf['windfonts']['summary'], 'Google Fonts 加速已开启' ), 'summary must omit Google Fonts accel when disabled' );
 $GLOBALS['wpfonts_options'] = array();
 
 // 2. CDN on, HK node, 2 confirmed cloud faces + 1 enabled package = 3 active fonts.
@@ -212,7 +212,7 @@ $assert( '文风云已开启' === $status_active['windfonts']['pill'], 'active C
 $assert( 'ok' === $status_active['windfonts']['state'], 'active CDN state mismatch' );
 $assert( false !== strpos( $status_active['windfonts']['summary'], '中国香港（hk.windfonts.com）' ), 'active CDN summary missing HK node' );
 $assert( false !== strpos( $status_active['windfonts']['summary'], '3 款' ), 'active CDN summary did not sum cloud + enabled package fonts' );
-$assert( false !== strpos( $status_active['windfonts']['summary'], ' · Google fonts 加速已开启' ), 'active CDN summary missing consistent Google fonts suffix' );
+$assert( false !== strpos( $status_active['windfonts']['summary'], ' · Google Fonts 加速已开启' ), 'active CDN summary missing consistent Google Fonts suffix' );
 
 // 3. CDN on, JP node, 0 faces selected yet -> warn state.
 $GLOBALS['wpfonts_options']['wpfonts_settings'] = array(

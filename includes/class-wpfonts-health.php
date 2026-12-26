@@ -64,6 +64,7 @@ class WPFonts_Health {
 			return 'unreachable';
 		}
 
+		// wenpai-lint-disable-next-line no-sync-http-on-render -- triggered only by admin_post_wpfonts_recheck or POST save.
 		$response = wp_remote_get(
 			WPFonts_Link::KEY_STATUS_URL,
 			array(

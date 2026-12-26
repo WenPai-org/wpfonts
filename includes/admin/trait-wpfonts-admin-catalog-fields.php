@@ -54,13 +54,13 @@ trait WPFonts_Admin_Catalog_Fields_Trait {
 			return;
 		}
 		$regions = array(
-			'cn' => array( __( '中国大陆', 'wpfonts' ), 'cn.windfonts.com' ),
-			'hk' => array( __( '中国香港', 'wpfonts' ), 'hk.windfonts.com' ),
-			'en' => array( __( '国际', 'wpfonts' ), 'en.windfonts.com' ),
-			'jp' => array( __( '日本', 'wpfonts' ), 'jp.windfonts.com' ),
+			'cn' => array( __( '中国大陆', 'wpfonts' ), __( '适合中国大陆访客', 'wpfonts' ) ),
+			'hk' => array( __( '中国香港', 'wpfonts' ), __( '适合港澳台及华南访客', 'wpfonts' ) ),
+			'en' => array( __( '国际', 'wpfonts' ), __( '适合海外及全球访客', 'wpfonts' ) ),
+			'jp' => array( __( '日本', 'wpfonts' ), __( '适合日本及东亚访客', 'wpfonts' ) ),
 		);
-		echo '<div class="field"';
-		self::cdn_depends();
+		echo '<div class="field wenpai-field--row"';
+		self::cdn_depends( ! empty( $settings['cdn_enabled'] ) );
 		echo '><div class="field-label">' . esc_html__( '区域', 'wpfonts' ) . ( class_exists( 'WPFonts_Multisite_UI', false ) ? WPFonts_Multisite_UI::provenance_badge_html( 'region' ) : '' ) . Wenpai_Admin_UI::tip_html( __( '选择文风云字体的加速线路。', 'wpfonts' ) ) . '</div><div class="field-ctl">';
 		echo '<div class="choice-cards cols-2">';
 		foreach ( $regions as $id => $label ) {
@@ -83,8 +83,8 @@ trait WPFonts_Admin_Catalog_Fields_Trait {
 			echo $html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- kit field_html() escapes.
 			return;
 		}
-		echo '<div class="field" id="wpfonts-subset-field"';
-		self::cdn_depends();
+		echo '<div class="field wenpai-field--row" id="wpfonts-subset-field"';
+		self::cdn_depends( ! empty( $settings['cdn_enabled'] ) );
 		echo '>';
 		echo '<div class="field-label" id="wpfonts-subset-label">' . esc_html__( '字符范围', 'wpfonts' ) . ( class_exists( 'WPFonts_Multisite_UI', false ) ? WPFonts_Multisite_UI::provenance_badge_html( 'subset' ) : '' ) . '</div>';
 		echo '<div class="field-ctl">';
@@ -113,7 +113,7 @@ trait WPFonts_Admin_Catalog_Fields_Trait {
 				'hint'  => __( '体积最小，主要覆盖拉丁字符。', 'wpfonts' ),
 			),
 			'zh-common' => array(
-				'label' => __( '常用中文（推荐）', 'wpfonts' ),
+				'label' => __( '常用中文', 'wpfonts' ),
 				'hint'  => __( '日常中文站点够用，体积适中。', 'wpfonts' ),
 			),
 			'zh'        => array(
@@ -134,11 +134,11 @@ trait WPFonts_Admin_Catalog_Fields_Trait {
 	 */
 	private static function catalog_messages() {
 		return array(
-			'loading'  => __( '正在加载字体目录…', 'wpfonts' ),
+			'loading'  => __( '正在加载字体目录', 'wpfonts' ),
 			'fail'     => __( '暂时读不到字体目录。你可以手动填写字体名，稍后再试。', 'wpfonts' ),
 			'empty'    => __( '没有匹配的字体。改个词，或手动填写。', 'wpfonts' ),
 			'loaded'   => __( '结果来自已加载页', 'wpfonts' ),
-			'updating' => __( '正在更新字体目录…', 'wpfonts' ),
+			'updating' => __( '正在更新字体目录', 'wpfonts' ),
 			'updated'  => __( '字体目录已更新。', 'wpfonts' ),
 			'stale'    => __( '暂时更新不了，仍显示上次保存的目录。稍后再试。', 'wpfonts' ),
 			'refresh'  => __( '更新字体目录', 'wpfonts' ),
@@ -157,7 +157,7 @@ trait WPFonts_Admin_Catalog_Fields_Trait {
 		echo '<div class="field wenpai-field--row"'; self::cdn_depends(); echo $cdn_on ? '>' : ' hidden inert data-wenpai-dep-hidden>';
 		echo '<label class="field-label" for="wpfonts-api-key">' . esc_html__( '文风 API Key', 'wpfonts' ) . '</label><div class="field-ctl">';
 		$placeholder = $has_key ? __( '留空表示不修改', 'wpfonts' ) : __( '粘贴文风 API Key', 'wpfonts' );
-		echo '<input type="password" id="wpfonts-api-key" name="wpfonts_settings[api_key]" value="" autocomplete="new-password" spellcheck="false" placeholder="' . esc_attr( $placeholder ) . '">';
+		echo '<input type="password" id="wpfonts-api-key" name="wpfonts_settings[api_key]" value="" autocomplete="new-password" spellcheck="false" data-wenpai-secret="1" placeholder="' . esc_attr( $placeholder ) . '">';
 		if ( $has_key ) {
 			$mask = WPFonts_Settings::mask( WPFonts_Settings::api_key() );
 			if ( 'invalid' === $state ) {
@@ -195,13 +195,13 @@ trait WPFonts_Admin_Catalog_Fields_Trait {
 			echo $html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- kit field_html() escapes.
 			return;
 		}
-		echo '<div class="field"';
-		self::cdn_depends();
+		echo '<div class="field wenpai-field--row"';
+		self::cdn_depends( ! empty( $settings['cdn_enabled'] ) );
 		echo '>';
 		echo '<label class="field-label" for="wpfonts-family">' . esc_html__( '字体名', 'wpfonts' ) . '</label>';
 		echo '<div class="field-ctl">';
-		echo '<input type="text" id="wpfonts-family" name="wpfonts_settings[family]" value="' . esc_attr( $settings['family'] ) . '" placeholder="wenfeng-ibmps" autocomplete="off" spellcheck="false">';
-		echo '<p class="hint">' . esc_html__( '也可直接填写，例如 wenfeng-ibmps。填了项目名后，公开地址可以不填字体名。', 'wpfonts' ) . '</p>';
+		echo '<input type="text" id="wpfonts-family" name="wpfonts_settings[family]" value="' . esc_attr( $settings['family'] ) . '" placeholder="' . esc_attr__( '输入字体标识', 'wpfonts' ) . '" autocomplete="off" spellcheck="false">';
+		echo '<p class="hint">' . esc_html__( '也可直接填写字体标识。填了项目名后，公开地址可以不填字体名。', 'wpfonts' ) . '</p>';
 		echo '</div></div>';
 	}
 
@@ -232,8 +232,8 @@ trait WPFonts_Admin_Catalog_Fields_Trait {
 			}
 		}
 
-		echo '<div class="field" id="wpfonts-catalog-field"';
-		self::cdn_depends();
+		echo '<div class="field wenpai-field--row" id="wpfonts-catalog-field"';
+		self::cdn_depends( ! empty( $settings['cdn_enabled'] ) );
 		echo '>';
 		echo '<div class="field-label" id="wpfonts-catalog-label">' . esc_html__( '选用字体', 'wpfonts' ) . '</div>';
 		echo '<div class="field-ctl">';
@@ -246,10 +246,10 @@ trait WPFonts_Admin_Catalog_Fields_Trait {
 			echo '<input type="hidden" name="wpfonts_settings[families][]" value="' . esc_attr( $token ) . '">';
 		}
 		echo '</div>';
-		echo '<p class="field-help">' . esc_html__( '从下方勾选所需文风字体，或在「字体名」里手动填写。选中的字体会写进前台加载的样式地址，支持多选。目录每月仅自动更新一次，如有需要可点击「更新字体目录」立即刷新。', 'wpfonts' ) . '</p>';
+		echo '<p class="field-help">' . esc_html__( '从下方勾选所需文风字体，或在「字体名」里手动填写。选中的字体会写进前台加载的样式地址，支持多选。目录每月自动更新一次，需要时可点击「更新字体目录」手动刷新。', 'wpfonts' ) . '</p>';
 		echo '<p class="wpfonts-catalog-actions"><button type="button" class="btn btn-secondary" id="wpfonts-catalog-refresh">' . esc_html( $messages['refresh'] ) . '</button></p>';
 		echo '<input type="search" id="wpfonts-catalog-search" placeholder="' . esc_attr__( '搜索字体名', 'wpfonts' ) . '" aria-label="' . esc_attr__( '搜索字体名', 'wpfonts' ) . '" autocomplete="off" spellcheck="false" aria-controls="wpfonts-catalog-list">';
-		echo '<div id="wpfonts-catalog" data-preview-base="' . esc_url( home_url( '/' ) ) . '" data-preview-label="' . esc_attr__( '前台预览', 'wpfonts' ) . '" data-source-label="' . esc_attr__( '字体详情', 'wpfonts' ) . '" data-license-label="' . esc_attr__( '授权协议', 'wpfonts' ) . '" data-copy-done="' . esc_attr__( '已复制', 'wpfonts' ) . '" data-copy-title="' . esc_attr__( '点击复制', 'wpfonts' ) . '" data-loading="' . esc_attr( $messages['loading'] ) . '" data-fail="' . esc_attr( $messages['fail'] ) . '" data-empty="' . esc_attr( $messages['empty'] ) . '" data-loaded="' . esc_attr( $messages['loaded'] ) . '" data-updating="' . esc_attr( $messages['updating'] ) . '" data-updated="' . esc_attr( $messages['updated'] ) . '" data-stale="' . esc_attr( $messages['stale'] ) . '" data-glyph="' . esc_attr__( '字形预览', 'wpfonts' ) . '" data-glyph-sample="' . esc_attr__( '永和九年', 'wpfonts' ) . '">';
+		echo '<div id="wpfonts-catalog" data-preview-base="' . esc_url( home_url( '/' ) ) . '" data-preview-label="' . esc_attr__( '前台预览', 'wpfonts' ) . '" data-source-label="' . esc_attr__( '字体详情', 'wpfonts' ) . '" data-license-label="' . esc_attr__( '授权协议', 'wpfonts' ) . '" data-copy-done="' . esc_attr__( '已复制', 'wpfonts' ) . '" data-copy-title="' . esc_attr__( '复制标识', 'wpfonts' ) . '" data-loading="' . esc_attr( $messages['loading'] ) . '" data-fail="' . esc_attr( $messages['fail'] ) . '" data-empty="' . esc_attr( $messages['empty'] ) . '" data-loaded="' . esc_attr( $messages['loaded'] ) . '" data-updating="' . esc_attr( $messages['updating'] ) . '" data-updated="' . esc_attr( $messages['updated'] ) . '" data-stale="' . esc_attr( $messages['stale'] ) . '" data-glyph="' . esc_attr__( '字形预览', 'wpfonts' ) . '" data-glyph-sample="' . esc_attr__( '永和九年', 'wpfonts' ) . '">';
 		if ( $failed ) {
 			echo '<p class="hint" id="wpfonts-catalog-status">' . esc_html( $messages['missing'] ) . '</p>';
 		} elseif ( array() === $fonts ) {
@@ -320,11 +320,18 @@ trait WPFonts_Admin_Catalog_Fields_Trait {
 			echo ' style="' . esc_attr( $style ) . '"';
 		}
 		echo '>' . esc_html( $name ) . '</span>';
-		echo '<span class="d"><button type="button" class="wpfonts-token" data-wenpai-copy-text="' . esc_attr( $id ) . '" data-done-label="' . esc_attr__( '已复制', 'wpfonts' ) . '" title="' . esc_attr__( '点击复制', 'wpfonts' ) . '">' . esc_html( $id ) . '</button>';
-		echo '<a class="wpfonts-preview-link" href="' . esc_url( add_query_arg( array( 'wpfonts_preview' => $id ), home_url( '/' ) ) ) . '" target="_blank" rel="noopener noreferrer">' . esc_html__( '前台预览', 'wpfonts' ) . '</a>';
-		echo '<a class="wpfonts-source-link" href="' . esc_url( 'https://app.windfonts.com/fonts/' . rawurlencode( (string) preg_replace( '/^wenfeng-/', '', $id ) ) ) . '" target="_blank" rel="noopener noreferrer">' . esc_html__( '字体详情', 'wpfonts' ) . '</a>';
-		if ( isset( $font['licenseUrl'] ) && '' !== $font['licenseUrl'] ) {
-			echo '<a class="wpfonts-license-link" href="' . esc_url( $font['licenseUrl'] ) . '" target="_blank" rel="noopener noreferrer">' . esc_html__( '授权协议', 'wpfonts' ) . '</a>';
+		$display = method_exists( __CLASS__, 'suite_display' ) ? self::suite_display() : array();
+		$wl_hide = ! empty( $display['whitelabel'] ) || ! empty( $display['hide_links'] );
+		echo '<span class="d"><button type="button" class="wpfonts-token" data-wenpai-copy-text="' . esc_attr( $id ) . '" data-done-label="' . esc_attr__( '已复制', 'wpfonts' ) . '" title="' . esc_attr__( '复制标识', 'wpfonts' ) . '">' . esc_html( $id ) . '</button>';
+		echo '<a class="wpfonts-preview-link" href="' . esc_url( add_query_arg( array( 'wpfonts_preview' => $id ), home_url( '/' ) ) ) . '" target="_blank" rel="noopener noreferrer">' . esc_html__( '前台预览', 'wpfonts' ) . ' <span aria-hidden="true">↗</span></a>';
+		if ( ! $wl_hide ) {
+			$src_href = class_exists( 'Wenpai_Admin_UI', false )
+				? Wenpai_Admin_UI::outbound_url( 'https://app.windfonts.com/fonts/' . rawurlencode( (string) preg_replace( '/^wenfeng-/', '', $id ) ), 'wpfonts', 'catalog_detail', $display )
+				: 'https://app.windfonts.com/fonts/' . rawurlencode( (string) preg_replace( '/^wenfeng-/', '', $id ) );
+			echo '<a class="wpfonts-source-link" href="' . esc_url( $src_href ) . '" target="_blank" rel="noopener noreferrer">' . esc_html__( '字体详情', 'wpfonts' ) . ' <span aria-hidden="true">↗</span></a>';
+		}
+		if ( ! $wl_hide && isset( $font['licenseUrl'] ) && '' !== $font['licenseUrl'] ) {
+			echo '<a class="wpfonts-license-link" href="' . esc_url( $font['licenseUrl'] ) . '" target="_blank" rel="noopener noreferrer">' . esc_html__( '授权协议', 'wpfonts' ) . ' <span aria-hidden="true">↗</span></a>';
 		}
 		echo '</span>';
 		if ( $has_css ) {

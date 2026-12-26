@@ -172,7 +172,8 @@ foreach ( glob( $out . '/*.html' ) as $fixture_path ) {
 		fwrite( STDERR, $fixture_name . " still links feedback to GitHub issues.\n" );
 		exit( 1 );
 	}
-	if ( 1 !== substr_count( $fixture_html, $version_label ) || 1 !== substr_count( $fixture_html, $docs_link ) ) {
+	$docs_count = preg_match_all( '#href="https://wpcy\.com/fonts(?:\?[^"]*)?" target="_blank" rel="noopener noreferrer">使用文档#', $fixture_html );
+	if ( 1 !== substr_count( $fixture_html, $version_label ) || 1 !== $docs_count ) {
 		fwrite( STDERR, $fixture_name . " footer is not the plugin name, version, and one docs link.\n" );
 		exit( 1 );
 	}

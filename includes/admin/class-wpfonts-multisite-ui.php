@@ -103,7 +103,7 @@ if ( ! class_exists( 'WPFonts_Multisite_UI', false ) ) {
 		 */
 		public static function lock_catalog() {
 			return array(
-				'cdn_enabled'      => array( 'label' => __( '开启文风云', 'wpfonts' ), 'meta' => __( '云端开关', 'wpfonts' ) ),
+				'cdn_enabled'      => array( 'label' => __( '文风云', 'wpfonts' ), 'meta' => __( '云端开关', 'wpfonts' ) ),
 				'region'           => array( 'label' => __( '加速节点区域', 'wpfonts' ), 'meta' => __( '线路分发', 'wpfonts' ) ),
 				'custom_cdn_host'  => array( 'label' => __( '企业自定义域名', 'wpfonts' ), 'meta' => __( '线路分发', 'wpfonts' ) ),
 				'subset'           => array( 'label' => __( '默认字符范围', 'wpfonts' ), 'meta' => __( '字体分片', 'wpfonts' ) ),
@@ -120,6 +120,52 @@ if ( ! class_exists( 'WPFonts_Multisite_UI', false ) ) {
 		 * @param string $key Field key.
 		 * @return string constant|network_locked|site_override|network_default
 		 */
+		/**
+		 * Return all field keys locked read-only on the current subsite.
+		 *
+		 * @return string[]
+		 */
+		public static function locked_field_keys() {
+			if ( ! ( function_exists( 'is_multisite' ) && is_multisite() ) || ( function_exists( 'is_network_admin' ) && is_network_admin() ) ) {
+				return array();
+			}
+			if ( ! WPFonts_Multisite_Store::is_network_enabled() ) {
+				return array();
+			}
+			$out = array();
+			foreach ( array_keys( self::lock_catalog() ) as $k ) {
+				$src = self::field_provenance( (string) $k );
+				if ( 'network_locked' === $src || 'constant' === $src ) {
+					$out[] = (string) $k;
+				}
+			}
+			return $out;
+		}
+
+		/**
+		 * Render a kit switch control with native checkbox fallback.
+		 *
+		 * @param string $id      Control ID.
+		 * @param string $name    Input name.
+		 * @param bool   $checked Checked state.
+		 * @return string
+		 */
+		private static function switch_control_html( $id, $name, $checked ) {
+			if ( class_exists( 'Wenpai_Admin_Settings', false ) && method_exists( 'Wenpai_Admin_Settings', 'switch_html' ) ) {
+				return Wenpai_Admin_Settings::switch_html(
+					array(
+						'id'      => $id,
+						'name'    => $name,
+						'checked' => (bool) $checked,
+						'on'      => __( '已开启', 'wpfonts' ),
+						'off'     => __( '未开启', 'wpfonts' ),
+					)
+				);
+			}
+			return '<input type="hidden" name="' . esc_attr( $name ) . '" value="0" />'
+				. '<input type="checkbox" id="' . esc_attr( $id ) . '" name="' . esc_attr( $name ) . '" value="1"' . checked( (bool) $checked, true, false ) . ' />';
+		}
+
 		public static function field_provenance( $key ) {
 			$key    = (string) $key;
 			$consts = WPFonts_Multisite_Store::constant_map();
@@ -263,23 +309,39 @@ if ( ! class_exists( 'WPFonts_Multisite_UI', false ) ) {
 				? network_admin_url( 'edit.php?action=' . self::SAVE_ACTION )
 				: 'edit.php?action=' . self::SAVE_ACTION;
 
+			$display = array(
+				'brand'        => '',
+				'feedback_url' => '',
+				'docs_url'     => '',
+				'whitelabel'   => defined( 'WPCY_WHITELABEL' ) && WPCY_WHITELABEL,
+				'hide_links'   => defined( 'WPCY_WHITELABEL' ) && WPCY_WHITELABEL,
+			);
+			if ( function_exists( 'apply_filters' ) ) {
+				$filtered = apply_filters( 'wenpai_plugin_display', $display, 'wpfonts' );
+				if ( is_array( $filtered ) ) {
+					$display = array_merge( $display, $filtered );
+				}
+			}
+			$wl    = ! empty( $display['whitelabel'] ) || ! empty( $display['hide_links'] );
+			$title = ! empty( $display['brand'] ) && is_string( $display['brand'] ) ? (string) $display['brand'] : __( '文派字库', 'wpfonts' );
 			$shell = array(
 				'slug'           => 'wpfonts',
-				'name'           => __( '文派字库 · 文派多站点', 'wpfonts' ),
+				'name'           => $title,
 				'row_icon_style' => 'bare',
+				'whitelabel'     => $wl,
 				'current'        => 'network',
-				'version'        => 'WPFonts ' . ( defined( 'WPFONTS_VERSION' ) ? WPFONTS_VERSION : '1.3.0' ),
-				'doc_url'        => 'https://wpcy.com/fonts',
+				'version'        => ( $wl ? $title : 'WPFonts' ) . ' ' . ( defined( 'WPFONTS_VERSION' ) ? WPFONTS_VERSION : '1.3.0' ),
+				'doc_url'        => ! empty( $display['docs_url'] ) ? (string) $display['docs_url'] : ( $wl ? '' : 'https://wpcy.com/fonts' ),
 				'doc_label'      => __( '使用文档', 'wpfonts' ),
-				'feedback_url'   => 'https://meta.cyberforums.com/new-topic?category_id=2&tags=wpfonts',
+				'feedback_url'   => ! empty( $display['feedback_url'] ) ? (string) $display['feedback_url'] : ( $wl ? '' : 'https://wpcy.com/support' ),
 				'feedback_label' => __( '反馈', 'wpfonts' ),
 				'tabs'           => array(
-					array( 'id' => 'network', 'label' => __( '多站点默认与锁定', 'wpfonts' ), 'url' => self::network_settings_url() ),
+					array( 'id' => 'network', 'label' => __( '多站点', 'wpfonts' ), 'url' => self::network_settings_url() ),
 				),
 			);
 
 			Wenpai_Admin_Shell::open( $shell );
-			Wenpai_Admin_Shell::page_head( __( '文派多站点网络配置', 'wpfonts' ), __( '统一配置全网默认文风云加速节点、字符分片与子站字段锁定规则。', 'wpfonts' ) );
+			Wenpai_Admin_Shell::page_head( __( '文派多站点网络配置', 'wpfonts' ), __( '统一配置全网默认节点、字符范围与子站锁定策略。', 'wpfonts' ) );
 
 			// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only query flag.
 			if ( ! empty( $_GET['updated'] ) ) {
@@ -294,15 +356,14 @@ if ( ! class_exists( 'WPFonts_Multisite_UI', false ) ) {
 				wp_nonce_field( self::SAVE_ACTION );
 			}
 
-			Wenpai_Admin_UI::card_open( array( 'title' => __( '网络策略与子站菜单可见性', 'wpfonts' ), 'icon' => 'layers' ) );
+			Wenpai_Admin_UI::card_open( array( 'title' => __( '网络策略与子站菜单可见性', 'wpfonts' ), 'tile' => false ) );
 			echo Wenpai_Admin_UI::row_html(
 				array(
 					'icon'         => 'cloud',
 					'icon_style'   => 'bare',
-					'title'        => __( '启用文派多站点默认配置', 'wpfonts' ),
+					'title'        => __( '文派多站点默认配置', 'wpfonts' ),
 					'desc'         => __( '开启后，各子站默认继承下方文风云线路与字符范围策略。', 'wpfonts' ),
-					'control_html' => '<input type="hidden" name="wpfonts_network_enabled" value="0" />'
-						. '<input type="checkbox" id="wpfonts_network_enabled" name="wpfonts_network_enabled" value="1"' . checked( $net_enabled, true, false ) . ' />',
+					'control_html' => self::switch_control_html( 'wpfonts_network_enabled', 'wpfonts_network_enabled', $net_enabled ),
 				)
 			);
 			if ( method_exists( 'Wenpai_Admin_UI', 'network_hide_subsite_menu_row' ) ) {
@@ -314,63 +375,70 @@ if ( ! class_exists( 'WPFonts_Multisite_UI', false ) ) {
 			}
 			Wenpai_Admin_UI::card_close();
 
-			Wenpai_Admin_UI::card_open( array( 'title' => __( '全网默认字体线路与字段锁定', 'wpfonts' ), 'icon' => 'server' ) );
+			$net_region = isset( $net['region'] ) ? (string) $net['region'] : 'cn';
+			if ( ! in_array( $net_region, array( 'cn', 'hk', 'en', 'jp' ), true ) ) {
+				$net_region = 'cn';
+			}
+			Wenpai_Admin_UI::card_open( array( 'title' => __( '全网默认字体线路与字段锁定', 'wpfonts' ), 'tile' => false ) );
 			echo Wenpai_Admin_UI::row_html(
 				array(
-					'title'        => __( '开启文风云', 'wpfonts' ),
-					'control_html' => '<input type="hidden" name="wpfonts_net[cdn_enabled]" value="0" />'
-						. '<input type="checkbox" name="wpfonts_net[cdn_enabled]" value="1"' . checked( ! empty( $net['cdn_enabled'] ), true, false ) . ' /> '
-						. self::network_lock_toggle_html( 'cdn_enabled', defined( 'WPFONTS_CDN_ENABLED' ) ),
+					'title'        => __( '文风云', 'wpfonts' ),
+					'control_html' => '<span class="wenpai-row-actions">'
+						. self::switch_control_html( 'wpfonts-net-cdn-enabled', 'wpfonts_net[cdn_enabled]', ! empty( $net['cdn_enabled'] ) )
+						. ' ' . self::network_lock_toggle_html( 'cdn_enabled', defined( 'WPFONTS_CDN_ENABLED' ) )
+						. '</span>',
 				)
 			);
 			echo Wenpai_Admin_UI::row_html(
 				array(
 					'title'        => __( '加速节点区域', 'wpfonts' ),
-					'control_html' => Wenpai_Admin_UI::seg_radio_html(
+					'control_html' => '<span class="wenpai-row-actions">' . Wenpai_Admin_UI::seg_radio_html(
 						array(
 							'name'  => 'wpfonts_net[region]',
-							'value' => (string) $net['region'],
+							'value' => $net_region,
 							'label' => __( '加速节点区域', 'wpfonts' ),
 							'items' => array(
-								'cn'   => __( '中国大陆', 'wpfonts' ),
-								'hk'   => __( '中国香港', 'wpfonts' ),
-								'en'   => __( '国际', 'wpfonts' ),
-								'auto' => __( '智能双线', 'wpfonts' ),
+								'cn' => __( '中国大陆', 'wpfonts' ),
+								'hk' => __( '中国香港', 'wpfonts' ),
+								'en' => __( '国际', 'wpfonts' ),
+								'jp' => __( '日本', 'wpfonts' ),
 							),
 						)
-					) . ' ' . self::network_lock_toggle_html( 'region', defined( 'WPFONTS_REGION' ) ),
+					) . ' ' . self::network_lock_toggle_html( 'region', defined( 'WPFONTS_REGION' ) ) . '</span>',
 				)
 			);
 			echo Wenpai_Admin_UI::row_html(
 				array(
 					'title'        => __( '默认字符范围', 'wpfonts' ),
-					'control_html' => Wenpai_Admin_UI::seg_radio_html(
+					'control_html' => '<span class="wenpai-row-actions">' . Wenpai_Admin_UI::seg_radio_html(
 						array(
 							'name'  => 'wpfonts_net[subset]',
 							'value' => (string) $net['subset'],
 							'label' => __( '默认字符范围', 'wpfonts' ),
 							'items' => array(
 								'zh-common' => __( '常用中文', 'wpfonts' ),
-								'full'   => __( '全量中文', 'wpfonts' ),
-								'en'     => __( '拉丁西文', 'wpfonts' ),
+								'full'      => __( '全量中文', 'wpfonts' ),
+								'en'        => __( '拉丁西文', 'wpfonts' ),
 							),
 						)
-					) . ' ' . self::network_lock_toggle_html( 'subset', defined( 'WPFONTS_SUBSET' ) ),
+					) . ' ' . self::network_lock_toggle_html( 'subset', defined( 'WPFONTS_SUBSET' ) ) . '</span>',
 				)
 			);
 			echo Wenpai_Admin_UI::row_html(
 				array(
-					'title'        => __( '全网文风 API Key（留空保持不变）', 'wpfonts' ),
-					'control_html' => '<input type="password" name="wpfonts_net[api_key]" value="" autocomplete="new-password" /> '
-						. self::network_lock_toggle_html( 'api_key' ),
+					'title'        => __( '全网文风 API Key', 'wpfonts' ),
+					'desc'         => __( '留空保持不变。', 'wpfonts' ),
+					'control_html' => '<span class="wenpai-row-actions"><input type="password" name="wpfonts_net[api_key]" value="" autocomplete="new-password" data-wenpai-secret="1" /> '
+						. self::network_lock_toggle_html( 'api_key' ) . '</span>',
 				)
 			);
 			echo Wenpai_Admin_UI::row_html(
 				array(
 					'title'        => __( '按页面按需加载', 'wpfonts' ),
-					'control_html' => '<input type="hidden" name="wpfonts_net[conditional_load]" value="0" />'
-						. '<input type="checkbox" name="wpfonts_net[conditional_load]" value="1"' . checked( ! empty( $net['conditional_load'] ), true, false ) . ' /> '
-						. self::network_lock_toggle_html( 'conditional_load' ),
+					'control_html' => '<span class="wenpai-row-actions">'
+						. self::switch_control_html( 'wpfonts-net-cond-load', 'wpfonts_net[conditional_load]', ! empty( $net['conditional_load'] ) )
+						. ' ' . self::network_lock_toggle_html( 'conditional_load' )
+						. '</span>',
 				)
 			);
 			Wenpai_Admin_UI::card_close();

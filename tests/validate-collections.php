@@ -160,7 +160,7 @@ $admin = implode( "\n", array_map( 'file_get_contents', array_merge( array( $roo
 $embed = file_get_contents( $root . '/includes/class-wpfonts-embed.php' );
 $assert( false !== strpos( $admin, "'admin_menu'" ), 'Admin screen must register under admin_menu.' );
 $assert( false !== strpos( $admin, 'Wenpai_Admin_Shell::open' ), 'Admin screen must open Wenpai_Admin_Shell.' );
-$assert( false !== strpos( $admin, 'wenpai-subnav' ), 'Settings must use the kit subnav.' );
+$assert( false !== strpos( $admin, 'Wenpai_Admin_UI::subnav_html' ), 'Settings must use the kit subnav.' );
 $assert( false === strpos( $admin, '文派许可证' ), 'Admin UI must not mention the WenPai license.' );
 $assert( false === strpos( $admin, 'updates.wenpai.net' ), 'Admin UI must not explain the update host.' );
 $assert( false === strpos( $admin, 'render_license_card' ), 'License card must stay removed.' );
@@ -172,11 +172,11 @@ $assert( false !== strpos( $admin, '文风字体包' ), 'Admin UI lost 文风字
 $assert( false !== strpos( $admin, '选用字体' ), 'Font picker title is missing.' );
 $assert( false !== strpos( $admin, '从下方勾选所需文风字体，或在「字体名」里手动填写。' ), 'Font picker description drifted.' );
 $assert( false !== strpos( $admin, '搜索字体名' ), 'Catalog search placeholder drifted.' );
-$assert( false !== strpos( $admin, '正在加载字体目录…' ), 'Catalog loading copy drifted.' );
+$assert( false !== strpos( $admin, '正在加载字体目录' ), 'Catalog loading copy drifted.' );
 $assert( false !== strpos( $admin, '暂时读不到字体目录。你可以手动填写字体名，稍后再试。' ), 'Catalog failure copy drifted.' );
 $assert( false !== strpos( $admin, '没有匹配的字体。改个词，或手动填写。' ), 'Catalog empty copy drifted.' );
 $assert( false !== strpos( $admin, '结果来自已加载页' ), 'Loaded-page note drifted.' );
-$assert( false !== strpos( $admin, '也可直接填写，例如 wenfeng-ibmps。填了项目名后，公开地址可以不填字体名。' ), 'Manual family hint drifted.' );
+$assert( false !== strpos( $admin, '也可直接填写字体标识。填了项目名后，公开地址可以不填字体名。' ), 'Manual family hint drifted.' );
 $assert( false !== strpos( $admin, '体积最小，主要覆盖拉丁字符。' ), 'Latin subset copy drifted.' );
 $assert( false !== strpos( $admin, '日常中文站点够用，体积适中。' ), 'Common Chinese subset copy drifted.' );
 $assert( false !== strpos( $admin, '生僻字更多，体积明显更大。' ), 'Broader Chinese subset copy drifted.' );
@@ -206,7 +206,7 @@ $assert( false === strpos( $admin, 'form-table' ), 'Admin screen must not use fo
 $assert( false === strpos( $admin, 'confirm(' ), 'Package delete must not use confirm().' );
 $assert( false === strpos( $admin, 'onclick=' ), 'Package delete must not use an onclick confirm.' );
 $assert( false !== strpos( $admin, 'gate_html' ), 'Package delete must use the kit gate.' );
-$assert( false !== strpos( $admin, 'data-wenpai-need-apply' ), 'Delete button must stay disabled until the gate is checked.' );
+$assert( false !== strpos( $admin, "'need_apply' => true" ), 'Delete button must stay disabled until the gate is checked.' );
 $assert( false !== strpos( $admin, '删除后本站不再提供这份字体。我已核对。' ), 'Delete gate copy drifted.' );
 $assert( false !== strpos( $admin, '未勾选不能点。' ), 'Delete gate hint drifted.' );
 $assert( false !== strpos( $admin, "check_admin_referer( 'wpfonts_package_delete' )" ), 'Delete handler lost its nonce check.' );

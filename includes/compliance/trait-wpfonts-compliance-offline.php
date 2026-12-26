@@ -37,7 +37,7 @@ trait WPFonts_Compliance_Offline_Trait {
 					'license_type'       => '文风本地收录目录（离线核验）',
 					'bundle_export_safe' => false,
 					'status'             => 'pass',
-					'reason'             => '已收录于文风本地目录快照，联网后可获取完整 SPDX 与 Ed25519 签章清单。',
+					'reason'             => '已收录于文风本地目录快照，联网后可获取完整授权许可与远端数字签章清单。',
 				);
 			} else {
 				++$unk;
@@ -66,7 +66,7 @@ trait WPFonts_Compliance_Offline_Trait {
 		);
 		$attest = array(
 			'signed'               => false,
-			'algorithm'            => 'Ed25519',
+			'algorithm'            => '',
 			'payloadSha256'        => hash( 'sha256', (string) json_encode( array( 'summary' => $summary, 'items' => $items ) ) ),
 			'signature'            => null,
 			'publicKeyFingerprint' => null,
@@ -93,7 +93,7 @@ trait WPFonts_Compliance_Offline_Trait {
 			'- 站点地址：' . ( '' !== $summary['siteUrl'] ? $summary['siteUrl'] : '未指定' ),
 			'- 生成时间：' . $summary['generatedAt'],
 			'- 核验结论：共 ' . $summary['total'] . ' 款字体（本地目录命中 ' . $summary['passCount'] . ' 款，待核实 ' . $summary['unknownCount'] . ' 款）',
-			'- Ed25519 签章：离线兜底模式未附加远端签章（本地 SHA-256 摘要 `' . $attest['payloadSha256'] . '`）',
+			'- 数字签章：离线兜底模式未附加远端签章（本地 SHA-256 摘要 `' . $attest['payloadSha256'] . '`）',
 			'',
 		);
 		if ( array() === $items ) {
@@ -113,7 +113,7 @@ trait WPFonts_Compliance_Offline_Trait {
 			}
 		}
 		$lines[] = '';
-		$lines[] = '联网状态下可获取 `https://api.windfonts.com/v1/compliance/report` 返回的 Ed25519 签章清单；如需商用字体托管或项目级授权管理，可前往文风云（`https://app.windfonts.com`），开源许可归档见文风开源（`https://wenfeng.org`）。';
+		$lines[] = '联网状态下可获取在线合规报告与数字签章清单；如需商用字体托管或项目级授权管理，可访问文风云（`https://app.windfonts.com`），开源许可归档见文风开源（`https://wenfeng.org`）。';
 		return implode( "\n", $lines );
 	}
 

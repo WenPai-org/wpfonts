@@ -65,7 +65,7 @@ trait WPFonts_Admin_Packages_Actions_Trait {
 		} elseif ( 'deleted' === $note ) {
 			self::notice( 'ok', __( '已删除这份字体包。前台和全站样式不再使用它，本站文件也已移除。', 'wpfonts' ) );
 		} elseif ( 'failed' === $note ) {
-			self::notice( 'bad', __( '装不上。请用文风已切好的 zip（内含样式和 woff2）。', 'wpfonts' ) );
+			self::notice( 'bad', __( '暂时无法安装字体包，请上传文风已切好的 zip（内含样式和 woff2）。', 'wpfonts' ) );
 		}
 		if ( array() === $packages ) {
 			self::render_install_zone( true );
@@ -85,7 +85,7 @@ trait WPFonts_Admin_Packages_Actions_Trait {
 	 * @return void
 	 */
 	private static function render_install_zone( $blank ) {
-		echo '<section class="card" id="wpfonts-install-zone">';
+		echo Wenpai_Admin_UI::card_open_html( array( 'attrs' => array( 'id' => 'wpfonts-install-zone' ) ) );
 		echo '<form id="wpfonts-install-form" method="post" enctype="multipart/form-data" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '">';
 		wp_nonce_field( 'wpfonts_install_package' );
 		echo '<input type="hidden" name="action" value="wpfonts_install_package">';
@@ -100,9 +100,9 @@ trait WPFonts_Admin_Packages_Actions_Trait {
 		if ( ! $blank ) {
 			echo '<p class="meta wpfonts-install-note">' . esc_html__( '安装后由本站托管、直接加载。', 'wpfonts' ) . '</p>';
 		}
-		echo '<p class="meta" id="wpfonts-install-status" data-busy="' . esc_attr__( '正在安装…', 'wpfonts' ) . '" hidden></p>';
+		echo '<p class="meta" id="wpfonts-install-status" data-busy="' . esc_attr__( '正在安装', 'wpfonts' ) . '" hidden></p>';
 		echo '</form>';
-		echo '</section>';
+		echo Wenpai_Admin_UI::card_close_html();
 	}
 
 	/**
@@ -113,7 +113,7 @@ trait WPFonts_Admin_Packages_Actions_Trait {
 	 */
 	private static function render_package_row( array $package ) {
 		$on = ! empty( $package['enabled'] );
-		echo '<section class="card">';
+		echo Wenpai_Admin_UI::card_open_html();
 		ob_start();
 		echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '">';
 		wp_nonce_field( 'wpfonts_package_toggle' );
@@ -148,12 +148,17 @@ trait WPFonts_Admin_Packages_Actions_Trait {
 				'label' => __( '删除后本站不再提供这份字体。我已核对。', 'wpfonts' ),
 			)
 		);
-		echo '<div class="card-foot start">';
-		echo '<span class="meta">' . esc_html__( '未勾选不能点。', 'wpfonts' ) . '</span>';
-		echo '<button type="submit" class="btn btn-danger" data-wenpai-need-apply disabled>' . esc_html__( '删除', 'wpfonts' ) . '</button>';
-		echo '</div>';
+		echo Wenpai_Admin_UI::card_foot_html(
+			array(
+				'start'   => true,
+				'meta'    => __( '未勾选不能点。', 'wpfonts' ),
+				'actions' => array(
+					array( 'label' => __( '删除', 'wpfonts' ), 'type' => 'submit', 'variant' => 'danger', 'need_apply' => true, 'disabled' => true ),
+				),
+			)
+		);
 		echo '</form>';
-		echo '</section>';
+		echo Wenpai_Admin_UI::card_close_html();
 	}
 
 	/**
