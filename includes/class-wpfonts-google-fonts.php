@@ -154,7 +154,7 @@ class WPFonts_Google_Fonts {
 	 * @return array<string, string>
 	 */
 	public static function mirror_choices() {
-		$label = function_exists( '__' ) ? __( 'googlefonts.admincdn.com（推荐 · 文风加速节点）', 'wpfonts' ) : 'googlefonts.admincdn.com（推荐 · 文风加速节点）';
+		$label = function_exists( '__' ) ? __( 'googlefonts.admincdn.com（推荐 · AdminCDN 国内节点）', 'wpfonts' ) : 'googlefonts.admincdn.com（推荐 · AdminCDN 国内节点）';
 		return array(
 			'admincdn'      => $label,
 			'wenpai'        => 'googlefonts.wenpai.com.cn',

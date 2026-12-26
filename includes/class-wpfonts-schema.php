@@ -73,7 +73,7 @@ class WPFonts_Schema {
 		$gf_mirrors = class_exists( 'WPFonts_Google_Fonts', false )
 			? WPFonts_Google_Fonts::mirror_choices()
 			: array(
-				'admincdn'      => __( 'googlefonts.admincdn.com（推荐 · 文风加速节点）', 'wpfonts' ),
+				'admincdn'      => __( 'googlefonts.admincdn.com（推荐 · AdminCDN 国内节点）', 'wpfonts' ),
 				'wenpai'        => 'googlefonts.wenpai.com.cn',
 				'feibisi'       => 'googlefonts.feibisi.com.cn',
 				'googleapis_cn' => 'fonts.googleapis.cn',
@@ -133,8 +133,8 @@ class WPFonts_Schema {
 				'google_fonts_mirror' => array(
 					'type'       => 'select',
 					'default'    => 'admincdn',
-					'label'      => __( 'Google Fonts 加速节点', 'wpfonts' ),
-					'desc'       => __( '自动同步替换 fonts.googleapis.com 与 fonts.gstatic.com。默认使用文风加速节点。', 'wpfonts' ),
+					'label'      => __( '加速镜像节点', 'wpfonts' ),
+					'desc'       => __( '同步替换 fonts.googleapis.com 与 fonts.gstatic.com，默认使用 AdminCDN 国内节点。', 'wpfonts' ),
 					'choices'    => $gf_mirrors,
 					'depends_on' => $gfonts,
 				),
@@ -142,7 +142,7 @@ class WPFonts_Schema {
 					'type'       => 'select',
 					'default'    => 'both',
 					'mode'       => 'advanced',
-					'label'      => __( 'Google Fonts 生效范围', 'wpfonts' ),
+					'label'      => __( '生效范围', 'wpfonts' ),
 					'desc'       => __( '可按需限定在前台、后台或前后台同时替换，默认前后台均加速。', 'wpfonts' ),
 					'choices'    => $gf_scopes,
 					'depends_on' => $gfonts,

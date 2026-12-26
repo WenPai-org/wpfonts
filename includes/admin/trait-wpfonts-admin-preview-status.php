@@ -192,21 +192,24 @@ trait WPFonts_Admin_Preview_Status_Trait {
 		$choice  = isset( $choices[ $subset ] ) ? $choices[ $subset ] : $choices['zh-common'];
 		echo '<section class="card" id="wpfonts-selection-summary">';
 		echo '<h2 class="card-title">' . esc_html__( '选用字体', 'wpfonts' ) . '</h2>';
-		echo Wenpai_Admin_UI::status_list_html(
+		$items = array(
 			array(
-				'items' => array(
-					array(
-						'label' => __( '字体名', 'wpfonts' ),
-						'value' => '' !== $family ? $family : __( '未设置', 'wpfonts' ),
-					),
-					array(
-						'label' => __( '字符范围', 'wpfonts' ),
-						'value' => $choice['label'],
-						'desc'  => $choice['hint'],
-					),
-				),
-			)
+				'label' => __( '字体名', 'wpfonts' ),
+				'value' => '' !== $family ? $family : __( '未设置', 'wpfonts' ),
+			),
+			array(
+				'label' => __( '字符范围', 'wpfonts' ),
+				'value' => $choice['label'],
+				'desc'  => $choice['hint'],
+			),
 		);
+		if ( ! empty( $settings['cdn_enabled'] ) && class_exists( 'WPFonts_Usage', false ) ) {
+			$items[] = array(
+				'label' => __( '本月用量', 'wpfonts' ),
+				'value' => WPFonts_Usage::summary_text(),
+			);
+		}
+		echo Wenpai_Admin_UI::status_list_html( array( 'items' => $items ) );
 		if ( '' === $family ) {
 			echo '<div class="card-foot start"><a class="btn btn-secondary" href="' . esc_url( self::page_url( array( 'tab' => 'settings' ) ) ) . '">' . esc_html__( '去设置', 'wpfonts' ) . '</a></div>';
 		}
@@ -389,7 +392,7 @@ trait WPFonts_Admin_Preview_Status_Trait {
 	 */
 	private static function cdn_desc( $state ) {
 		if ( 'empty' === $state ) {
-			return __( '未开启。开启并保存后，前台加载文风样式。', 'wpfonts' );
+			return __( '未开启，可在设置页按需启用', 'wpfonts' );
 		}
 		if ( 'nokey' === $state ) {
 			return __( '已开启，未填写 Key，前台按免费额度加载。', 'wpfonts' );
@@ -409,7 +412,7 @@ trait WPFonts_Admin_Preview_Status_Trait {
 		if ( 'css_missing' === $state ) {
 			return __( '这条地址打不开，前台不会加载。', 'wpfonts' );
 		}
-		return __( '已开启。前台会加载文风服务器上的样式。', 'wpfonts' );
+		return __( '已开启，前台按需加载文风云样式', 'wpfonts' );
 	}
 
 	/**

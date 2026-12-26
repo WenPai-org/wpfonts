@@ -205,37 +205,24 @@ trait WPFonts_Admin_Shell_Trait {
 	 * @return void
 	 */
 	private static function render_overview( array $settings, $state ) {
-		Wenpai_Admin_Shell::page_head(
-			__( '概览', 'wpfonts' ),
-			__( '系统字体开箱即用；需要文风字体时，开启文风云或安装字体包。', 'wpfonts' )
-		);
+		Wenpai_Admin_Shell::page_head( __( '概览', 'wpfonts' ), __( '查看系统字体、Google Fonts 加速与文风字体状态。', 'wpfonts' ) );
 		echo '<div class="wenpai-stack">';
-		self::render_state_banner( $state );
-		echo '<section class="card" id="wpfonts-overview-status">';
-		echo '<h2 class="card-title">' . esc_html__( '运行状态', 'wpfonts' ) . '</h2>';
-		self::status_row( 'ok', 'info', __( '系统字体', 'wpfonts' ), __( '使用设备自带字体，前台不加载远程字体。', 'wpfonts' ), 'ok', __( '可用', 'wpfonts' ) );
+		self::render_state_banner( $state, 'overview' );
+		echo '<section class="card" id="wpfonts-overview-status"><h2 class="card-title">' . esc_html__( '运行状态', 'wpfonts' ) . '</h2>';
+		self::status_row( 'ok', 'info', __( '系统字体', 'wpfonts' ), __( '使用设备自带字体，前台零远程加载', 'wpfonts' ), 'ok', __( '可用', 'wpfonts' ), __( '系统字体开箱即用，可在「设置」页按语种筛选字体库显示。', 'wpfonts' ) );
 		self::render_google_fonts_overview_row( $settings );
-		self::status_row(
-			self::cdn_tile( $state ),
-			'cloud',
-			__( '文风云® CDN', 'wpfonts' ),
-			self::cdn_desc( $state ),
-			self::cdn_pill( $state ),
-			self::cdn_pill_label( $state )
-		);
-		$embed_ok = ( 'ok' === $state );
-		self::status_row(
-			$embed_ok ? 'ok' : '',
-			'external',
-			__( '样式链接', 'wpfonts' ),
-			$embed_ok ? __( '前台会加载文风服务器上的样式链接。', 'wpfonts' ) : __( '前台不加载远程样式。', 'wpfonts' ),
-			$embed_ok ? 'ok' : 'mute',
-			$embed_ok ? __( '会加载', 'wpfonts' ) : __( '未加载', 'wpfonts' )
-		);
+		self::status_row( self::cdn_tile( $state ), 'cloud', __( '文风云® CDN', 'wpfonts' ), self::cdn_desc( $state ), self::cdn_pill( $state ), self::cdn_pill_label( $state ), __( '开启后前台加载 cn.windfonts.com 动态分片样式，网页中不暴露 API Key。', 'wpfonts' ) );
+		if ( 'empty' !== $state ) {
+			$embed_ok = ( 'ok' === $state );
+			self::status_row( $embed_ok ? 'ok' : '', 'external', __( '样式链接', 'wpfonts' ), $embed_ok ? __( '前台已加载文风云远程样式', 'wpfonts' ) : __( '当前未加载远程样式', 'wpfonts' ), $embed_ok ? 'ok' : 'mute', $embed_ok ? __( '会加载', 'wpfonts' ) : __( '未加载', 'wpfonts' ) );
+		}
 		self::render_local_row();
-		self::render_cjk_row();
-		self::render_wpcy_overview_gate();
+		$cjk_state = class_exists( 'WPFonts_CJK', false ) ? WPFonts_CJK::overview() : array( 'on' => false );
+		if ( ! empty( $cjk_state['on'] ) || 'empty' !== $state || 'active' === WPFonts_Packages::presence() ) {
+			self::render_cjk_row();
+		}
 		echo '</section>';
+		self::render_wpcy_overview_gate();
 		echo '</div>';
 	}
 
@@ -258,7 +245,7 @@ trait WPFonts_Admin_Shell_Trait {
 
 		Wenpai_Admin_Shell::page_head(
 			__( '设置', 'wpfonts' ),
-			__( '系统字体无需配置。文风云默认关闭，开启并保存后生效。', 'wpfonts' ),
+			__( '配置 Google Fonts 加速、文风云 CDN 与系统字体。', 'wpfonts' ),
 			$aside
 		);
 
@@ -279,32 +266,25 @@ trait WPFonts_Admin_Shell_Trait {
 			WPFonts_Multisite_UI::render_scope_banner();
 		}
 
-		echo '<form method="post" action="options.php">';
+		echo '<form method="post" action="options.php" class="wenpai-stack">';
 		settings_fields( 'wpfonts' );
 		echo '<input type="hidden" name="wpfonts_settings[surface]" value="' . esc_attr( $mode ) . '">';
-		echo '<section class="card">';
 
-		self::render_system_fonts( $settings );
-		self::render_cjk_fields( $settings );
+		echo Wenpai_Admin_UI::card_open_html( array( 'title' => __( 'Google Fonts 国内加速', 'wpfonts' ), 'tip' => __( '自动替换主题与插件中的 Google Fonts 链接为国内镜像节点，无需修改主题代码。', 'wpfonts' ), 'icon' => 'flash' ) );
 		self::render_google_fonts_fields( $settings, $mode );
+		echo Wenpai_Admin_UI::card_close_html();
 
-		ob_start();
-		self::cdn_switch( ! empty( $settings['cdn_enabled'] ) );
-		$wpfonts_cdn_control = (string) ob_get_clean();
-		echo Wenpai_Admin_UI::row_html(
-			array(
-				'icon'         => 'cloud',
-				'state'        => 'accent',
-				'title_html'   => esc_html__( '开启文风云', 'wpfonts' ) . ( class_exists( 'WPFonts_Multisite_UI', false ) ? WPFonts_Multisite_UI::provenance_badge_html( 'cdn_enabled' ) : '' ),
-				'title_id'     => 'wpfonts-cdn-t',
-				'desc'         => __( '默认关闭。开启并保存后，前台加载文风样式；关闭时只使用系统字体。', 'wpfonts' ),
-				'desc_id'      => 'wpfonts-cdn-d',
-				'control_html' => $wpfonts_cdn_control,
-			)
-		);
+		echo Wenpai_Admin_UI::card_open_html( array( 'title' => __( '文风云 CDN', 'wpfonts' ), 'tip' => __( '开启并保存后，前台加载 cn.windfonts.com 动态分片样式；关闭时仅使用系统字体。', 'wpfonts' ), 'icon' => 'cloud' ) );
+		$cdn_on = ! empty( $settings['cdn_enabled'] );
+		echo '<div class="field wenpai-field--row wenpai-field--center">';
+		echo '<div class="field-label" id="wpfonts-cdn-t"><span>' . esc_html__( '开启文风云', 'wpfonts' ) . '</span>'
+			. ( class_exists( 'WPFonts_Multisite_UI', false ) ? WPFonts_Multisite_UI::provenance_badge_html( 'cdn_enabled' ) : '' )
+			. Wenpai_Admin_UI::tip_html( __( '默认关闭。开启并保存后，前台加载文风样式；关闭时只使用系统字体。', 'wpfonts' ) )
+			. '</div><div class="field-ctl">';
+		self::cdn_switch( $cdn_on );
+		echo '</div></div>';
 
-		self::render_key_field( $has_key, $state );
-
+		self::render_key_field( $has_key, $state, $cdn_on );
 		if ( 'advanced' === $mode ) {
 			self::render_region_field( $settings );
 			echo '<div id="wpfonts-font-pick">';
@@ -322,19 +302,13 @@ trait WPFonts_Admin_Shell_Trait {
 			echo '</div>';
 		}
 		self::render_link_field( $settings, $state );
+		echo Wenpai_Admin_UI::card_close_html();
 
-		echo Wenpai_Admin_UI::card_foot_html(
-			array(
-				'actions' => array(
-					array(
-						'label'   => __( '保存设置', 'wpfonts' ),
-						'variant' => 'primary',
-						'type'    => 'submit',
-					),
-				),
-			)
-		);
-		echo '</section>';
+		echo Wenpai_Admin_UI::card_open_html( array( 'title' => __( '系统字体与中文回退', 'wpfonts' ), 'tip' => __( '管理系统字体库显示及正文、标题与中文回退字族。', 'wpfonts' ), 'icon' => 'info' ) );
+		self::render_system_fonts( $settings );
+		self::render_cjk_fields( $settings );
+		echo Wenpai_Admin_UI::card_foot_html( array( 'start' => true, 'meta' => __( '保存上方全部字体与加速配置。', 'wpfonts' ), 'actions' => array( array( 'label' => __( '保存设置', 'wpfonts' ), 'variant' => 'primary', 'type' => 'submit' ) ) ) );
+		echo Wenpai_Admin_UI::card_close_html();
 		echo '</form>';
 		self::render_breaker_reset_form( $mode );
 

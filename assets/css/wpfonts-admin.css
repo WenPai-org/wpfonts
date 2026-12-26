@@ -212,13 +212,12 @@ body.wenpai-ui-page .wenpai-app .wpfonts-catalog-list .choice input[type="checkb
 	padding-top: var(--wenpai-space-3);
 }
 
-.wenpai-app .wpfonts-cjk label.field-label {
-	margin-top: var(--wenpai-space-3);
-}
-
-.wenpai-app .wpfonts-cjk select {
-	margin-top: var(--wenpai-space-2);
-}
+.wenpai-app .wpfonts-cjk-empty { margin: 0; }
+.wenpai-app .wpfonts-cjk-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--wenpai-space-3); }
+.wenpai-app .wpfonts-cjk-item { display: flex; flex-direction: column; gap: var(--wenpai-space-1-5); min-width: 0; }
+.wenpai-app .wpfonts-cjk-label { font-size: var(--wenpai-text-caption); line-height: var(--wenpai-leading-caption); color: var(--wenpai-ink-2); }
+.wenpai-app .wpfonts-cjk-item select { max-width: none; }
+@media (max-width: 782px) { .wenpai-app .wpfonts-cjk-grid { grid-template-columns: 1fr; } }
 
 .wenpai-app #wpfonts-project > summary {
 	display: flex;

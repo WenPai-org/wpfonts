@@ -75,9 +75,10 @@ trait WPFonts_Admin_Notices_CJK_Trait {
 						'current_slug' => 'wpfonts',
 						'slug'         => 'wpfonts',
 						'whitelabel'   => $wl,
-						'only'         => array( 'wp-china-yes', 'wpsss' ),
+						'only'         => array( 'wp-china-yes', 'bisheng', 'wpsss' ),
 						'synergies'    => array(
 							'wp-china-yes' => __( '统一汇总站点字体状态与环境诊断', 'wpfonts' ),
+							'bisheng'      => __( '笔笙品牌字体行自动读取已配置的中文字体栈', 'wpfonts' ),
 							'wpsss'        => __( '安装或删除字体包时同步对象存储', 'wpfonts' ),
 						),
 					)
@@ -124,15 +125,17 @@ trait WPFonts_Admin_Notices_CJK_Trait {
 			return;
 		}
 		if ( 'empty' === $state && 'settings' === $tab ) {
-			self::notice( 'info', __( '当前使用系统字体。要开启文风云，打开下方开关并保存；也可以先到字体包安装文风已切好的包。', 'wpfonts' ) );
+			return;
+		}
+		if ( 'empty' === $state && 'tools' === $tab ) {
 			return;
 		}
 		if ( 'empty' === $state ) {
 			Wenpai_Admin_UI::next(
 				array(
-					'icon'    => 'info',
-					'title'   => __( '网页字体尚未开启', 'wpfonts' ),
-					'desc'    => __( '系统字体开箱即用。需要文风字体时，可开启文风云，或到字体包安装。', 'wpfonts' ),
+					'icon'    => 'cloud',
+					'title'   => __( '按需开启文风中文字体', 'wpfonts' ),
+					'desc'    => __( '当前默认使用系统字体；可开启文风云，或上传本地字体包。', 'wpfonts' ),
 					'actions' => array(
 						array(
 							'label'   => __( '去设置', 'wpfonts' ),
@@ -238,19 +241,21 @@ trait WPFonts_Admin_Notices_CJK_Trait {
 	 * @param string $label Pill label.
 	 * @return void
 	 */
-	private static function status_row( $tile, $icon, $title, $desc, $pill, $label ) {
-		echo Wenpai_Admin_UI::row_html(
-			array(
-				'icon'  => $icon,
-				'state' => $tile,
-				'title' => $title,
-				'desc'  => $desc,
-				'pill'  => array(
-					'text'  => $label,
-					'state' => $pill,
-				),
-			)
+	private static function status_row( $tile, $icon, $title, $desc, $pill, $label, $tip = '' ) {
+		$row = array(
+			'icon'  => $icon,
+			'state' => $tile,
+			'title' => $title,
+			'desc'  => $desc,
+			'pill'  => array(
+				'text'  => $label,
+				'state' => $pill,
+			),
 		);
+		if ( '' !== $tip ) {
+			$row['tip'] = $tip;
+		}
+		echo Wenpai_Admin_UI::row_html( $row );
 	}
 
 	/**
@@ -272,10 +277,11 @@ trait WPFonts_Admin_Notices_CJK_Trait {
 			'jp' => __( '系统 · 日文', 'wpfonts' ),
 			'kr' => __( '系统 · 韩文', 'wpfonts' ),
 		);
-		echo '<div class="field">';
-		echo '<div class="field-label">' . esc_html__( '系统字体', 'wpfonts' ) . '</div>';
+		echo '<div class="field wenpai-field--row">';
+		echo '<div class="field-label"><span>' . esc_html__( '系统字体', 'wpfonts' ) . '</span>'
+			. Wenpai_Admin_UI::tip_html( __( '默认全部开启。取消勾选后，该语种不再出现在站点字体库中。', 'wpfonts' ) )
+			. '</div>';
 		echo '<div class="field-ctl">';
-		echo '<p class="field-help">' . esc_html__( '默认都开启。取消勾选后，这一组不再出现在字体库。', 'wpfonts' ) . '</p>';
 		echo '<input type="hidden" name="wpfonts_settings[system_form]" value="1">';
 		$on_count = 0;
 		foreach ( $choices as $code => $label ) {
@@ -335,36 +341,24 @@ trait WPFonts_Admin_Notices_CJK_Trait {
 	 * @return void
 	 */
 	private static function render_cjk_fields( array $settings ) {
-		$choices = class_exists( 'WPFonts_CJK', false ) ? WPFonts_CJK::choices() : array();
-		echo '<div class="field wpfonts-cjk">';
-		echo '<div class="field-label">' . esc_html__( '中文', 'wpfonts' ) . '</div>';
+		$choices   = class_exists( 'WPFonts_CJK', false ) ? WPFonts_CJK::choices() : array();
+		$has_saved = '' !== (string) ( $settings['cjk_body'] ?? '' )
+			|| '' !== (string) ( $settings['cjk_heading'] ?? '' )
+			|| '' !== (string) ( $settings['cjk_fallback'] ?? '' );
+		echo '<div class="field wenpai-field--row wpfonts-cjk">';
+		echo '<div class="field-label"><span>' . esc_html__( '中文回退', 'wpfonts' ) . '</span>'
+			. Wenpai_Admin_UI::tip_html( __( '从已启用的文风字体包或已确认的文风云中选择；中文回退会接在西文字体后面，留空则不单独指定。', 'wpfonts' ) )
+			. '</div>';
 		echo '<div class="field-ctl">';
 		echo '<input type="hidden" name="wpfonts_settings[cjk_form]" value="1">';
-		echo '<p class="field-help">' . esc_html__( '从已启用的文风字体包，或已确认的文风云里选。留空则这一项不单独指定。', 'wpfonts' ) . '</p>';
-		self::render_cjk_select(
-			'cjk_body',
-			__( '正文', 'wpfonts' ),
-			__( '与中文回退相同', 'wpfonts' ),
-			$settings,
-			$choices
-		);
-		self::render_cjk_select(
-			'cjk_heading',
-			__( '标题', 'wpfonts' ),
-			__( '与中文回退相同', 'wpfonts' ),
-			$settings,
-			$choices
-		);
-		self::render_cjk_select(
-			'cjk_fallback',
-			__( '中文回退', 'wpfonts' ),
-			__( '不使用', 'wpfonts' ),
-			$settings,
-			$choices
-		);
-		echo '<p class="hint">' . esc_html__( '中文回退会接在现有西文字体后面，主题里的字体类也会自动带上。', 'wpfonts' ) . '</p>';
-		if ( array() === $choices ) {
-			echo '<p class="hint">' . esc_html__( '还没有可以选的中文。安装文风字体包或开启文风云并确认后，就能在这里指定中文回退。', 'wpfonts' ) . '</p>';
+		if ( array() === $choices && ! $has_saved ) {
+			echo '<p class="hint wpfonts-cjk-empty">' . esc_html__( '还没有可以选的中文。安装文风字体包或开启文风云并确认后，就能在这里指定中文回退。', 'wpfonts' ) . '</p>';
+		} else {
+			echo '<div class="wpfonts-cjk-grid">';
+			self::render_cjk_select( 'cjk_body', __( '正文', 'wpfonts' ), __( '与中文回退相同', 'wpfonts' ), $settings, $choices );
+			self::render_cjk_select( 'cjk_heading', __( '标题', 'wpfonts' ), __( '与中文回退相同', 'wpfonts' ), $settings, $choices );
+			self::render_cjk_select( 'cjk_fallback', __( '中文回退', 'wpfonts' ), __( '不使用', 'wpfonts' ), $settings, $choices );
+			echo '</div>';
 		}
 		echo '</div></div>';
 	}
@@ -382,7 +376,7 @@ trait WPFonts_Admin_Notices_CJK_Trait {
 	private static function render_cjk_select( $key, $label, $blank, array $settings, array $choices ) {
 		$current = isset( $settings[ $key ] ) ? (string) $settings[ $key ] : '';
 		$id      = 'wpfonts-' . $key;
-		echo '<label class="field-label" for="' . esc_attr( $id ) . '">' . esc_html( $label ) . '</label>';
+		echo '<div class="wpfonts-cjk-item"><label class="wpfonts-cjk-label" for="' . esc_attr( $id ) . '">' . esc_html( $label ) . '</label>';
 		echo '<select id="' . esc_attr( $id ) . '" name="wpfonts_settings[' . esc_attr( $key ) . ']">';
 		echo '<option value=""' . selected( $current, '', false ) . '>' . esc_html( $blank ) . '</option>';
 		$groups = array(
@@ -415,7 +409,7 @@ trait WPFonts_Admin_Notices_CJK_Trait {
 		if ( '' !== $current && ! isset( $known[ $current ] ) ) {
 			echo '<option value="' . esc_attr( $current ) . '" selected>' . esc_html__( '已保存，当前不可用', 'wpfonts' ) . '</option>';
 		}
-		echo '</select>';
+		echo '</select></div>';
 	}
 
 	/**
@@ -451,7 +445,7 @@ trait WPFonts_Admin_Notices_CJK_Trait {
 			self::notice( 'warn', __( '没有读到文件。', 'wpfonts' ) );
 		}
 
-		echo Wenpai_Admin_UI::card_open_html( array( 'title' => __( '导出', 'wpfonts' ), 'sub' => __( '下载不含 API Key 的 JSON，便于在另一站点恢复已启用的文风字体包和已确认的文风云。', 'wpfonts' ), 'icon' => 'download' ) );
+		echo Wenpai_Admin_UI::card_open_html( array( 'title' => __( '导出', 'wpfonts' ), 'tip' => __( '下载不含 API Key 的 JSON，便于在另一站点恢复已启用的文风字体包和已确认的文风云。', 'wpfonts' ), 'icon' => 'download' ) );
 		echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '">';
 		echo '<input type="hidden" name="action" value="wpfonts_export">';
 		wp_nonce_field( 'wpfonts_export' );
@@ -460,7 +454,7 @@ trait WPFonts_Admin_Notices_CJK_Trait {
 		echo '<button class="btn btn-secondary" type="submit">' . esc_html__( '导出 JSON', 'wpfonts' ) . '</button>';
 		echo '</div></form></section>';
 
-		echo Wenpai_Admin_UI::card_open_html( array( 'title' => __( '导入', 'wpfonts' ), 'sub' => __( '写入已启用的字体包记录和已确认的文风云。本站没有对应文件的字体包会跳过。带密钥的文件会被拒绝。', 'wpfonts' ), 'icon' => 'info', 'state' => 'warn' ) );
+		echo Wenpai_Admin_UI::card_open_html( array( 'title' => __( '导入', 'wpfonts' ), 'tip' => __( '写入已启用的字体包记录和已确认的文风云。本站没有对应文件的字体包会跳过，带密钥的文件会被拒绝。', 'wpfonts' ), 'icon' => 'info', 'state' => 'warn' ) );
 		echo '<form method="post" enctype="multipart/form-data" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '">';
 		echo '<input type="hidden" name="action" value="wpfonts_import">';
 		wp_nonce_field( 'wpfonts_import' );

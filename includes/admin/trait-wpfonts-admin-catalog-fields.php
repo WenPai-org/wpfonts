@@ -155,10 +155,9 @@ trait WPFonts_Admin_Catalog_Fields_Trait {
 	 * @param string $state   View state.
 	 * @return void
 	 */
-	private static function render_key_field( $has_key, $state ) {
-		echo '<div class="field">';
-		echo '<label class="field-label" for="wpfonts-api-key">' . esc_html__( '文风 API Key', 'wpfonts' ) . '</label>';
-		echo '<div class="field-ctl">';
+	private static function render_key_field( $has_key, $state, $cdn_on = true ) {
+		echo '<div class="field wenpai-field--row"'; self::cdn_depends(); echo $cdn_on ? '>' : ' hidden inert data-wenpai-dep-hidden>';
+		echo '<label class="field-label" for="wpfonts-api-key">' . esc_html__( '文风 API Key', 'wpfonts' ) . '</label><div class="field-ctl">';
 		$placeholder = $has_key ? __( '留空表示不修改', 'wpfonts' ) : __( '粘贴文风 API Key', 'wpfonts' );
 		echo '<input type="password" id="wpfonts-api-key" name="wpfonts_settings[api_key]" value="" autocomplete="new-password" spellcheck="false" placeholder="' . esc_attr( $placeholder ) . '">';
 		if ( $has_key ) {
@@ -168,13 +167,8 @@ trait WPFonts_Admin_Catalog_Fields_Trait {
 			} elseif ( 'ok' === $state || 'incomplete' === $state ) {
 				echo '<p class="hint is-ok">';
 				if ( '' !== $mask ) {
-					echo esc_html(
-						sprintf(
-							/* translators: %s: masked API key, first and last characters only. */
-							__( '已保存，这里显示 %s。验证通过。', 'wpfonts' ),
-							$mask
-						)
-					);
+					/* translators: %s: masked API key, first and last characters only. */
+					echo esc_html( sprintf( __( '已保存，这里显示 %s。验证通过。', 'wpfonts' ), $mask ) );
 				} else {
 					esc_html_e( '已保存。页面上不再显示完整内容。', 'wpfonts' );
 				}

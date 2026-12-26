@@ -23,19 +23,18 @@ trait WPFonts_Admin_V2_Fields_Trait {
 		$has_gf  = class_exists( 'WPFonts_Google_Fonts', false );
 		$offline = $has_gf ? WPFonts_Google_Fonts::is_offline() : ( defined( 'WENPAI_OFFLINE_MODE' ) && WENPAI_OFFLINE_MODE );
 		$enabled = $has_gf ? WPFonts_Google_Fonts::is_enabled( $settings ) : ( ! $offline && ! empty( $settings['google_fonts_accel'] ) );
+		$tip     = __( '自动将主题与插件中的 Google Fonts 链接替换为国内加速镜像，无需修改主题代码。', 'wpfonts' );
 		if ( $offline ) {
-			self::status_row( 'warn', 'flash', __( 'Google Fonts 加速', 'wpfonts' ), __( '离线模式或服务治理已暂停 Google Fonts 镜像替换。', 'wpfonts' ), 'warn', __( '已暂停', 'wpfonts' ) );
+			self::status_row( 'warn', 'flash', __( 'Google Fonts 加速', 'wpfonts' ), __( '离线模式或服务治理已暂停替换', 'wpfonts' ), 'warn', __( '已暂停', 'wpfonts' ), $tip );
 			return;
 		}
 		if ( ! $enabled ) {
-			self::status_row( '', 'flash', __( 'Google Fonts 加速', 'wpfonts' ), __( '未开启。开启后将自动替换主题与插件中的 Google Fonts 链接。', 'wpfonts' ), 'mute', __( '未开启', 'wpfonts' ) );
+			self::status_row( '', 'flash', __( 'Google Fonts 加速', 'wpfonts' ), __( '未开启，可在设置页按需启用', 'wpfonts' ), 'mute', __( '未开启', 'wpfonts' ), $tip );
 			return;
 		}
 		$host   = $has_gf ? WPFonts_Google_Fonts::mirror_host( isset( $settings['google_fonts_mirror'] ) ? $settings['google_fonts_mirror'] : 'admincdn' ) : 'googlefonts.admincdn.com';
 		$sc_lbl = $has_gf ? WPFonts_Google_Fonts::scope_label( isset( $settings['google_fonts_scope'] ) ? $settings['google_fonts_scope'] : 'both' ) : __( '前后台均加速', 'wpfonts' );
-		/* translators: 1: mirror host, 2: scope label. */
-		$desc = sprintf( __( '已自动替换主题与插件中的 Google Fonts 链接（%1$s · %2$s）。', 'wpfonts' ), $host, $sc_lbl );
-		self::status_row( 'ok', 'flash', __( 'Google Fonts 加速', 'wpfonts' ), $desc, 'ok', __( '已开启', 'wpfonts' ) );
+		self::status_row( 'ok', 'flash', __( 'Google Fonts 加速', 'wpfonts' ), $host . ' · ' . $sc_lbl, 'ok', __( '已开启', 'wpfonts' ), $tip );
 	}
 
 	/**
@@ -49,23 +48,15 @@ trait WPFonts_Admin_V2_Fields_Trait {
 	 */
 	private static function render_google_fonts_fields( array $settings, $mode ) {
 		$on = ! array_key_exists( 'google_fonts_accel', $settings ) || ! empty( $settings['google_fonts_accel'] );
-		ob_start();
-		self::toggle_switch( 'wpfonts-gf-accel', 'wpfonts_settings[google_fonts_accel]', $on, 'wpfonts-gf-accel-t', 'wpfonts-gf-accel-d' );
-		$row_html = Wenpai_Admin_UI::row_html(
-			array(
-				'icon'         => 'flash',
-				'state'        => 'accent',
-				'title'        => __( 'Google Fonts 国内加速', 'wpfonts' ),
-				'title_id'     => 'wpfonts-gf-accel-t',
-				'desc'         => __( '默认开启。自动替换主题与插件中的 Google Fonts 链接为国内镜像节点，无需修改主题代码。', 'wpfonts' ),
-				'desc_id'      => 'wpfonts-gf-accel-d',
-				'control_html' => (string) ob_get_clean(),
-			)
-		);
-		echo $row_html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped inside Wenpai_Admin_UI::row_html().
-		self::render_gf_schema_or_select( 'google_fonts_mirror', __( 'Google Fonts 加速节点', 'wpfonts' ), $settings );
+		echo '<div class="field wenpai-field--row wenpai-field--center">';
+		echo '<div class="field-label" id="wpfonts-gf-accel-t"><span>' . esc_html__( '启用国内加速', 'wpfonts' ) . '</span>'
+			. Wenpai_Admin_UI::tip_html( __( '默认开启。自动替换主题与插件中的 Google Fonts 链接为国内镜像节点。', 'wpfonts' ) )
+			. '</div><div class="field-ctl">';
+		self::toggle_switch( 'wpfonts-gf-accel', 'wpfonts_settings[google_fonts_accel]', $on, 'wpfonts-gf-accel-t', '' );
+		echo '</div></div>';
+		self::render_gf_schema_or_select( 'google_fonts_mirror', __( '加速镜像节点', 'wpfonts' ), $settings );
 		if ( 'advanced' === $mode ) {
-			self::render_gf_schema_or_select( 'google_fonts_scope', __( 'Google Fonts 生效范围', 'wpfonts' ), $settings );
+			self::render_gf_schema_or_select( 'google_fonts_scope', __( '生效范围', 'wpfonts' ), $settings );
 		}
 	}
 
@@ -187,34 +178,20 @@ trait WPFonts_Admin_V2_Fields_Trait {
 	 * @return void
 	 */
 	private static function render_v2_accel_fields( array $settings ) {
-		echo '<div class="field" id="wpfonts-conditional-load-field"';
+		echo '<div class="field wenpai-field--row wenpai-field--center" id="wpfonts-conditional-load-field"';
 		self::cdn_depends();
-		echo '>';
-		echo '<div class="field-label" id="wpfonts-conditional-load-t">' . esc_html__( '按页面按需加载', 'wpfonts' ) . '</div>';
-		echo '<div class="field-ctl">';
-		self::toggle_switch(
-			'wpfonts-conditional-load',
-			'wpfonts_settings[conditional_load]',
-			! empty( $settings['conditional_load'] ),
-			'wpfonts-conditional-load-t',
-			'wpfonts-conditional-load-d'
-		);
-		echo '<p class="hint" id="wpfonts-conditional-load-d">' . esc_html__( '仅在页面实际用到对应字族时输出样式表。', 'wpfonts' ) . '</p>';
+		echo '><div class="field-label" id="wpfonts-conditional-load-t"><span>' . esc_html__( '按页面按需加载', 'wpfonts' ) . '</span>'
+			. Wenpai_Admin_UI::tip_html( __( '仅在页面实际用到对应字族时输出样式表。', 'wpfonts' ) )
+			. '</div><div class="field-ctl">';
+		self::toggle_switch( 'wpfonts-conditional-load', 'wpfonts_settings[conditional_load]', ! empty( $settings['conditional_load'] ), 'wpfonts-conditional-load-t', '' );
 		echo '</div></div>';
 
-		echo '<div class="field" id="wpfonts-precision-subset-field"';
+		echo '<div class="field wenpai-field--row" id="wpfonts-precision-subset-field"';
 		self::cdn_depends();
-		echo '>';
-		echo '<div class="field-label" id="wpfonts-precision-subset-t">' . esc_html__( '标题与导航精准子集', 'wpfonts' ) . '</div>';
-		echo '<div class="field-ctl">';
-		self::toggle_switch(
-			'wpfonts-precision-subset',
-			'wpfonts_settings[precision_subset]',
-			! empty( $settings['precision_subset'] ),
-			'wpfonts-precision-subset-t',
-			'wpfonts-precision-subset-d'
-		);
-		echo '<p class="hint" id="wpfonts-precision-subset-d">' . esc_html__( '仅对 300 字以内的标题、导航与艺术字启用按需裁剪，超限或异常时自动回退标准静态分片，正文不受影响。', 'wpfonts' ) . '</p>';
+		echo '><div class="field-label" id="wpfonts-precision-subset-t"><span>' . esc_html__( '标题与导航精准子集', 'wpfonts' ) . '</span>'
+			. Wenpai_Admin_UI::tip_html( __( '仅对 300 字以内的标题、导航与艺术字启用按需裁剪，超限或异常时自动回退标准静态分片，正文不受影响。', 'wpfonts' ) )
+			. '</div><div class="field-ctl">';
+		self::toggle_switch( 'wpfonts-precision-subset', 'wpfonts_settings[precision_subset]', ! empty( $settings['precision_subset'] ), 'wpfonts-precision-subset-t', '' );
 
 		if ( self::is_subset_breaker_open() ) {
 			echo '<div class="wpfonts-breaker-tip" id="wpfonts-breaker-tip" role="status">';

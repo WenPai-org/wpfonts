@@ -20,28 +20,29 @@ trait WPFonts_Admin_Packages_Actions_Trait {
 		$presence = WPFonts_Packages::presence();
 		$pill     = 'mute';
 		$label    = __( '未安装', 'wpfonts' );
-		$desc     = __( '还没有文风字体包', 'wpfonts' );
+		$desc     = __( '本地托管字体包，暂未安装', 'wpfonts' );
 		if ( 'active' === $presence ) {
 			$pill  = 'ok';
 			$label = __( '使用中', 'wpfonts' );
-			$desc  = __( '前台会加载本站这份字体样式。', 'wpfonts' );
+			$desc  = __( '前台由本站直接加载字体包样式', 'wpfonts' );
 		} elseif ( 'inactive' === $presence ) {
 			$label = __( '已停用', 'wpfonts' );
-			$desc  = __( '文件保留在本站，启用后即可使用。', 'wpfonts' );
+			$desc  = __( '文件保留在本站，启用后生效', 'wpfonts' );
 		}
 		echo Wenpai_Admin_UI::row_html(
-		array(
-			'icon'       => 'download',
-			'state'      => 'active' === $presence ? 'ok' : '',
-			'title'      => __( '文风字体包', 'wpfonts' ),
-			'desc'       => $desc,
-			'pill'       => array(
-				'text'  => $label,
-				'state' => $pill,
-			),
-			'right_html' => '<a class="btn btn-secondary" href="' . esc_url( self::page_url( array( 'tab' => 'tools', 'section' => 'packages' ) ) ) . '">' . esc_html__( '字体包', 'wpfonts' ) . '</a>',
-		)
-	);
+			array(
+				'icon'       => 'download',
+				'state'      => 'active' === $presence ? 'ok' : '',
+				'title'      => __( '文风字体包', 'wpfonts' ),
+				'tip'        => __( '上传文风已切好的字体包 zip，字体文件保存在本站，无需依赖远程 CDN。', 'wpfonts' ),
+				'desc'       => $desc,
+				'pill'       => array(
+					'text'  => $label,
+					'state' => $pill,
+				),
+				'right_html' => '<a class="btn btn-ghost btn-sm" href="' . esc_url( self::page_url( array( 'tab' => 'tools', 'section' => 'packages' ) ) ) . '">' . esc_html__( '字体包', 'wpfonts' ) . '</a>',
+			)
+		);
 	}
 
 	/**
