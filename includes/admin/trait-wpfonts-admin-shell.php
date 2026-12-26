@@ -209,9 +209,9 @@ trait WPFonts_Admin_Shell_Trait {
 		echo '<div class="wenpai-stack">';
 		self::render_state_banner( $state, 'overview' );
 		echo '<section class="card" id="wpfonts-overview-status"><h2 class="card-title">' . esc_html__( '运行状态', 'wpfonts' ) . '</h2>';
-		self::status_row( 'ok', 'info', __( '系统字体', 'wpfonts' ), __( '使用设备自带字体，前台零远程加载', 'wpfonts' ), 'ok', __( '可用', 'wpfonts' ), __( '系统字体开箱即用，可在「设置」页按语种筛选字体库显示。', 'wpfonts' ) );
+		self::status_row( 'ok', 'info', __( '系统字体', 'wpfonts' ), '', 'ok', __( '可用', 'wpfonts' ), __( '系统字体开箱即用，可在「设置」页按语种筛选字体库显示。', 'wpfonts' ) );
 		self::render_google_fonts_overview_row( $settings );
-		self::status_row( self::cdn_tile( $state ), 'cloud', __( '文风云® CDN', 'wpfonts' ), self::cdn_desc( $state ), self::cdn_pill( $state ), self::cdn_pill_label( $state ), __( '开启后前台加载 cn.windfonts.com 动态分片样式，网页中不暴露 API Key。', 'wpfonts' ) );
+		self::status_row( self::cdn_tile( $state ), 'cloud', __( '文风云® CDN', 'wpfonts' ), self::cdn_desc( $state, $settings ), self::cdn_pill( $state ), self::cdn_pill_label( $state ), __( '开启后前台加载文风云动态分片样式，网页中不暴露 API Key。', 'wpfonts' ) );
 		if ( 'empty' !== $state ) {
 			$embed_ok = ( 'ok' === $state );
 			self::status_row( $embed_ok ? 'ok' : '', 'external', __( '样式链接', 'wpfonts' ), $embed_ok ? __( '前台已加载文风云远程样式', 'wpfonts' ) : __( '当前未加载远程样式', 'wpfonts' ), $embed_ok ? 'ok' : 'mute', $embed_ok ? __( '会加载', 'wpfonts' ) : __( '未加载', 'wpfonts' ) );

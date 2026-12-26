@@ -390,21 +390,21 @@ trait WPFonts_Admin_Preview_Status_Trait {
 	 * @param string $state View state.
 	 * @return string
 	 */
-	private static function cdn_desc( $state ) {
+	private static function cdn_desc( $state, array $settings = array() ) {
 		if ( 'empty' === $state ) {
-			return __( '未开启，可在设置页按需启用', 'wpfonts' );
+			return '';
 		}
 		if ( 'nokey' === $state ) {
-			return __( '已开启，未填写 Key，前台按免费额度加载。', 'wpfonts' );
+			return __( '未填写 Key，按免费额度加载。', 'wpfonts' );
 		}
 		if ( 'invalid' === $state ) {
-			return __( '文风 API Key 无效，前台按免费额度加载。', 'wpfonts' );
+			return __( 'API Key 无效，按免费额度加载。', 'wpfonts' );
 		}
 		if ( 'unreachable' === $state ) {
 			return __( '这次未能连接。', 'wpfonts' );
 		}
 		if ( 'unchecked' === $state ) {
-			return __( 'Key 尚未验证，前台按免费额度加载。', 'wpfonts' );
+			return __( 'Key 尚未验证，按免费额度加载。', 'wpfonts' );
 		}
 		if ( 'incomplete' === $state ) {
 			return __( '还需要字体名、项目名或已确认字体。', 'wpfonts' );
@@ -412,7 +412,17 @@ trait WPFonts_Admin_Preview_Status_Trait {
 		if ( 'css_missing' === $state ) {
 			return __( '这条地址打不开，前台不会加载。', 'wpfonts' );
 		}
-		return __( '已开启，前台按需加载文风云样式', 'wpfonts' );
+		$custom = class_exists( 'WPFonts_Link', false )
+			? WPFonts_Link::clean_custom_host( isset( $settings['custom_cdn_host'] ) ? $settings['custom_cdn_host'] : '' )
+			: '';
+		if ( '' !== $custom ) {
+			return __( '自定义域名', 'wpfonts' );
+		}
+		$region = class_exists( 'WPFonts_Link', false )
+			? WPFonts_Link::region( isset( $settings['region'] ) ? $settings['region'] : 'cn' )
+			: 'cn';
+		$labels = method_exists( __CLASS__, 'region_labels' ) ? self::region_labels() : array();
+		return isset( $labels[ $region ] ) ? $labels[ $region ] : __( '中国大陆', 'wpfonts' );
 	}
 
 	/**

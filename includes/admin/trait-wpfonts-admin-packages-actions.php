@@ -20,14 +20,14 @@ trait WPFonts_Admin_Packages_Actions_Trait {
 		$presence = WPFonts_Packages::presence();
 		$pill     = 'mute';
 		$label    = __( '未安装', 'wpfonts' );
-		$desc     = __( '本地托管字体包，暂未安装', 'wpfonts' );
+		$desc     = '';
 		if ( 'active' === $presence ) {
 			$pill  = 'ok';
 			$label = __( '使用中', 'wpfonts' );
-			$desc  = __( '前台由本站直接加载字体包样式', 'wpfonts' );
+			$desc  = '';
 		} elseif ( 'inactive' === $presence ) {
 			$label = __( '已停用', 'wpfonts' );
-			$desc  = __( '文件保留在本站，启用后生效', 'wpfonts' );
+			$desc  = '';
 		}
 		echo Wenpai_Admin_UI::row_html(
 			array(

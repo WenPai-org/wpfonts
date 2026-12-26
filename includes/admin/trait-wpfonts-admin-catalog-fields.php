@@ -54,17 +54,15 @@ trait WPFonts_Admin_Catalog_Fields_Trait {
 			return;
 		}
 		$regions = array(
-			'cn'   => array( __( '中国大陆', 'wpfonts' ), 'cn.windfonts.com' ),
-			'hk'   => array( __( '中国香港', 'wpfonts' ), __( 'hk.windfonts.com · 免 Key 兼容', 'wpfonts' ) ),
-			'en'   => array( __( '国际', 'wpfonts' ), 'en.windfonts.com' ),
-			'jp'   => array( __( '日本', 'wpfonts' ), 'jp.windfonts.com' ),
-			'auto' => array( __( '智能全球双线', 'wpfonts' ), __( 'cdn.windfonts.com · 需 DNS 启用', 'wpfonts' ) ),
-			'pro'  => array( __( '商业高速专线', 'wpfonts' ), __( 'pro.windfonts.com · 商业高速专线', 'wpfonts' ) ),
+			'cn' => array( __( '中国大陆', 'wpfonts' ), 'cn.windfonts.com' ),
+			'hk' => array( __( '中国香港', 'wpfonts' ), 'hk.windfonts.com' ),
+			'en' => array( __( '国际', 'wpfonts' ), 'en.windfonts.com' ),
+			'jp' => array( __( '日本', 'wpfonts' ), 'jp.windfonts.com' ),
 		);
 		echo '<div class="field"';
 		self::cdn_depends();
-		echo '><div class="field-label">' . esc_html__( '区域', 'wpfonts' ) . ( class_exists( 'WPFonts_Multisite_UI', false ) ? WPFonts_Multisite_UI::provenance_badge_html( 'region' ) : '' ) . '</div><div class="field-ctl">';
-		echo '<p class="field-help">' . esc_html__( '选择文风云字体的加速线路。智能全球双线（cdn.windfonts.com）与商业高速专线需对应公网 DNS 启用后生效。', 'wpfonts' ) . '</p><div class="choice-cards cols-2">';
+		echo '><div class="field-label">' . esc_html__( '区域', 'wpfonts' ) . ( class_exists( 'WPFonts_Multisite_UI', false ) ? WPFonts_Multisite_UI::provenance_badge_html( 'region' ) : '' ) . Wenpai_Admin_UI::tip_html( __( '选择文风云字体的加速线路。', 'wpfonts' ) ) . '</div><div class="field-ctl">';
+		echo '<div class="choice-cards cols-2">';
 		foreach ( $regions as $id => $label ) {
 			$on = $settings['region'] === $id;
 			echo '<label class="choice' . ( $on ? ' is-on' : '' ) . '"><input type="radio" name="wpfonts_settings[region]" value="' . esc_attr( $id ) . '"' . checked( $on, true, false ) . '><span><span class="t">' . esc_html( $label[0] ) . '</span><span class="d">' . esc_html( $label[1] ) . '</span></span></label>';

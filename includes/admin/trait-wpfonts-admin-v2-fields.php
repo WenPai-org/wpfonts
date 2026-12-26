@@ -25,16 +25,15 @@ trait WPFonts_Admin_V2_Fields_Trait {
 		$enabled = $has_gf ? WPFonts_Google_Fonts::is_enabled( $settings ) : ( ! $offline && ! empty( $settings['google_fonts_accel'] ) );
 		$tip     = __( '自动将主题与插件中的 Google Fonts 链接替换为国内加速镜像，无需修改主题代码。', 'wpfonts' );
 		if ( $offline ) {
-			self::status_row( 'warn', 'flash', __( 'Google Fonts 加速', 'wpfonts' ), __( '离线模式或服务治理已暂停替换', 'wpfonts' ), 'warn', __( '已暂停', 'wpfonts' ), $tip );
+			self::status_row( 'warn', 'flash', __( 'Google Fonts 加速', 'wpfonts' ), __( '离线模式已暂停', 'wpfonts' ), 'warn', __( '已暂停', 'wpfonts' ), $tip );
 			return;
 		}
 		if ( ! $enabled ) {
-			self::status_row( '', 'flash', __( 'Google Fonts 加速', 'wpfonts' ), __( '未开启，可在设置页按需启用', 'wpfonts' ), 'mute', __( '未开启', 'wpfonts' ), $tip );
+			self::status_row( '', 'flash', __( 'Google Fonts 加速', 'wpfonts' ), '', 'mute', __( '未开启', 'wpfonts' ), $tip );
 			return;
 		}
-		$host   = $has_gf ? WPFonts_Google_Fonts::mirror_host( isset( $settings['google_fonts_mirror'] ) ? $settings['google_fonts_mirror'] : 'admincdn' ) : 'googlefonts.admincdn.com';
 		$sc_lbl = $has_gf ? WPFonts_Google_Fonts::scope_label( isset( $settings['google_fonts_scope'] ) ? $settings['google_fonts_scope'] : 'both' ) : __( '前后台均加速', 'wpfonts' );
-		self::status_row( 'ok', 'flash', __( 'Google Fonts 加速', 'wpfonts' ), $host . ' · ' . $sc_lbl, 'ok', __( '已开启', 'wpfonts' ), $tip );
+		self::status_row( 'ok', 'flash', __( 'Google Fonts 加速', 'wpfonts' ), $sc_lbl, 'ok', __( '已开启', 'wpfonts' ), $tip );
 	}
 
 	/**
@@ -78,7 +77,7 @@ trait WPFonts_Admin_V2_Fields_Trait {
 		}
 		$has_gf  = class_exists( 'WPFonts_Google_Fonts', false );
 		$choices = ( 'google_fonts_mirror' === $id )
-			? ( $has_gf ? WPFonts_Google_Fonts::mirror_choices() : array( 'admincdn' => 'googlefonts.admincdn.com' ) )
+			? ( $has_gf ? WPFonts_Google_Fonts::mirror_choices() : array( 'admincdn' => __( 'adminCDN 国内加速', 'wpfonts' ) ) )
 			: ( $has_gf ? WPFonts_Google_Fonts::scope_choices() : array( 'both' => __( '前后台均加速', 'wpfonts' ) ) );
 		$current = isset( $settings[ $id ] ) ? (string) $settings[ $id ] : '';
 		echo '<div class="field" data-wenpai-depends-on="wpfonts_settings[google_fonts_accel]" data-wenpai-depends-value="1"><label class="field-label" for="wpfonts-' . esc_attr( $id ) . '">' . esc_html( $label ) . '</label><div class="field-ctl"><select id="wpfonts-' . esc_attr( $id ) . '" name="wpfonts_settings[' . esc_attr( $id ) . ']">';

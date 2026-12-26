@@ -140,15 +140,20 @@ $expected_hosts = array(
 );
 $schema_fields  = WPFonts_Schema::fields();
 $region_choices = $schema_fields['region']['choices'];
+$live_ui_lines  = array( 'cn', 'hk', 'en', 'jp' );
 foreach ( $expected_hosts as $reg => $host ) {
 	$assert( $reg === WPFonts_Link::region( $reg ), "region({$reg}) failed" );
 	$assert( $host === WPFonts_Link::host( $reg ), "single-arg host({$reg}) mismatch" );
-	$assert( isset( $region_choices[ $reg ] ), "schema region choices missing {$reg}" );
+	if ( in_array( $reg, $live_ui_lines, true ) ) {
+		$assert( isset( $region_choices[ $reg ] ), "schema region choices missing live line {$reg}" );
+	} else {
+		$assert( ! isset( $region_choices[ $reg ] ), "schema region choices must omit unlaunched line {$reg}" );
+	}
 	$row = array( 'cdn_enabled' => 1, 'region' => $reg, 'family' => 'wenfeng-ibmps', 'subset' => 'zh-common', 'key_status' => '' );
 	$url = WPFonts_Link::embed_url( $row );
 	$assert( 'https://' . $host . '/api/css?family=wenfeng-ibmps&subset=zh-common' === $url, "{$reg} embed_url mismatch: {$url}" );
 }
-$assert( false !== strpos( $region_choices['auto']['desc'], 'DNS' ), 'auto region desc must note DNS activation requirement' );
+$assert( array_keys( $region_choices ) === $live_ui_lines, 'schema region UI must expose exactly the 4 live lines (cn, hk, en, jp)' );
 
 // 2. Enterprise `custom_cdn_host` strict FQDN validation & host priority.
 $assert( 'fonts.enterprise.com' === WPFonts_Link::clean_custom_host( '  https://Fonts.Enterprise.com/  ' ), 'valid https custom host rejected' );

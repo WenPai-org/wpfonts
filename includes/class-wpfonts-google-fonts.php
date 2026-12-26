@@ -154,12 +154,11 @@ class WPFonts_Google_Fonts {
 	 * @return array<string, string>
 	 */
 	public static function mirror_choices() {
-		$label = function_exists( '__' ) ? __( 'googlefonts.admincdn.com（推荐 · AdminCDN 国内节点）', 'wpfonts' ) : 'googlefonts.admincdn.com（推荐 · AdminCDN 国内节点）';
+		$has_i18n = function_exists( '__' );
 		return array(
-			'admincdn'      => $label,
-			'wenpai'        => 'googlefonts.wenpai.com.cn',
-			'feibisi'       => 'googlefonts.feibisi.com.cn',
-			'googleapis_cn' => 'fonts.googleapis.cn',
+			'admincdn'      => $has_i18n ? __( 'adminCDN 国内加速', 'wpfonts' ) : 'adminCDN 国内加速',
+			'wenpai'        => $has_i18n ? __( '文派国内镜像', 'wpfonts' ) : '文派国内镜像',
+			'googleapis_cn' => $has_i18n ? __( 'Google 中国线路', 'wpfonts' ) : 'Google 中国线路',
 		);
 	}
 

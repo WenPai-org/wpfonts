@@ -73,10 +73,9 @@ class WPFonts_Schema {
 		$gf_mirrors = class_exists( 'WPFonts_Google_Fonts', false )
 			? WPFonts_Google_Fonts::mirror_choices()
 			: array(
-				'admincdn'      => __( 'googlefonts.admincdn.com（推荐 · AdminCDN 国内节点）', 'wpfonts' ),
-				'wenpai'        => 'googlefonts.wenpai.com.cn',
-				'feibisi'       => 'googlefonts.feibisi.com.cn',
-				'googleapis_cn' => 'fonts.googleapis.cn',
+				'admincdn'      => __( 'adminCDN 国内加速', 'wpfonts' ),
+				'wenpai'        => __( '文派国内镜像', 'wpfonts' ),
+				'googleapis_cn' => __( 'Google 中国线路', 'wpfonts' ),
 			);
 		$gf_scopes  = class_exists( 'WPFonts_Google_Fonts', false )
 			? WPFonts_Google_Fonts::scope_choices()
@@ -134,7 +133,7 @@ class WPFonts_Schema {
 					'type'       => 'select',
 					'default'    => 'admincdn',
 					'label'      => __( '加速镜像节点', 'wpfonts' ),
-					'desc'       => __( '同步替换 fonts.googleapis.com 与 fonts.gstatic.com，默认使用 AdminCDN 国内节点。', 'wpfonts' ),
+					'tip'        => __( '替换主题与插件中的 Google Fonts 请求。', 'wpfonts' ),
 					'choices'    => $gf_mirrors,
 					'depends_on' => $gfonts,
 				),
@@ -185,14 +184,12 @@ class WPFonts_Schema {
 					'default'    => 'cn',
 					'mode'       => 'advanced',
 					'label'      => __( '区域', 'wpfonts' ),
-					'desc'       => __( '选择文风云字体的加速线路。智能全球双线（cdn.windfonts.com）与商业高速专线需对应公网 DNS 启用后生效。', 'wpfonts' ),
+					'tip'        => __( '选择文风云字体的加速线路。', 'wpfonts' ),
 					'choices'    => array(
-						'cn'   => array( 'label' => __( '中国大陆', 'wpfonts' ), 'desc' => 'cn.windfonts.com' ),
-						'hk'   => array( 'label' => __( '中国香港', 'wpfonts' ), 'desc' => __( 'hk.windfonts.com · 免 Key 兼容', 'wpfonts' ) ),
-						'en'   => array( 'label' => __( '国际', 'wpfonts' ), 'desc' => 'en.windfonts.com' ),
-						'jp'   => array( 'label' => __( '日本', 'wpfonts' ), 'desc' => 'jp.windfonts.com' ),
-						'auto' => array( 'label' => __( '智能全球双线', 'wpfonts' ), 'desc' => __( 'cdn.windfonts.com · 需 DNS 启用', 'wpfonts' ) ),
-						'pro'  => array( 'label' => __( '商业高速专线', 'wpfonts' ), 'desc' => __( 'pro.windfonts.com · 商业高速专线', 'wpfonts' ) ),
+						'cn' => array( 'label' => __( '中国大陆', 'wpfonts' ), 'desc' => 'cn.windfonts.com' ),
+						'hk' => array( 'label' => __( '中国香港', 'wpfonts' ), 'desc' => 'hk.windfonts.com' ),
+						'en' => array( 'label' => __( '国际', 'wpfonts' ), 'desc' => 'en.windfonts.com' ),
+						'jp' => array( 'label' => __( '日本', 'wpfonts' ), 'desc' => 'jp.windfonts.com' ),
 					),
 					'depends_on' => $cdn,
 				),
@@ -201,13 +198,13 @@ class WPFonts_Schema {
 					'default'              => 0,
 					'mode'                 => 'advanced',
 					'label'                => __( '跟随文派叶子区域加速策略', 'wpfonts' ),
-					'desc'                 => __( '启用文派叶子后自动匹配大陆、香港或海外最优加速节点并继承白标；系统字体与手动区域始终免费。', 'wpfonts' ),
+					'tip'                  => __( '启用文派叶子后自动匹配区域加速线路并继承白标。', 'wpfonts' ),
 					'depends_on'           => $cdn,
 					'requires_plugin'      => 'wp-china-yes',
 					'requires_plugin_args' => array(
-						'feature_desc' => __( '启用文派叶子后自动匹配大陆、香港或海外最优加速节点并继承白标。', 'wpfonts' ),
+						'feature_desc' => __( '启用文派叶子，自动匹配区域线路并继承白标。', 'wpfonts' ),
 						'cta_label'    => __( '了解文派叶子', 'wpfonts' ),
-						'manage_label' => __( '前往管理', 'wpfonts' ),
+						'manage_label' => __( '打开设置', 'wpfonts' ),
 					),
 				),
 				'custom_cdn_host'  => array(

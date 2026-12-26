@@ -138,19 +138,19 @@ trait WPFonts_Admin_Suite_Diagnostics_Trait {
 		$gf_on   = class_exists( 'WPFonts_Google_Fonts', false )
 			? WPFonts_Google_Fonts::is_enabled( $settings )
 			: ( ! $gf_off && ( ! array_key_exists( 'google_fonts_accel', $settings ) || ! empty( $settings['google_fonts_accel'] ) ) );
-		$gf_host = class_exists( 'WPFonts_Google_Fonts', false )
-			? WPFonts_Google_Fonts::mirror_host( isset( $settings['google_fonts_mirror'] ) ? $settings['google_fonts_mirror'] : 'admincdn' )
-			: 'googlefonts.admincdn.com';
-		$gf_sc   = class_exists( 'WPFonts_Google_Fonts', false )
+		$gf_key     = isset( $settings['google_fonts_mirror'] ) ? (string) $settings['google_fonts_mirror'] : 'admincdn';
+		$gf_choices = class_exists( 'WPFonts_Google_Fonts', false ) ? WPFonts_Google_Fonts::mirror_choices() : array();
+		$gf_mirror  = isset( $gf_choices[ $gf_key ] ) ? $gf_choices[ $gf_key ] : __( 'adminCDN 国内加速', 'wpfonts' );
+		$gf_sc      = class_exists( 'WPFonts_Google_Fonts', false )
 			? WPFonts_Google_Fonts::scope_label( isset( $settings['google_fonts_scope'] ) ? $settings['google_fonts_scope'] : 'both' )
 			: __( '前后台均加速', 'wpfonts' );
 		if ( $gf_off ) {
 			$gf_label = __( '离线模式已暂停', 'wpfonts' );
 		} elseif ( $gf_on ) {
 			$gf_label = sprintf(
-				/* translators: 1: mirror host, 2: scope label. */
+				/* translators: 1: mirror label, 2: scope label. */
 				__( '已开启（%1$s · %2$s）', 'wpfonts' ),
-				$gf_host,
+				$gf_mirror,
 				$gf_sc
 			);
 		} else {
@@ -329,10 +329,10 @@ trait WPFonts_Admin_Suite_Diagnostics_Trait {
 				'inline'              => false,
 				'feature_title'       => __( '区域节点跟随与白标协同', 'wpfonts' ),
 				'feature_desc'        => $active
-					? __( '已联动文派叶子，可在高级设置开启区域节点跟随与白标继承。', 'wpfonts' )
-					: __( '启用文派叶子后自动匹配最优区域节点并继承白标；系统字体与手动区域保持免费。', 'wpfonts' ),
+					? __( '已跟随文派叶子区域线路并继承白标。', 'wpfonts' )
+					: __( '启用文派叶子，自动匹配区域线路并继承白标。', 'wpfonts' ),
 				'active_status_label' => __( '已联动', 'wpfonts' ),
-				'manage_label'        => __( '前往设置', 'wpfonts' ),
+				'manage_label'        => __( '打开设置', 'wpfonts' ),
 				'manage_url'          => self::page_url( array( 'tab' => 'settings', 'mode' => 'advanced' ) ),
 			)
 		);
