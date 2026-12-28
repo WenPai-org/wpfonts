@@ -68,6 +68,9 @@ trait WPFonts_Precision_Critical_Trait {
 			'line-gap-override' => 'line-gap-override',
 			'line_gap_override' => 'line-gap-override',
 			'lineGapOverride'   => 'line-gap-override',
+			'font-weight'       => 'font-weight',
+			'font_weight'       => 'font-weight',
+			'fontWeight'        => 'font-weight',
 		);
 		$out = array();
 		foreach ( $metrics as $raw_key => $raw_val ) {
@@ -77,7 +80,11 @@ trait WPFonts_Precision_Critical_Trait {
 			}
 			$prop = $map[ $key ];
 			$val  = strtolower( trim( (string) $raw_val ) );
-			if ( 'size-adjust' !== $prop && 'normal' === $val ) {
+			if ( 'font-weight' === $prop ) {
+				if ( preg_match( '/^\d{2,4}(?:\s+\d{2,4})?$/', $val ) ) {
+					$out[ $prop ] = preg_replace( '/\s+/', ' ', $val );
+				}
+			} elseif ( 'size-adjust' !== $prop && 'normal' === $val ) {
 				$out[ $prop ] = 'normal';
 			} elseif ( preg_match( '/^\d{1,3}(?:\.\d{1,4})?%$/', $val ) ) {
 				$out[ $prop ] = $val;
@@ -221,15 +228,20 @@ trait WPFonts_Precision_Critical_Trait {
 		if ( '' === $slug || '' === $key || self::is_breaker_open() || ! class_exists( 'WPFonts_Link', false ) ) {
 			return $empty;
 		}
+		$scope          = self::clean_scope( isset( $settings['precision_subset_scope'] ) ? $settings['precision_subset_scope'] : 'headings' );
+		$limit          = self::max_chars_for_scope( $scope );
 		$canon          = self::canonicalize( $inputs, true );
 		$empty['count'] = $canon['count'];
-		if ( $canon['count'] < 1 || $canon['count'] > self::MAX_UNIQUE_CHARS ) {
+		if ( $canon['count'] < 1 || $canon['count'] > $limit ) {
 			return $empty;
 		}
 		$ts    = ( null !== $exp && (int) $exp > 0 ) ? (int) $exp : self::default_exp();
 		$sig   = self::sign( $slug, $canon['hex'], $ts, $key );
 		$host  = WPFonts_Link::host( isset( $settings['region'] ) ? $settings['region'] : 'cn', $settings );
-		$query = 'text=' . rawurlencode( $canon['text'] ) . '&exp=' . rawurlencode( (string) $ts ) . '&sig=' . rawurlencode( $sig );
+		$chars = ( 'page' === $scope )
+			? 'c=' . rawurlencode( self::encode_compact_codepoints( $canon['codepoints'] ) )
+			: 'text=' . rawurlencode( $canon['text'] );
+		$query = $chars . '&exp=' . rawurlencode( (string) $ts ) . '&sig=' . rawurlencode( $sig );
 		if ( $vertical ) {
 			$query .= '&vertical=1';
 		}

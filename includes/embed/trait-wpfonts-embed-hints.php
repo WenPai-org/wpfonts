@@ -47,11 +47,16 @@ trait WPFonts_Embed_Hints_Trait {
 			return array( 'critical' => array(), 'stylesheets' => $urls );
 		}
 
-		$texts       = WPFonts_Precision_Subset::collect_front_texts( $html );
+		$page_scope  = isset( $settings['precision_subset_scope'] ) && 'page' === (string) $settings['precision_subset_scope'];
+		$texts       = $page_scope
+			? WPFonts_Precision_Subset::collect_page_texts( $html )
+			: WPFonts_Precision_Subset::collect_front_texts( $html );
 		$body_tokens = array();
-		foreach ( array( 'cjk_fallback', 'cjk_body' ) as $role ) {
-			if ( isset( $settings[ $role ] ) && 0 === strpos( (string) $settings[ $role ], 'cloud:' ) ) {
-				$body_tokens[ strtolower( substr( (string) $settings[ $role ], 6 ) ) ] = true;
+		if ( ! $page_scope ) {
+			foreach ( array( 'cjk_fallback', 'cjk_body' ) as $role ) {
+				if ( isset( $settings[ $role ] ) && 0 === strpos( (string) $settings[ $role ], 'cloud:' ) ) {
+					$body_tokens[ strtolower( substr( (string) $settings[ $role ], 6 ) ) ] = true;
+				}
 			}
 		}
 		$by_static = self::static_face_map( $settings, $body_tokens );

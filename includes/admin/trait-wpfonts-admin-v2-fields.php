@@ -223,6 +223,12 @@ trait WPFonts_Admin_V2_Fields_Trait {
 			echo ' hidden inert data-wenpai-dep-hidden';
 		}
 		echo '>';
+		$scope = ( isset( $settings['precision_subset_scope'] ) && 'page' === (string) $settings['precision_subset_scope'] ) ? 'page' : 'headings';
+		echo '<label class="field-label" for="wpfonts-subset-scope">' . esc_html__( '精准子集范围', 'wpfonts' ) . '</label>';
+		echo '<select id="wpfonts-subset-scope" name="wpfonts_settings[precision_subset_scope]">';
+		echo '<option value="headings"' . ( 'headings' === $scope ? ' selected="selected"' : '' ) . '>' . esc_html__( '仅标题与导航（≤300 字）', 'wpfonts' ) . '</option>';
+		echo '<option value="page"' . ( 'page' === $scope ? ' selected="selected"' : '' ) . '>' . esc_html__( '整页正文与标题（≤1200 字，自动回退）', 'wpfonts' ) . '</option>';
+		echo '</select>';
 		echo '<label class="field-label" for="wpfonts-subset-secret">' . esc_html__( '子集签发密钥', 'wpfonts' ) . '</label>';
 		$placeholder = $has_secret ? __( '已配置，留空保持不变', 'wpfonts' ) : __( '粘贴子集签发密钥', 'wpfonts' );
 		echo '<input type="password" id="wpfonts-subset-secret" name="wpfonts_settings[subset_secret]" value="" autocomplete="new-password" spellcheck="false" data-wenpai-secret="1" placeholder="' . esc_attr( $placeholder ) . '">';
