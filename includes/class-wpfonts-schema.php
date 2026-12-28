@@ -259,13 +259,24 @@ class WPFonts_Schema {
 					'desc'       => __( '仅在页面实际用到对应字族时输出样式表。', 'wpfonts' ),
 					'depends_on' => $cdn,
 				),
-				'precision_subset' => array(
+				'precision_subset'       => array(
 					'type'       => 'toggle',
 					'default'    => 0,
 					'mode'       => 'advanced',
-					'label'      => __( '标题与导航精准子集', 'wpfonts' ),
-					'desc'       => __( '仅对 300 字以内的标题、导航与艺术字启用按需裁剪，超限或连接受阻时自动回退标准静态分片，正文不受影响。', 'wpfonts' ),
+					'label'      => __( '精准子集加速', 'wpfonts' ),
+					'desc'       => __( '按页面实际文字实时裁剪极小子集，超限或连接受阻时自动回退标准静态分片。', 'wpfonts' ),
 					'depends_on' => $cdn,
+				),
+				'precision_subset_scope' => array(
+					'type'       => 'radio',
+					'default'    => 'headings',
+					'mode'       => 'advanced',
+					'label'      => __( '精准子集范围', 'wpfonts' ),
+					'options'    => array(
+						'headings' => array( 'label' => __( '仅标题与导航（≤300 字）', 'wpfonts' ) ),
+						'page'     => array( 'label' => __( '整页正文与标题（≤1200 字，自动回退）', 'wpfonts' ) ),
+					),
+					'depends_on' => $subset,
 				),
 				'subset_secret'    => array(
 					'type'       => 'secret',

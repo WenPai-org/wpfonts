@@ -322,7 +322,8 @@ if ( ! class_exists( 'WPFonts_Multisite_Store', false ) ) {
 			$next['subset']           = class_exists( 'WPFonts_Link', false ) && isset( $raw['subset'] ) ? WPFonts_Link::subset( $raw['subset'] ) : (string) $current['subset'];
 			$next['family']           = class_exists( 'WPFonts_Link', false ) && isset( $raw['family'] ) ? WPFonts_Link::token( $raw['family'], 80 ) : (string) $current['family'];
 			$next['conditional_load'] = ! empty( $raw['conditional_load'] ) ? 1 : 0;
-			$next['precision_subset'] = ! empty( $raw['precision_subset'] ) ? 1 : 0;
+			$next['precision_subset']       = ! empty( $raw['precision_subset'] ) ? 1 : 0;
+			$next['precision_subset_scope'] = ( isset( $raw['precision_subset_scope'] ) && 'page' === strtolower( trim( (string) $raw['precision_subset_scope'] ) ) ) ? 'page' : 'headings';
 
 			if ( function_exists( 'update_site_option' ) && function_exists( 'delete_site_option' ) && class_exists( 'WPFonts_Settings', false ) ) {
 				if ( ! empty( $raw['clear_api_key'] ) ) {

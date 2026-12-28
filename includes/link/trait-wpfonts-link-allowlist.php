@@ -157,7 +157,7 @@ trait WPFonts_Link_Allowlist_Trait {
 		if ( ! preg_match( '#^/subset/[A-Za-z0-9_-]{1,64}/css$#', (string) $path ) ) {
 			return false;
 		}
-		return '' !== $query && (bool) preg_match( '/(^|&)text=[^&]+/', $query );
+		return '' !== $query && (bool) preg_match( '/(^|&)(?:text|c)=[^&]+/', $query );
 	}
 
 	/**
@@ -171,7 +171,7 @@ trait WPFonts_Link_Allowlist_Trait {
 		if ( ! preg_match( '#^/subset/[A-Za-z0-9_-]{1,64}\.woff2$#', (string) $path ) ) {
 			return false;
 		}
-		return '' !== $query && (bool) preg_match( '/(^|&)text=[^&]+/', $query );
+		return '' !== $query && (bool) preg_match( '/(^|&)(?:text|c)=[^&]+/', $query );
 	}
 
 	/**
@@ -277,9 +277,16 @@ trait WPFonts_Link_Allowlist_Trait {
 			'conditional_load'    => array_key_exists( 'conditional_load', $input )
 				? ( ( '1' === (string) $input['conditional_load'] || true === $input['conditional_load'] ) ? 1 : 0 )
 				: ( empty( $prev['conditional_load'] ) ? 0 : 1 ),
-			'precision_subset'    => array_key_exists( 'precision_subset', $input )
+			'precision_subset'       => array_key_exists( 'precision_subset', $input )
 				? ( ( '1' === (string) $input['precision_subset'] || true === $input['precision_subset'] ) ? 1 : 0 )
 				: ( empty( $prev['precision_subset'] ) ? 0 : 1 ),
+			'precision_subset_scope' => self::clean_gf_option(
+				$advanced && array_key_exists( 'precision_subset_scope', $input )
+					? $input['precision_subset_scope']
+					: ( isset( $prev['precision_subset_scope'] ) ? $prev['precision_subset_scope'] : 'headings' ),
+				array( 'headings', 'page' ),
+				'headings'
+			),
 			'follow_wpcy_region'  => (
 				array_key_exists( 'follow_wpcy_region', $input )
 				&& class_exists( 'Wenpai_Admin_UI', false )

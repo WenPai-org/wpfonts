@@ -15,16 +15,19 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 require_once __DIR__ . '/trait-wpfonts-precision-canonical.php';
+require_once __DIR__ . '/trait-wpfonts-precision-page.php';
 require_once __DIR__ . '/trait-wpfonts-precision-critical.php';
 
 class WPFonts_Precision_Subset {
 
 	use WPFonts_Precision_Canonical_Trait;
+	use WPFonts_Precision_Page_Trait;
 	use WPFonts_Precision_Critical_Trait;
 
-	const MAX_UNIQUE_CHARS  = 300;
-	const DEFAULT_TTL       = 86400;
-	const BREAKER_TRANSIENT = 'wpfonts_subset_breaker';
+	const MAX_UNIQUE_CHARS      = 300;
+	const MAX_PAGE_UNIQUE_CHARS = 1200;
+	const DEFAULT_TTL           = 86400;
+	const BREAKER_TRANSIENT     = 'wpfonts_subset_breaker';
 
 	/**
 	 * In-memory circuit breaker flag.
@@ -126,8 +129,10 @@ class WPFonts_Precision_Subset {
 		if ( '' === $slug || '' === $key || self::is_breaker_open() || ! class_exists( 'WPFonts_Link', false ) ) {
 			return '';
 		}
+		$scope = self::clean_scope( isset( $settings['precision_subset_scope'] ) ? $settings['precision_subset_scope'] : 'headings' );
+		$limit = self::max_chars_for_scope( $scope );
 		$canon = self::canonicalize( $inputs, true );
-		if ( $canon['count'] < 1 || $canon['count'] > self::MAX_UNIQUE_CHARS ) {
+		if ( $canon['count'] < 1 || $canon['count'] > $limit ) {
 			return '';
 		}
 		$ts    = ( null !== $exp && (int) $exp > 0 ) ? (int) $exp : self::default_exp();
@@ -135,7 +140,10 @@ class WPFonts_Precision_Subset {
 		$fam   = '' !== trim( (string) $css_family ) ? WPFonts_Link::face_name( $css_family ) : $slug;
 		$fam   = '' !== $fam ? $fam : $slug;
 		$host  = WPFonts_Link::host( isset( $settings['region'] ) ? $settings['region'] : 'cn', $settings );
-		$query = 'text=' . rawurlencode( $canon['text'] ) . '&family=' . rawurlencode( $fam ) . '&sig=' . rawurlencode( $sig ) . '&exp=' . rawurlencode( (string) $ts );
+		$chars = ( 'page' === $scope )
+			? 'c=' . rawurlencode( self::encode_compact_codepoints( $canon['codepoints'] ) )
+			: 'text=' . rawurlencode( $canon['text'] );
+		$query = $chars . '&family=' . rawurlencode( $fam ) . '&sig=' . rawurlencode( $sig ) . '&exp=' . rawurlencode( (string) $ts );
 		$url   = 'https://' . $host . '/subset/' . rawurlencode( $slug ) . '/css?' . $query;
 		return WPFonts_Link::is_allowlisted( $url, $settings ) ? $url : '';
 	}

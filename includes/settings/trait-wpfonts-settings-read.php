@@ -45,9 +45,10 @@ trait WPFonts_Settings_Read_Trait {
 			'cjk_fallback'     => '',
 			'cjk_body'         => '',
 			'cjk_heading'      => '',
-			'conditional_load'    => 0,
-			'precision_subset'    => 0,
-			'google_fonts_accel'  => 1,
+			'conditional_load'       => 0,
+			'precision_subset'       => 0,
+			'precision_subset_scope' => 'headings',
+			'google_fonts_accel'     => 1,
 			'google_fonts_mirror' => 'admincdn',
 			'google_fonts_scope'  => 'both',
 		);
@@ -69,7 +70,8 @@ trait WPFonts_Settings_Read_Trait {
 		$settings                     = $effective;
 		$settings['cdn_enabled']      = empty( $settings['cdn_enabled'] ) ? 0 : 1;
 		$settings['conditional_load']    = empty( $settings['conditional_load'] ) ? 0 : 1;
-		$settings['precision_subset']    = empty( $settings['precision_subset'] ) ? 0 : 1;
+		$settings['precision_subset']       = empty( $settings['precision_subset'] ) ? 0 : 1;
+		$settings['precision_subset_scope'] = ( isset( $settings['precision_subset_scope'] ) && 'page' === strtolower( trim( (string) $settings['precision_subset_scope'] ) ) ) ? 'page' : 'headings';
 		$settings['follow_wpcy_region']  = empty( $settings['follow_wpcy_region'] ) ? 0 : 1;
 		$settings['google_fonts_accel']  = empty( $settings['google_fonts_accel'] ) ? 0 : 1;
 		$settings['google_fonts_mirror'] = self::clean_google_fonts_mirror( isset( $settings['google_fonts_mirror'] ) ? $settings['google_fonts_mirror'] : 'admincdn' );

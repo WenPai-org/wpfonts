@@ -294,6 +294,7 @@ WPFonts_Embed::enqueue();
 $assert( array() === $GLOBALS['wpfonts_enqueued'], 'unused page under conditional_load still enqueued CSS' );
 
 require __DIR__ . '/precision-subset/gold-cases.php';
+require __DIR__ . '/precision-subset/page-scope-cases.php';
 
 if ( array() !== $failures ) {
 	fwrite( STDERR, implode( "\n", $failures ) . "\n" );

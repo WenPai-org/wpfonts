@@ -64,7 +64,8 @@ trait WPFonts_Settings_Sanitize_Trait {
 		$settings                     = self::defaults();
 		$settings['cdn_enabled']      = ( isset( $input['cdn_enabled'] ) && '1' === (string) $input['cdn_enabled'] ) ? 1 : 0;
 		$settings['conditional_load']    = empty( $input['conditional_load'] ) ? 0 : 1;
-		$settings['precision_subset']    = empty( $input['precision_subset'] ) ? 0 : 1;
+		$settings['precision_subset']       = empty( $input['precision_subset'] ) ? 0 : 1;
+		$settings['precision_subset_scope'] = ( isset( $input['precision_subset_scope'] ) && 'page' === strtolower( trim( (string) $input['precision_subset_scope'] ) ) ) ? 'page' : 'headings';
 		$settings['follow_wpcy_region']  = empty( $input['follow_wpcy_region'] ) ? 0 : 1;
 		$settings['google_fonts_accel']  = array_key_exists( 'google_fonts_accel', $input ) ? ( empty( $input['google_fonts_accel'] ) ? 0 : 1 ) : 1;
 		$settings['google_fonts_mirror'] = self::clean_google_fonts_mirror( isset( $input['google_fonts_mirror'] ) ? $input['google_fonts_mirror'] : 'admincdn' );
