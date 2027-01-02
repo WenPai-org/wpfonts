@@ -165,7 +165,10 @@ if ( ! class_exists( 'WPFonts_Wfpack_Verifier', false ) ) {
 			}
 			$manifest_path = $dir . '/windfonts.manifest.json';
 			if ( ! is_file( $manifest_path ) ) {
-				return array( 'ok' => true, 'code' => 'LEGACY_OK', 'message' => '旧版未签名字体包（无官方清单，仅基础文件检查）。', 'sig_status' => 'legacy_unsigned', 'slices_checked' => 0 );
+				$legacy_msg = function_exists( '__' )
+					? __( '旧版未签名字体包（无官方清单，仅基础文件检查）。', 'wpfonts' )
+					: '旧版未签名字体包（无官方清单，仅基础文件检查）。';
+				return array( 'ok' => true, 'code' => 'LEGACY_OK', 'message' => $legacy_msg, 'sig_status' => 'legacy_unsigned', 'slices_checked' => 0 );
 			}
 			$manifest_raw = (string) file_get_contents( $manifest_path ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents
 			$manifest     = json_decode( $manifest_raw, true );
@@ -197,8 +200,9 @@ if ( ! class_exists( 'WPFonts_Wfpack_Verifier', false ) ) {
 				$missing = is_array( $edata ) && isset( $edata['missing'] ) ? (int) $edata['missing'] : 0;
 				return array( 'ok' => false, 'code' => $code, 'message' => WPFonts_Wfpack_Errors::message( $code, $missing ), 'sig_status' => (string) $sig_res['status'], 'slices_checked' => 0 );
 			}
-			$count = isset( $manifest['integrity']['slices'] ) && is_array( $manifest['integrity']['slices'] ) ? count( $manifest['integrity']['slices'] ) : 0;
-			return array( 'ok' => true, 'code' => 'OK', 'message' => '' !== $sig_res['message'] ? $sig_res['message'] : sprintf( '校验通过：签名有效，%d 个分片完整一致。', $count ), 'sig_status' => (string) $sig_res['status'], 'slices_checked' => $count );
+			$count  = isset( $manifest['integrity']['slices'] ) && is_array( $manifest['integrity']['slices'] ) ? count( $manifest['integrity']['slices'] ) : 0;
+			$ok_tpl = function_exists( '__' ) ? __( '校验通过：签名有效，%d 个分片完整一致。', 'wpfonts' ) : '校验通过：签名有效，%d 个分片完整一致。';
+			return array( 'ok' => true, 'code' => 'OK', 'message' => '' !== $sig_res['message'] ? $sig_res['message'] : sprintf( $ok_tpl, $count ), 'sig_status' => (string) $sig_res['status'], 'slices_checked' => $count );
 		}
 
 		public static function extract_row_metadata( array $manifest, array $sig_res, $pack_sha256 ) {

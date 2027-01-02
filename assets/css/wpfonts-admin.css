@@ -277,14 +277,29 @@ body.wenpai-ui-page .wenpai-app .wpfonts-catalog-list .choice input[type="checkb
 	margin-top: var(--wenpai-space-3);
 }
 
-.wenpai-app .wpfonts-wfpack-meta,
+.wenpai-app .wpfonts-pkg-controls {
+	display: inline-flex;
+	align-items: center;
+	flex-wrap: wrap;
+	gap: var(--wenpai-space-2);
+}
+
+.wenpai-app .wpfonts-pkg-controls > form {
+	margin: 0;
+}
+
+.wenpai-app .wpfonts-wfpack-meta {
+	margin: var(--wenpai-space-2) 0 var(--wenpai-space-3);
+	font-weight: var(--wenpai-weight-regular);
+}
+
 .wenpai-app .wpfonts-wfpack-lineage {
-	margin: var(--wenpai-space-2) 0 0;
+	margin: calc(var(--wenpai-space-2) * -1) 0 var(--wenpai-space-3);
 	font-weight: var(--wenpai-weight-regular);
 }
 
 .wenpai-app .wpfonts-pkg-verify-form {
-	margin: var(--wenpai-space-2) 0 var(--wenpai-space-3);
+	margin: 0;
 }
 
 .wenpai-app #wpfonts-package-url {
