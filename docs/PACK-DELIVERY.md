@@ -1,6 +1,6 @@
 # 文风即用字库发盘（对照 · `wfpack/v1.2`）
 
-真源：`wenfeng-org/docs/PACK-DELIVERY-LOCK.md` 与 `linuxjoy/docs/architecture/windfonts-wfpack-v1-spec.md`。
+规范参考：文风即用字库发盘格式 `wfpack/v1.2` 说明（公开文档见 https://wpcy.com/document ）。
 
 ## 1. 新版 `.wfpack`（`wfpack/v1.2`）
 

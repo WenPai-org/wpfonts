@@ -34,7 +34,7 @@
 <body>
 <div class="cmp wenpai-app">
 	<h1>wpfonts 设置页 · schema 迁移比对稿</h1>
-	<p class="lede">工作单：linuxjoy <code>docs/design/wenpai-admin-ui/wpfonts-settings-migration.md</code>。schema 已注册（不改渲染，已提交）；本页比对的是<b>下一步可选的渲染迁移</b>：region / subset / family 三个字段换 <code>field_html()</code>。右栏是 kit 0.10.5 <code>field_html()</code> 的真实 PHP 输出（wpfonts 存根环境渲染，非手写），已加载 kit JS：顶部「文风云」开关拨动时两侧 depends_on 联动可见。其余字段（cdn 状态行、系统字体 checkgroup、中文三项、字体目录、API Key、项目名、样式链接）按工作单<b>保持自定义渲染</b>，不在本页。</p>
+	<p class="lede">wpfonts 设置页 schema 渲染迁移比对说明：schema 已注册（不改渲染，已提交）；本页比对的是<b>下一步可选的渲染迁移</b>：region / subset / family 三个字段换 <code>field_html()</code>。右栏是 kit 0.10.5 <code>field_html()</code> 的真实 PHP 输出（wpfonts 存根环境渲染，非手写），已加载 kit JS：顶部「文风云」开关拨动时两侧 depends_on 联动可见。其余字段（cdn 状态行、系统字体 checkgroup、中文三项、字体目录、API Key、项目名、样式链接）按迁移方案<b>保持自定义渲染</b>，不在本页。</p>
 
 	<div class="callout">
 		<b>先说结论：</b>region 和 subset 换 <code>field_html()</code> 视觉几乎无损（卡片内部结构同为 <code>.choice-cards &gt; .choice &gt; .t/.d</code>）；family 有两个真实代价：input id 会变（<code>wpfonts-admin.js</code> 的目录联动按 <code>#wpfonts-family</code> 找它），且 kit text 控件不支持 placeholder / spellcheck。
