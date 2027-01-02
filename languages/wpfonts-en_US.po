@@ -21,8 +21,8 @@ msgstr "WPFonts"
 
 #. Plugin URI of the plugin
 #: wpfonts.php
-msgid "https://wpcy.com/wpfonts"
-msgstr "https://wpcy.com/wpfonts"
+msgid "https://wpcy.com/fonts"
+msgstr "https://wpcy.com/fonts"
 
 #. Description of the plugin
 #: wpfonts.php
@@ -36,8 +36,8 @@ msgstr ""
 
 #. Author of the plugin
 #: wpfonts.php
-msgid "WPFonts.com"
-msgstr "WPFonts.com"
+msgid "文派开源"
+msgstr "文派开源"
 
 #. Author URI of the plugin
 #: wpfonts.php
