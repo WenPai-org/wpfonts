@@ -120,8 +120,13 @@ $prod_doc = json_decode( $prod_raw, true );
 $assert( is_array( $prod_doc ) && 'production' === ( $prod_doc['env'] ?? '' ), 'bundled data/wfpack-keys.json env is not production' );
 $assert( false === strpos( $prod_raw, 'TEST_ONLY' ) && false === strpos( $prod_raw, 'PRIVATE KEY' ), 'bundled keyring leaked TEST_ONLY or PRIVATE KEY' );
 $assert( ! empty( $prod_doc['keys'][0]['key_id'] ) && 'wf-pack-ed25519-2027-01' === $prod_doc['keys'][0]['key_id'], 'bundled production key_id mismatch' );
+$has_native_sodium = function_exists( 'sodium_crypto_sign_verify_detached' );
 $prod_reject = WPFonts_Wfpack_Verifier::inspect_and_extract( $fixture_dir . '/01-valid-static-juzhen.wfpack' );
-$assert( is_wp_error( $prod_reject ) && WPFonts_Wfpack_Errors::SIG_INVALID === $prod_reject->get_error_message(), 'production keyring must reject TEST_ONLY fixture 01' );
+if ( $has_native_sodium ) {
+	$assert( is_wp_error( $prod_reject ) && WPFonts_Wfpack_Errors::SIG_INVALID === $prod_reject->get_error_message(), 'production keyring must reject TEST_ONLY fixture 01' );
+} else {
+	$assert( is_array( $prod_reject ) && 'sodium_missing' === ( $prod_reject['sig_status'] ?? '' ), 'without ext-sodium, fixture 01 must degrade to sodium_missing' );
+}
 
 // Inject TEST_ONLY keyring strictly within this test process for the 8 golden fixtures.
 $test_keys_doc = json_decode( (string) file_get_contents( $fixture_dir . '/wfpack-keys.test-only.json' ), true );
@@ -158,7 +163,7 @@ foreach ( WPFonts_Packages::all() as $pkg ) {
 }
 $assert( isset( $all['wenfeng-juzhen'] ) && '文风原创' === $all['wenfeng-juzhen']['brand_line_label'], 'juzhen brand_line_label mismatch' );
 $assert( '文风聚珍' === $all['wenfeng-juzhen']['name'], 'own-brand juzhen must not have 文风· prefix, got: ' . ( $all['wenfeng-juzhen']['name'] ?? '' ) );
-$assert( 'verified' === $all['wenfeng-juzhen']['sig_status'], 'juzhen sig_status not verified' );
+$assert( ( $has_native_sodium ? 'verified' : 'sodium_missing' ) === $all['wenfeng-juzhen']['sig_status'], 'juzhen sig_status mismatch' );
 $assert( isset( $all['wenfeng-juzhen-vf'] ) && true === $all['wenfeng-juzhen-vf']['is_variable'], 'vf flag not persisted' );
 $assert( '文风聚珍可变版' === $all['wenfeng-juzhen-vf']['name'], 'own-brand juzhen-vf must not have 文风· prefix, got: ' . ( $all['wenfeng-juzhen-vf']['name'] ?? '' ) );
 $assert( array( 'opsz' => 16, 'wdth' => 92 ) === $all['wenfeng-juzhen-vf']['pinned_axes'], 'vf pinned_axes not persisted' );
@@ -189,7 +194,7 @@ $assert( isset( $axes['wght'], $axes['opsz'], $axes['wdth'], $axes['GRAD'] ), 'W
 $ok_v = WPFonts_Packages::verify_installed( 'wenfeng-juzhen' );
 $assert( ! empty( $ok_v['ok'] ) && 3 === (int) $ok_v['slices_checked'], 'verify_installed failed on intact package' );
 $health_good = WPFonts_Wfpack_Health::run_test();
-$assert( 'good' === $health_good['status'], 'Site Health did not return good on intact packs' );
+$assert( ( $has_native_sodium ? 'good' : 'recommended' ) === $health_good['status'], 'Site Health status mismatch on intact packs' );
 
 // Graceful degradation when ext-sodium is absent (still checks SHA-256!).
 $GLOBALS['wpfonts_filters']['wpfonts_wfpack_has_sodium'] = array( static function () { return false; } );
@@ -252,12 +257,14 @@ $assert( is_wp_error( $r_sec ) && WPFonts_Wfpack_Errors::SECRET_REFUSED === $r_s
 
 $sig_pack = $make_custom( static function ( $m ) { $m['version'] = '9.9.9'; return $m; } );
 $r_sig    = WPFonts_Wfpack_Verifier::inspect_and_extract( $sig_pack );
-$assert( is_wp_error( $r_sig ) && WPFonts_Wfpack_Errors::SIG_INVALID === $r_sig->get_error_message(), 'modified manifest passed signature check' );
+if ( $has_native_sodium ) {
+	$assert( is_wp_error( $r_sig ) && WPFonts_Wfpack_Errors::SIG_INVALID === $r_sig->get_error_message(), 'modified manifest passed signature check' );
+}
 
 // Abilities summary.
 $status = WPFonts_Abilities::execute_status();
 $assert( isset( $status['packages_summary'] ) && 3 === (int) $status['packages_summary']['wfpack_count'], 'abilities packages_summary count mismatch' );
-$assert( 3 === (int) $status['packages_summary']['verified_count'], 'abilities verified_count mismatch' );
+$assert( ( $has_native_sodium ? 3 : 0 ) === (int) $status['packages_summary']['verified_count'], 'abilities verified_count mismatch' );
 $assert( ! empty( $status['packages_summary']['windtype_ready']['dark_antihalation'] ), 'abilities windtype_ready missing' );
 
 // New file <= 400L modularity assertion.
