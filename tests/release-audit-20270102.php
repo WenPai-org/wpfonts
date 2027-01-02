@@ -92,7 +92,7 @@ $assert = static function ( $cond, $label ) use ( &$passed, &$failed ) {
 // -----------------------------------------------------------------------------
 // 1. WF-01 (P0): `<` / `&lt;` mixed Chinese & English must NOT truncate letters/CJK
 // -----------------------------------------------------------------------------
-$secret  = 'secret12345678';
+$secret  = 'secret12345678'; // gitleaks:allow
 $exp     = 1800000000;
 $sample  = '价格 &lt; 100 元：WenPai 文派字库测试 < Alpha';
 $canon   = WPFonts_Precision_Subset::canonicalize( $sample, true );
