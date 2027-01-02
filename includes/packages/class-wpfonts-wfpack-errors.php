@@ -96,36 +96,35 @@ if ( ! class_exists( 'WPFonts_Wfpack_Errors', false ) ) {
 		 * @return string
 		 */
 		public static function message( $code, $missing = 0 ) {
-			$tr  = static function ( $text ) {
-				return function_exists( '__' ) ? __( $text, 'wpfonts' ) : $text;
-			};
-			$key = strtoupper( trim( (string) $code ) );
+			$has_i18n = function_exists( '__' );
+			$key      = strtoupper( trim( (string) $code ) );
 			switch ( $key ) {
 				case self::BAD_ARCHIVE:
-					return $tr( '文件无法读取，请确认下载完整后重试。' );
+					return $has_i18n ? __( '文件无法读取，请确认下载完整后重试。', 'wpfonts' ) : '文件无法读取，请确认下载完整后重试。';
 				case self::NOT_FONT_PACK:
-					return $tr( '这不是文风字体包，请勿上传主题、插件或其他压缩包。' );
+					return $has_i18n ? __( '这不是文风字体包，请勿上传主题、插件或其他压缩包。', 'wpfonts' ) : '这不是文风字体包，请勿上传主题、插件或其他压缩包。';
 				case self::UNSAFE_FILE:
-					return $tr( '压缩包内包含非字体文件或异常路径，出于安全原因已拒绝导入。' );
+					return $has_i18n ? __( '压缩包内包含非字体文件或异常路径，出于安全原因已拒绝导入。', 'wpfonts' ) : '压缩包内包含非字体文件或异常路径，出于安全原因已拒绝导入。';
 				case self::TOO_LARGE:
-					return $tr( '字体包体积或文件数量超出限制，可改用「官方链接拉取安装」绕过主机上传限制。' );
+					return $has_i18n ? __( '字体包体积或文件数量超出限制，可改用「官方链接拉取安装」绕过主机上传限制。', 'wpfonts' ) : '字体包体积或文件数量超出限制，可改用「官方链接拉取安装」绕过主机上传限制。';
 				case self::SIG_INVALID:
-					return $tr( '官方签名校验未通过，该字体包可能已被修改，已停止安装。' );
+					return $has_i18n ? __( '官方签名校验未通过，该字体包可能已被修改，已停止安装。', 'wpfonts' ) : '官方签名校验未通过，该字体包可能已被修改，已停止安装。';
 				case self::INCOMPLETE_SLICE:
 					if ( $missing > 0 ) {
-						return sprintf( $tr( '字体包不完整（缺少 %d 个字体分片），请重新下载后再上传。' ), (int) $missing );
+						$tpl = $has_i18n ? __( '字体包不完整（缺少 %d 个字体分片），请重新下载后再上传。', 'wpfonts' ) : '字体包不完整（缺少 %d 个字体分片），请重新下载后再上传。';
+						return sprintf( $tpl, (int) $missing );
 					}
-					return $tr( '字体包不完整，请重新下载后再上传。' );
+					return $has_i18n ? __( '字体包不完整，请重新下载后再上传。', 'wpfonts' ) : '字体包不完整，请重新下载后再上传。';
 				case self::HASH_MISMATCH:
-					return $tr( '字体包校验未通过，部分文件可能已损坏，请重新下载。' );
+					return $has_i18n ? __( '字体包校验未通过，部分文件可能已损坏，请重新下载。', 'wpfonts' ) : '字体包校验未通过，部分文件可能已损坏，请重新下载。';
 				case self::SECRET_REFUSED:
-					return $tr( '文件包含异常密钥字段，出于安全原因已拒绝导入。' );
+					return $has_i18n ? __( '文件包含异常密钥字段，出于安全原因已拒绝导入。', 'wpfonts' ) : '文件包含异常密钥字段，出于安全原因已拒绝导入。';
 				case self::UNSUPPORTED_FORMAT:
-					return $tr( '当前插件版本较旧，无法读取新版字体包，请先更新文派字库插件。' );
+					return $has_i18n ? __( '当前插件版本较旧，无法读取新版字体包，请先更新文派字库插件。', 'wpfonts' ) : '当前插件版本较旧，无法读取新版字体包，请先更新文派字库插件。';
 				case self::REMOTE_BLOCKED:
-					return $tr( '仅支持从文风官方 HTTPS 链接直接拉取字体包。' );
+					return $has_i18n ? __( '仅支持从文风官方 HTTPS 链接直接拉取字体包。', 'wpfonts' ) : '仅支持从文风官方 HTTPS 链接直接拉取字体包。';
 				default:
-					return $tr( '暂时无法安装字体包，请上传文风官方 .wfpack 或兼容 .zip 字体包。' );
+					return $has_i18n ? __( '暂时无法安装字体包，请上传文风官方 .wfpack 或兼容 .zip 字体包。', 'wpfonts' ) : '暂时无法安装字体包，请上传文风官方 .wfpack 或兼容 .zip 字体包。';
 			}
 		}
 
