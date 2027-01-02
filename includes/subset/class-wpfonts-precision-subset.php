@@ -26,6 +26,7 @@ class WPFonts_Precision_Subset {
 
 	const MAX_UNIQUE_CHARS      = 300;
 	const MAX_PAGE_UNIQUE_CHARS = 1200;
+	const MAX_SUBSET_URL_BYTES  = 3072;
 	const DEFAULT_TTL           = 86400;
 	const BREAKER_TRANSIENT     = 'wpfonts_subset_breaker';
 
@@ -121,17 +122,35 @@ class WPFonts_Precision_Subset {
 	 * @param string          $css_family Optional `@font-face` family parameter.
 	 * @param string|null     $secret     Optional explicit secret; null reads stored secret.
 	 * @param int|null        $exp        Optional explicit expiration Unix timestamp.
+	 * @param bool            $strip_html Whether to strip HTML tags and decode entities before canonicalization.
 	 * @return string
 	 */
-	public static function build_subset_css_url( array $settings, $font_slug, $inputs, $css_family = '', $secret = null, $exp = null ) {
+	public static function build_subset_css_url( array $settings, $font_slug, $inputs, $css_family = '', $secret = null, $exp = null, $strip_html = true ) {
 		$slug = self::normalize_subset_slug( $font_slug );
 		$key  = self::resolve_secret( $secret );
 		if ( '' === $slug || '' === $key || self::is_breaker_open() || ! class_exists( 'WPFonts_Link', false ) ) {
 			return '';
 		}
+		$canon = self::canonicalize( $inputs, (bool) $strip_html );
+		return self::build_subset_css_url_from_canon( $settings, $slug, $canon, $css_family, $key, $exp );
+	}
+
+	/**
+	 * Assemble a signed `/subset/{slug}/css` URL directly from an already-canonicalized character set.
+	 *
+	 * Avoids double `strip_tags()` truncation when `&lt;` decodes to `<` on first pass.
+	 *
+	 * @param array    $settings   Public settings row.
+	 * @param string   $slug       Normalized font slug.
+	 * @param array    $canon      Canonicalize result array.
+	 * @param string   $css_family Optional CSS font-family name.
+	 * @param string   $key        Resolved HMAC secret.
+	 * @param int|null $exp        Optional explicit expiration timestamp.
+	 * @return string
+	 */
+	private static function build_subset_css_url_from_canon( array $settings, $slug, array $canon, $css_family, $key, $exp = null ) {
 		$scope = self::clean_scope( isset( $settings['precision_subset_scope'] ) ? $settings['precision_subset_scope'] : 'headings' );
 		$limit = self::max_chars_for_scope( $scope );
-		$canon = self::canonicalize( $inputs, true );
 		if ( $canon['count'] < 1 || $canon['count'] > $limit ) {
 			return '';
 		}
@@ -145,6 +164,9 @@ class WPFonts_Precision_Subset {
 			: 'text=' . rawurlencode( $canon['text'] );
 		$query = $chars . '&family=' . rawurlencode( $fam ) . '&sig=' . rawurlencode( $sig ) . '&exp=' . rawurlencode( (string) $ts );
 		$url   = 'https://' . $host . '/subset/' . rawurlencode( $slug ) . '/css?' . $query;
+		if ( strlen( $url ) > self::MAX_SUBSET_URL_BYTES ) {
+			return '';
+		}
 		return WPFonts_Link::is_allowlisted( $url, $settings ) ? $url : '';
 	}
 
@@ -174,9 +196,13 @@ class WPFonts_Precision_Subset {
 		if ( empty( $settings['precision_subset'] ) ) {
 			return array( 'url' => $static, 'mode' => 'static', 'count' => $canon['count'], 'license_note' => $note, 'license_attr' => $attr );
 		}
-		$slug       = self::normalize_subset_slug( $family_token );
+		$slug = self::normalize_subset_slug( $family_token );
+		$key  = self::resolve_secret( $secret );
+		if ( '' === $slug || '' === $key || self::is_breaker_open() ) {
+			return array( 'url' => $static, 'mode' => 'static', 'count' => $canon['count'], 'license_note' => $note, 'license_attr' => $attr );
+		}
 		$fam        = '' !== trim( (string) $css_family ) ? $css_family : $family_token;
-		$subset_url = self::build_subset_css_url( $settings, $slug, $canon['text'], $fam, $secret, $exp );
+		$subset_url = self::build_subset_css_url_from_canon( $settings, $slug, $canon, $fam, $key, $exp );
 		if ( '' === $subset_url ) {
 			return array( 'url' => $static, 'mode' => 'static', 'count' => $canon['count'], 'license_note' => $note, 'license_attr' => $attr );
 		}
