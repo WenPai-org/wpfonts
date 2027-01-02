@@ -1,19 +1,18 @@
 {
   "format": "wfpack-keys/v1",
-  "env": "TEST_ONLY",
-  "updated_at": "2027-01-02T01:09:10Z",
+  "env": "production",
+  "updated_at": "2027-01-02T01:25:00Z",
   "keys": [
     {
-      "key_id": "wf-pack-ed25519-test-only-01",
+      "key_id": "wf-pack-ed25519-2027-01",
       "alg": "Ed25519",
-      "public_key_b64": "SEqgIIVA1Zu8JB3qpz1k6BvNxjR7b8hW+64Z3OYE9TE=",
-      "sha256_fingerprint": "6ff6384ac7ee73d15a9be48e2b8946763607463f1794e455c3ea7fbfe05d82c9",
+      "public_key_b64": "VTlRbYDZTvEkp9GK/i1D8gYmOQoEp0sDikNzPZo8bhE=",
+      "sha256_fingerprint": "2a91457c6e2baa4f27a0e3e4126114a04dc4578f2f7d895075ed5eff08547d79",
       "status": "active",
-      "valid_from": "2027-01-01T00:00:00Z",
-      "valid_until": "2027-12-31T23:59:59Z",
-      "env": "TEST_ONLY"
+      "valid_from": "2027-01-02T00:00:00Z",
+      "valid_until": "2029-12-31T23:59:59Z"
     }
   ],
   "revoked_packs": [],
-  "note": "TEST_ONLY public key ring for local & CI fixture verification. Do NOT trust in production."
+  "note": "Official Windfonts wfpack/v1 Ed25519 public key ring and advisory revocation ledger."
 }

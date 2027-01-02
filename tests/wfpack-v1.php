@@ -103,7 +103,7 @@ require_once $repo . '/includes/class-wpfonts-packages.php';
 require_once $repo . '/includes/class-wpfonts-windtype-bridge.php';
 require_once $repo . '/includes/class-wpfonts-abilities.php';
 
-$fixture_dir = dirname( $repo ) . '/wenfeng-org/tests/fixtures/wfpack';
+$fixture_dir = __DIR__ . '/fixtures/wfpack';
 $failures    = array();
 $assert      = static function ( $cond, $msg ) use ( &$failures ) {
 	if ( ! $cond ) $failures[] = $msg;
@@ -113,6 +113,20 @@ if ( ! is_dir( $fixture_dir ) ) {
 	fwrite( STDERR, "Missing golden fixture dir: {$fixture_dir}\n" );
 	exit( 1 );
 }
+
+// Verify bundled keyring is production (no TEST_ONLY, no private key) and rejects TEST_ONLY fixtures.
+$prod_raw = (string) file_get_contents( $repo . '/data/wfpack-keys.json' );
+$prod_doc = json_decode( $prod_raw, true );
+$assert( is_array( $prod_doc ) && 'production' === ( $prod_doc['env'] ?? '' ), 'bundled data/wfpack-keys.json env is not production' );
+$assert( false === strpos( $prod_raw, 'TEST_ONLY' ) && false === strpos( $prod_raw, 'PRIVATE KEY' ), 'bundled keyring leaked TEST_ONLY or PRIVATE KEY' );
+$assert( ! empty( $prod_doc['keys'][0]['key_id'] ) && 'wf-pack-ed25519-2027-01' === $prod_doc['keys'][0]['key_id'], 'bundled production key_id mismatch' );
+$prod_reject = WPFonts_Wfpack_Verifier::inspect_and_extract( $fixture_dir . '/01-valid-static-juzhen.wfpack' );
+$assert( is_wp_error( $prod_reject ) && WPFonts_Wfpack_Errors::SIG_INVALID === $prod_reject->get_error_message(), 'production keyring must reject TEST_ONLY fixture 01' );
+
+// Inject TEST_ONLY keyring strictly within this test process for the 8 golden fixtures.
+$test_keys_doc = json_decode( (string) file_get_contents( $fixture_dir . '/wfpack-keys.test-only.json' ), true );
+$assert( is_array( $test_keys_doc ) && 'TEST_ONLY' === ( $test_keys_doc['env'] ?? '' ), 'missing TEST_ONLY keyring fixture' );
+$GLOBALS['wpfonts_filters']['wpfonts_wfpack_public_keys'] = array( static function () use ( $test_keys_doc ) { return $test_keys_doc; } );
 
 $index = json_decode( (string) file_get_contents( $fixture_dir . '/index.json' ), true );
 $assert( is_array( $index ) && 8 === count( $index['fixtures'] ), 'expected 8 golden fixtures' );
