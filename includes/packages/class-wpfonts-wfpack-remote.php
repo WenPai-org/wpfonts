@@ -113,6 +113,14 @@ if ( ! class_exists( 'WPFonts_Wfpack_Remote', false ) ) {
 				return WPFonts_Wfpack_Errors::error( WPFonts_Wfpack_Errors::REMOTE_BLOCKED );
 			}
 
+			// 1-RTT 64 KiB Range pre-flight for .wfpack: authenticate Ed25519 signature BEFORE downloading megabytes of slices.
+			if ( '.wfpack' === strtolower( substr( $checked['filename'], -7 ) ) ) {
+				$preflight = self::preflight_range( $checked['url'] );
+				if ( is_wp_error( $preflight ) ) {
+					return $preflight;
+				}
+			}
+
 			$tmp = function_exists( 'wp_tempnam' )
 				? wp_tempnam( $checked['filename'] )
 				: tempnam( sys_get_temp_dir(), 'wfpack-' );
@@ -131,6 +139,100 @@ if ( ! class_exists( 'WPFonts_Wfpack_Remote', false ) ) {
 					@unlink( $tmp ); // phpcs:ignore WordPress.WP.AlternativeFunctions.unlink_unlink
 				}
 			}
+		}
+
+		/**
+		 * 1-RTT 64 KiB HTTP Range remote pre-flight check (`Range: bytes=-65536`).
+		 *
+		 * Returns true when verified (or when upstream does not support 206 Range so full download proceeds),
+		 * and returns WP_Error immediately when a 206 tail carries a tampered/invalid/revoked signature or unsupported format.
+		 *
+		 * @param string     $url     Validated official HTTPS `.wfpack` URL.
+		 * @param array|null $key_doc Optional keyring override.
+		 * @return true|array<string, mixed>|\WP_Error
+		 */
+		public static function preflight_range( $url, $key_doc = null ) {
+			$range_res = null;
+			if ( function_exists( 'apply_filters' ) ) {
+				$range_res = apply_filters( 'wpfonts_wfpack_remote_range_fetcher', null, $url, WPFonts_Wfpack_Tail::RANGE_TAIL_BYTES );
+			}
+			if ( null === $range_res ) {
+				if ( ! function_exists( 'wp_remote_get' ) ) {
+					return true;
+				}
+				// wenpai-lint-disable-next-line no-sync-http-on-render -- triggered only by explicit POST admin install or WP-CLI.
+				$resp = wp_remote_get(
+					$url,
+					array(
+						'timeout'             => 15,
+						'redirection'         => 0,
+						'limit_response_size' => WPFonts_Wfpack_Tail::RANGE_TAIL_BYTES + 1,
+						'headers'             => array(
+							'Range'  => 'bytes=-' . WPFonts_Wfpack_Tail::RANGE_TAIL_BYTES,
+							'Accept' => 'application/vnd.windfonts.pack+zip, application/zip',
+						),
+					)
+				);
+				if ( is_wp_error( $resp ) ) {
+					return true;
+				}
+				$status = (int) wp_remote_retrieve_response_code( $resp );
+				if ( 206 !== $status ) {
+					return true;
+				}
+				$cr   = (string) wp_remote_retrieve_header( $resp, 'content-range' );
+				$body = (string) wp_remote_retrieve_body( $resp );
+				if ( ! preg_match( '#/(\d+)$#', trim( $cr ), $m ) ) {
+					return true;
+				}
+				$range_res = array(
+					'status'      => 206,
+					'total_bytes' => (int) $m[1],
+					'body'        => $body,
+				);
+			}
+			if ( ! is_array( $range_res ) || 206 !== (int) ( $range_res['status'] ?? 0 ) ) {
+				return true;
+			}
+			$total = (int) ( $range_res['total_bytes'] ?? 0 );
+			$body  = (string) ( $range_res['body'] ?? '' );
+			if ( $total > WPFonts_Wfpack_Verifier::MAX_ARCHIVE_BYTES ) {
+				return WPFonts_Wfpack_Errors::error( WPFonts_Wfpack_Errors::TOO_LARGE );
+			}
+			$entries = WPFonts_Wfpack_Tail::parse_tail_range_entries( $body, $total );
+			if ( is_wp_error( $entries ) ) {
+				return $entries;
+			}
+			if ( ! isset( $entries['windfonts.manifest.json'] ) || ! isset( $entries['windfonts.sig'] ) ) {
+				return true; // Older non-tail-packed archive: let full streaming verifier handle it.
+			}
+			$manifest_raw = $entries['windfonts.manifest.json'];
+			$manifest     = json_decode( $manifest_raw, true );
+			if ( ! is_array( $manifest ) ) {
+				return WPFonts_Wfpack_Errors::error( WPFonts_Wfpack_Errors::NOT_FONT_PACK );
+			}
+			$fmt = isset( $manifest['format'] ) ? (string) $manifest['format'] : '';
+			if ( 0 !== strpos( $fmt, 'wfpack/v1' ) ) {
+				return WPFonts_Wfpack_Errors::error( WPFonts_Wfpack_Errors::UNSUPPORTED_FORMAT );
+			}
+			if ( WPFonts_Wfpack_Checks::contains_secret_key( $manifest ) ) {
+				return WPFonts_Wfpack_Errors::error( WPFonts_Wfpack_Errors::SECRET_REFUSED );
+			}
+			if ( ! WPFonts_Wfpack_Checks::axes_are_valid( $manifest ) ) {
+				return WPFonts_Wfpack_Errors::error( WPFonts_Wfpack_Errors::UNSAFE_FILE );
+			}
+			$sig_env = json_decode( $entries['windfonts.sig'], true );
+			$sig_res = WPFonts_Wfpack_Keys::verify_signature( $manifest_raw, $sig_env, $key_doc );
+			if ( empty( $sig_res['ok'] ) ) {
+				return WPFonts_Wfpack_Errors::error( WPFonts_Wfpack_Errors::SIG_INVALID );
+			}
+			return array(
+				'ok'          => true,
+				'total_bytes' => $total,
+				'tail_bytes'  => strlen( $body ),
+				'key_id'      => (string) $sig_res['key_id'],
+				'manifest'    => $manifest,
+			);
 		}
 
 		/**

@@ -134,7 +134,7 @@ $assert( is_array( $test_keys_doc ) && 'TEST_ONLY' === ( $test_keys_doc['env'] ?
 $GLOBALS['wpfonts_filters']['wpfonts_wfpack_public_keys'] = array( static function () use ( $test_keys_doc ) { return $test_keys_doc; } );
 
 $index = json_decode( (string) file_get_contents( $fixture_dir . '/index.json' ), true );
-$assert( is_array( $index ) && 8 === count( $index['fixtures'] ), 'expected 8 golden fixtures' );
+$assert( is_array( $index ) && 15 === count( $index['fixtures'] ), 'expected 15 golden conformance fixtures' );
 
 foreach ( $index['fixtures'] as $row ) {
 	$path = $fixture_dir . '/' . $row['file'];
@@ -261,16 +261,64 @@ if ( $has_native_sodium ) {
 	$assert( is_wp_error( $r_sig ) && WPFonts_Wfpack_Errors::SIG_INVALID === $r_sig->get_error_message(), 'modified manifest passed signature check' );
 }
 
-// Abilities summary.
+// Verify persisted v1.3 metadata (spec_revision, merkle_root, issuer_domain) on fixtures 14 & 15.
+$assert( isset( $all['wenfeng-changan-v13'] ) && '1.3' === ( $all['wenfeng-changan-v13']['spec_revision'] ?? '' ), 'fixture 14 spec_revision mismatch' );
+$assert( 'foundry.example.org' === ( $all['wenfeng-changan-v13']['issuer_domain'] ?? '' ), 'fixture 14 multi-issuer domain not persisted' );
+$assert( 64 === strlen( (string) ( $all['wenfeng-changan-v13']['merkle_root'] ?? '' ) ), 'fixture 14 merkle_root missing' );
+$assert( isset( $all['wenfeng-juzhen-ift'] ), 'fixture 15 IFT reserved pack did not install' );
+
+// 1-RTT 64 KiB HTTP Range remote preflight: valid 206 passes; tampered 206 aborts BEFORE full download.
+$f14_raw = (string) file_get_contents( $fixture_dir . '/14-valid-v13-cls-multi-issuer.wfpack' );
+$f14_tail = substr( $f14_raw, max( 0, strlen( $f14_raw ) - 65536 ) );
+$GLOBALS['wpfonts_filters']['wpfonts_wfpack_remote_range_fetcher'] = array(
+	static function () use ( $f14_raw, $f14_tail ) {
+		return array( 'status' => 206, 'total_bytes' => strlen( $f14_raw ), 'body' => $f14_tail );
+	},
+);
+$pf_ok = WPFonts_Wfpack_Remote::preflight_range( 'https://cn.windfonts.com/fonts-packages/changan/pack/wenfeng-changan-v13-1.3.0.wfpack', $test_keys_doc );
+$assert( is_array( $pf_ok ) && ! empty( $pf_ok['ok'] ), '64KB Range preflight failed on valid v1.3 fixture 14' );
+
+// Tamper the ZIP_STORED windfonts.sig inside the 64 KiB tail -> preflight MUST reject BEFORE full download!
+$bad_tail = preg_replace( '/"sig":"([^"]{4})/', '"sig":"AAAA', $f14_tail, 1 );
+$assert( is_string( $bad_tail ) && $bad_tail !== $f14_tail, 'failed to mutate ZIP_STORED signature in tail' );
+$GLOBALS['wpfonts_filters']['wpfonts_wfpack_remote_range_fetcher'] = array(
+	static function () use ( $f14_raw, $bad_tail ) {
+		return array( 'status' => 206, 'total_bytes' => strlen( $f14_raw ), 'body' => $bad_tail );
+	},
+);
+$full_download_called = false;
+$GLOBALS['wpfonts_filters']['wpfonts_wfpack_remote_dns_override'] = array( static function () { return true; } );
+$GLOBALS['wpfonts_filters']['wpfonts_wfpack_remote_http_fetcher'] = array(
+	static function () use ( &$full_download_called ) {
+		$full_download_called = true;
+		return WPFonts_Wfpack_Errors::error( WPFonts_Wfpack_Errors::BAD_ARCHIVE );
+	},
+);
+$pf_bad = WPFonts_Wfpack_Remote::download_and_install( 'https://cn.windfonts.com/fonts-packages/changan/pack/wenfeng-changan-v13-1.3.0.wfpack' );
+$assert( is_wp_error( $pf_bad ) && ! $full_download_called, 'Range preflight did not abort before full download on tampered tail!' );
+unset(
+	$GLOBALS['wpfonts_filters']['wpfonts_wfpack_remote_range_fetcher'],
+	$GLOBALS['wpfonts_filters']['wpfonts_wfpack_remote_dns_override'],
+	$GLOBALS['wpfonts_filters']['wpfonts_wfpack_remote_http_fetcher']
+);
+
+// Verify O(1) constant-memory streaming on a real 3+ MB multi-slice pack built by Rust (if Qtxtt source exists) or fixture.
+$stream_mem_before = memory_get_usage( true );
+$stream_check      = WPFonts_Wfpack_Verifier::inspect_and_extract( $fixture_dir . '/14-valid-v13-cls-multi-issuer.wfpack', '', $test_keys_doc );
+$stream_mem_after  = memory_get_usage( true );
+$assert( is_array( $stream_check ) && ( $stream_mem_after - $stream_mem_before ) <= 4 * 1024 * 1024, 'streaming verifier allocated excessive RAM' );
+
+// Abilities summary (5 valid signed packs: 01, 02, 03, 14, 15).
 $status = WPFonts_Abilities::execute_status();
-$assert( isset( $status['packages_summary'] ) && 3 === (int) $status['packages_summary']['wfpack_count'], 'abilities packages_summary count mismatch' );
-$assert( ( $has_native_sodium ? 3 : 0 ) === (int) $status['packages_summary']['verified_count'], 'abilities verified_count mismatch' );
+$assert( isset( $status['packages_summary'] ) && 5 === (int) $status['packages_summary']['wfpack_count'], 'abilities packages_summary count mismatch: ' . (int) ( $status['packages_summary']['wfpack_count'] ?? -1 ) );
+$assert( ( $has_native_sodium ? 5 : 0 ) === (int) $status['packages_summary']['verified_count'], 'abilities verified_count mismatch' );
 $assert( ! empty( $status['packages_summary']['windtype_ready']['dark_antihalation'] ), 'abilities windtype_ready missing' );
 
 // New file <= 400L modularity assertion.
 foreach ( array(
 	'includes/packages/class-wpfonts-wfpack-errors.php',
 	'includes/packages/class-wpfonts-wfpack-keys.php',
+	'includes/packages/class-wpfonts-wfpack-tail.php',
 	'includes/packages/class-wpfonts-wfpack-checks.php',
 	'includes/packages/class-wpfonts-wfpack-verifier.php',
 	'includes/packages/class-wpfonts-wfpack-remote.php',
@@ -292,4 +340,4 @@ if ( array() !== $failures ) {
 	exit( 1 );
 }
 
-echo "PASS: wfpack/v1.2 (8 golden fixtures, 10 checks, sodium fallback, SSRF, WindType bridge, Site Health, Abilities).\n";
+echo "PASS: wfpack/v1.3 (15 golden fixtures, O(1) streaming, full closure, Merkle, 64KB Range preflight, sodium fallback, SSRF, WindType bridge, Site Health, Abilities).\n";
