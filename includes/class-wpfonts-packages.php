@@ -24,6 +24,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 require_once __DIR__ . '/packages/class-wpfonts-wfpack-errors.php';
 require_once __DIR__ . '/packages/class-wpfonts-wfpack-keys.php';
+require_once __DIR__ . '/packages/class-wpfonts-wfpack-tail.php';
 require_once __DIR__ . '/packages/class-wpfonts-wfpack-checks.php';
 require_once __DIR__ . '/packages/class-wpfonts-wfpack-verifier.php';
 require_once __DIR__ . '/packages/class-wpfonts-wfpack-remote.php';

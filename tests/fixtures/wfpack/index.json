@@ -1,5 +1,6 @@
 {
   "env": "TEST_ONLY",
+  "spec_revision": "1.3",
   "key_id": "wf-pack-ed25519-test-only-01",
   "keys_file": "wfpack-keys.test-only.json",
   "fixtures": [
@@ -7,56 +8,56 @@
       "file": "01-valid-static-juzhen.wfpack",
       "kind": "valid_static",
       "expected_code": "OK",
-      "sha256": "4dbc8c68138900db04611001905e92becf66b2b8fd1a4c1c75779b7e2b8a70d5",
-      "bytes": 63729,
+      "sha256": "2ecfc36aa7b634917c41d6c9ba5aeade9c0a57bb2700802d0141ec89bc2aa1fc",
+      "bytes": 63810,
       "brand_line": "windfonts_original"
     },
     {
       "file": "02-valid-variable-wcoax-pin.wfpack",
       "kind": "valid_variable",
       "expected_code": "OK",
-      "sha256": "62b38b5ef3940604009f5cbeff53b66526db668732283972ff7fa716029e7ab0",
-      "bytes": 63890,
+      "sha256": "b4782b334d4cbb8f486667ec0be0ffe03385bc77bbd9c749a171757800e17c86",
+      "bytes": 63974,
       "brand_line": "windfonts_original"
     },
     {
       "file": "03-valid-wenfengyun-series.wfpack",
       "kind": "valid_wenfengyun_series",
       "expected_code": "OK",
-      "sha256": "702ed3466c1dcb31ace4202d98712c1eab3ed0c52ddb5ad33b93fec169e040ac",
-      "bytes": 63833,
+      "sha256": "4723bf52e8262abbacedf68281b0c40e2def6cda8d7573f044652cfcd63ee2ed",
+      "bytes": 63919,
       "brand_line": "wenfengyun_series"
     },
     {
       "file": "04-incomplete-missing-slice.wfpack",
       "kind": "incomplete_slice",
       "expected_code": "WFPACK_INCOMPLETE_SLICE",
-      "sha256": "9e6dfc96b690dd3219b8f712bfce525af34a8d169ed7891e477710ed1a444d06",
-      "bytes": 28602,
+      "sha256": "351034737a4ed29e81c43cb68afca3b504d2c1296ad0e761693ae8bf14e74e5b",
+      "bytes": 28681,
       "brand_line": "windfonts_original"
     },
     {
       "file": "05-tampered-one-byte.wfpack",
       "kind": "tampered_slice",
       "expected_code": "WFPACK_HASH_MISMATCH",
-      "sha256": "2ab03948d4c38d943fea47d5aefcc4ecbb1d839a55860d9848f8c8f410bcbacb",
-      "bytes": 63712,
+      "sha256": "7f644f5b454420d050cc2ce0c9b3519549aebcecad55be45b84c3853bc945dcb",
+      "bytes": 63791,
       "brand_line": "windfonts_original"
     },
     {
       "file": "06-malicious-php-shell.wfpack",
       "kind": "malicious_php",
       "expected_code": "WFPACK_UNSAFE_FILE",
-      "sha256": "add62995db01ee22f380dbd74be81a4284166f2b7a3dadd46d0f0b8dcd18f573",
-      "bytes": 63863,
+      "sha256": "6e46cffb35b704b58b3ef642a5bb002fd95345d2ddf19b306d22648002349791",
+      "bytes": 63942,
       "brand_line": "windfonts_original"
     },
     {
       "file": "07-malicious-path-traversal.wfpack",
       "kind": "path_traversal",
       "expected_code": "WFPACK_UNSAFE_FILE",
-      "sha256": "ab4e61f87c7a1a11d3778cb2dcd7de8cdc046b505693afe4c8c0ba02e63ca7e0",
-      "bytes": 63849,
+      "sha256": "409fc816b00c5ce3232c1c3982ce570a687d41e33261d8d0ae9a0fa4ce2d70e2",
+      "bytes": 63929,
       "brand_line": "windfonts_original"
     },
     {
@@ -65,6 +66,62 @@
       "expected_code": "LEGACY_OK",
       "sha256": "912e2b75b370fe94fb59c18926bf2763765e28bf11072b751d3637217a1acf84",
       "bytes": 35937
+    },
+    {
+      "file": "09-attack-duplicate-entry.wfpack",
+      "kind": "duplicate_entry",
+      "expected_code": "WFPACK_UNSAFE_FILE",
+      "sha256": "c746a701df7d830eaa40b346689f6f64b839446537b7c9b3eed9edc15f547081",
+      "bytes": 63957,
+      "brand_line": "windfonts_original"
+    },
+    {
+      "file": "10-attack-case-collision.wfpack",
+      "kind": "case_collision",
+      "expected_code": "WFPACK_UNSAFE_FILE",
+      "sha256": "0ee351b713cd0d78ca91957f9df72c6957c32e63fcad9e08e3ab27cddfb51af7",
+      "bytes": 63954,
+      "brand_line": "windfonts_original"
+    },
+    {
+      "file": "11-attack-undeclared-extra-txt.wfpack",
+      "kind": "undeclared_extra_file",
+      "expected_code": "WFPACK_INCOMPLETE_SLICE",
+      "sha256": "2a80041aedd43d3884d126fd2cb55730dc477c967b1328a1e15e85bb01f1f966",
+      "bytes": 63968,
+      "brand_line": "windfonts_original"
+    },
+    {
+      "file": "12-attack-eocd-trailing-bytes.wfpack",
+      "kind": "eocd_trailing_bytes",
+      "expected_code": "WFPACK_UNSAFE_FILE",
+      "sha256": "6729dbe2fa6e389f9c32d65c7606a74ac61a9aaa3461f8c8c06b9b5639d671e3",
+      "bytes": 63830,
+      "brand_line": "windfonts_original"
+    },
+    {
+      "file": "13-invalid-merkle-root.wfpack",
+      "kind": "invalid_merkle_root",
+      "expected_code": "WFPACK_HASH_MISMATCH",
+      "sha256": "dc0112afc4e73604074d02e0c107225a3107ee8f0c9759d5de4aeb5e62725b40",
+      "bytes": 63771,
+      "brand_line": "windfonts_original"
+    },
+    {
+      "file": "14-valid-v13-cls-multi-issuer.wfpack",
+      "kind": "valid_v13_cls_multi_issuer",
+      "expected_code": "OK",
+      "sha256": "a7fda4374bc34473bc814174b7c3cfde994cf222329b923d6a7a5cde1b008203",
+      "bytes": 61164,
+      "brand_line": "windfonts_original"
+    },
+    {
+      "file": "15-valid-v13-ift-reserved.wfpack",
+      "kind": "valid_v13_ift_reserved",
+      "expected_code": "OK",
+      "sha256": "0ce312de10f3b4967d4976409f3a9c8e0cbc34f4d9aee1d4353c69cb995760a9",
+      "bytes": 64355,
+      "brand_line": "windfonts_original"
     }
   ]
 }

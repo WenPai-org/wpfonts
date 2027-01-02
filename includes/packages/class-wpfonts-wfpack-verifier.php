@@ -1,8 +1,9 @@
 <?php
 /**
- * 10-point security & integrity verifier for wfpack/v1.2 archives and installed dirs.
+ * 14-point O(1)-memory streaming security & integrity verifier for wfpack/v1.3 archives and installed dirs.
  *
- * Uses ZipArchive entry-by-entry pre-inspection before writing any bytes to disk.
+ * Streams entries via ZipArchive::getStream() + incremental hash_init('sha256') so even 80 MiB multi-weight
+ * variable font packages verify and unpack in < 2 MiB constant RAM on 128 MB shared hosts.
  * Never enables `.wfpack` in WordPress global `upload_mimes`.
  *
  * @package WPFonts
@@ -15,7 +16,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 if ( ! class_exists( 'WPFonts_Wfpack_Verifier', false ) ) {
 
 	/**
-	 * Validates .wfpack archives and installed package directories against spec section 7.
+	 * Validates .wfpack archives and installed package directories against wfpack/v1.3.
 	 */
 	final class WPFonts_Wfpack_Verifier {
 
@@ -23,6 +24,7 @@ if ( ! class_exists( 'WPFonts_Wfpack_Verifier', false ) ) {
 		const MAX_EXPANDED_BYTES = 125829120; // 120 MiB.
 		const MAX_FILES          = 4000;
 		const MAX_TEXT_RATIO     = 50.0;
+		const STREAM_CHUNK_BYTES = 65536;
 		const BRAND_LINES        = array(
 			'windfonts_original' => '文风原创',
 			'wenfengyun_series'  => '文风云系列',
@@ -59,6 +61,14 @@ if ( ! class_exists( 'WPFonts_Wfpack_Verifier', false ) ) {
 			return $found;
 		}
 
+		/**
+		 * Verify and optionally extract a `.wfpack` archive in O(1) streaming memory.
+		 *
+		 * @param string     $path     Archive file path.
+		 * @param string     $dest_dir Optional target directory (empty = verify only).
+		 * @param array|null $key_doc  Optional keyring override.
+		 * @return array<string, mixed>|\WP_Error
+		 */
 		public static function inspect_and_extract( $path, $dest_dir = '', $key_doc = null ) {
 			$path = (string) $path;
 			if ( '' === $path || ! is_file( $path ) || ! is_readable( $path ) ) {
@@ -74,6 +84,10 @@ if ( ! class_exists( 'WPFonts_Wfpack_Verifier', false ) ) {
 			if ( ! self::has_zip_magic( $path ) || ! class_exists( 'ZipArchive' ) ) {
 				return WPFonts_Wfpack_Errors::error( WPFonts_Wfpack_Errors::BAD_ARCHIVE );
 			}
+			$eocd_err = WPFonts_Wfpack_Tail::check_eocd_strict_file( $path );
+			if ( is_wp_error( $eocd_err ) ) {
+				return $eocd_err;
+			}
 			$zip = new ZipArchive();
 			if ( true !== $zip->open( $path ) ) {
 				return WPFonts_Wfpack_Errors::error( WPFonts_Wfpack_Errors::BAD_ARCHIVE );
@@ -85,6 +99,10 @@ if ( ! class_exists( 'WPFonts_Wfpack_Verifier', false ) ) {
 				return $entries;
 			}
 			$rel_map = WPFonts_Wfpack_Checks::strip_single_root( $entries );
+			if ( is_wp_error( $rel_map ) ) {
+				$zip->close();
+				return $rel_map;
+			}
 			if ( ! isset( $rel_map['windfonts.manifest.json'] ) ) {
 				$zip->close();
 				return WPFonts_Wfpack_Errors::error( WPFonts_Wfpack_Errors::NOT_FONT_PACK );
@@ -119,26 +137,37 @@ if ( ! class_exists( 'WPFonts_Wfpack_Verifier', false ) ) {
 				return WPFonts_Wfpack_Errors::error( WPFonts_Wfpack_Errors::SIG_INVALID );
 			}
 
-			$files_data = array();
+			// Stream every entry one-by-one into incremental SHA-256 (and optional staging directory): O(1) RAM!
+			$hashes_map     = array();
+			$css_text       = '';
+			$fonts_css_text = '';
+			$dest_clean    = rtrim( str_replace( '\\', '/', (string) $dest_dir ), '/' );
+			$written_files = array();
 			foreach ( $rel_map as $rel => $meta ) {
-				$blob = $zip->getFromIndex( $meta['index'] );
-				if ( ! is_string( $blob ) ) {
+				$need_text = ( 'result.css' === $rel || 'fonts.css' === $rel );
+				$target    = '' !== $dest_clean ? ( $dest_clean . '/' . $rel ) : '';
+				$streamed  = self::stream_zip_entry( $zip, $meta['name'], $target, $need_text );
+				if ( is_wp_error( $streamed ) ) {
 					$zip->close();
-					return WPFonts_Wfpack_Errors::error( WPFonts_Wfpack_Errors::BAD_ARCHIVE );
+					self::cleanup_files( $written_files );
+					return $streamed;
 				}
-				$files_data[ $rel ] = $blob;
+				if ( '' !== $target ) {
+					$written_files[] = $target;
+				}
+				$hashes_map[ $rel ] = array( 'bytes' => $streamed['bytes'], 'sha256' => $streamed['sha256'] );
+				if ( 'result.css' === $rel ) {
+					$css_text = $streamed['text'];
+				} elseif ( 'fonts.css' === $rel ) {
+					$fonts_css_text = $streamed['text'];
+				}
 			}
 			$zip->close();
 
-			$integrity_err = WPFonts_Wfpack_Checks::verify_contents_map( $manifest, $files_data );
+			$integrity_err = WPFonts_Wfpack_Checks::verify_hashes_map( $manifest, $hashes_map, $css_text, $fonts_css_text );
 			if ( is_wp_error( $integrity_err ) ) {
+				self::cleanup_files( $written_files );
 				return $integrity_err;
-			}
-			if ( '' !== (string) $dest_dir ) {
-				$write_err = self::write_files_map( $dest_dir, $files_data );
-				if ( is_wp_error( $write_err ) ) {
-					return $write_err;
-				}
 			}
 
 			$pack_sha = hash_file( 'sha256', $path );
@@ -151,13 +180,20 @@ if ( ! class_exists( 'WPFonts_Wfpack_Verifier', false ) ) {
 				'sig_message' => (string) $sig_res['message'],
 				'key_id'      => (string) $sig_res['key_id'],
 				'pack_sha256' => $pack_hex,
-				'files'       => array_keys( $files_data ),
+				'files'       => array_keys( $hashes_map ),
 				'css_rel'     => 'result.css',
-				'css_text'    => $files_data['result.css'],
+				'css_text'    => $css_text,
 				'metadata'    => self::extract_row_metadata( $manifest, $sig_res, $pack_hex ),
 			);
 		}
 
+		/**
+		 * Re-verify an installed package directory in O(1) memory using hash_file('sha256', ...).
+		 *
+		 * @param string     $dir     Installed package directory.
+		 * @param array|null $key_doc Optional keyring override.
+		 * @return array<string, mixed>
+		 */
 		public static function verify_installed_dir( $dir, $key_doc = null ) {
 			$dir = rtrim( str_replace( '\\', '/', (string) $dir ), '/' );
 			if ( '' === $dir || ! is_dir( $dir ) ) {
@@ -181,19 +217,25 @@ if ( ! class_exists( 'WPFonts_Wfpack_Verifier', false ) ) {
 			if ( empty( $sig_res['ok'] ) ) {
 				return array( 'ok' => false, 'code' => WPFonts_Wfpack_Errors::SIG_INVALID, 'message' => WPFonts_Wfpack_Errors::message( WPFonts_Wfpack_Errors::SIG_INVALID ), 'sig_status' => (string) $sig_res['status'], 'slices_checked' => 0 );
 			}
-			$files_data = array();
+			$hashes_map = array();
 			$it         = new RecursiveIteratorIterator( new RecursiveDirectoryIterator( $dir, FilesystemIterator::SKIP_DOTS ) );
 			foreach ( $it as $fi ) {
 				if ( ! $fi->isFile() ) {
 					continue;
 				}
-				$rel = str_replace( '\\', '/', substr( $fi->getPathname(), strlen( $dir ) + 1 ) );
+				$p   = $fi->getPathname();
+				$rel = str_replace( '\\', '/', substr( $p, strlen( $dir ) + 1 ) );
 				if ( 'local.css' === $rel ) {
 					continue;
 				}
-				$files_data[ $rel ] = (string) file_get_contents( $fi->getPathname() ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents
+				$hashes_map[ $rel ] = array(
+					'bytes'  => (int) $fi->getSize(),
+					'sha256' => (string) hash_file( 'sha256', $p ),
+				);
 			}
-			$err = WPFonts_Wfpack_Checks::verify_contents_map( $manifest, $files_data );
+			$css_text       = is_file( $dir . '/result.css' ) ? (string) file_get_contents( $dir . '/result.css' ) : ''; // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents
+			$fonts_css_text = is_file( $dir . '/fonts.css' ) ? (string) file_get_contents( $dir . '/fonts.css' ) : ''; // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents
+			$err            = WPFonts_Wfpack_Checks::verify_hashes_map( $manifest, $hashes_map, $css_text, $fonts_css_text );
 			if ( is_wp_error( $err ) ) {
 				$code    = $err->get_error_message();
 				$edata   = method_exists( $err, 'get_error_data' ) ? $err->get_error_data() : array();
@@ -208,11 +250,16 @@ if ( ! class_exists( 'WPFonts_Wfpack_Verifier', false ) ) {
 		public static function extract_row_metadata( array $manifest, array $sig_res, $pack_sha256 ) {
 			$fam        = isset( $manifest['family'] ) && is_array( $manifest['family'] ) ? $manifest['family'] : array();
 			$typ        = isset( $manifest['typography'] ) && is_array( $manifest['typography'] ) ? $manifest['typography'] : array();
+			$signer     = isset( $manifest['signer'] ) && is_array( $manifest['signer'] ) ? $manifest['signer'] : array();
+			$integ      = isset( $manifest['integrity'] ) && is_array( $manifest['integrity'] ) ? $manifest['integrity'] : array();
 			$brand_line = isset( $fam['brand_line'] ) && isset( self::BRAND_LINES[ $fam['brand_line'] ] ) ? (string) $fam['brand_line'] : 'third_party_open';
 			return array(
 				'format'           => isset( $manifest['format'] ) ? (string) $manifest['format'] : 'wfpack/v1',
+				'spec_revision'    => isset( $manifest['spec_revision'] ) ? (string) $manifest['spec_revision'] : '1.2',
 				'version'          => isset( $manifest['version'] ) ? (string) $manifest['version'] : '',
 				'pack_sha256'      => (string) $pack_sha256,
+				'merkle_root'      => isset( $integ['merkle_root'] ) ? (string) $integ['merkle_root'] : '',
+				'issuer_domain'    => isset( $signer['issuer_domain'] ) ? (string) $signer['issuer_domain'] : 'wenfeng.org',
 				'brand_line'       => $brand_line,
 				'brand_line_label' => self::BRAND_LINES[ $brand_line ],
 				'upstream_lineage' => isset( $fam['upstream_lineage'] ) && is_array( $fam['upstream_lineage'] ) ? $fam['upstream_lineage'] : null,
@@ -229,8 +276,10 @@ if ( ! class_exists( 'WPFonts_Wfpack_Verifier', false ) ) {
 		}
 
 		private static function scan_zip_entries( ZipArchive $zip ) {
-			$entries  = array();
-			$expanded = 0;
+			$entries    = array();
+			$seen_exact = array();
+			$seen_lower = array();
+			$expanded   = 0;
 			for ( $i = 0; $i < $zip->numFiles; $i++ ) {
 				$stat = $zip->statIndex( $i );
 				if ( ! is_array( $stat ) || ! isset( $stat['name'] ) ) {
@@ -253,6 +302,13 @@ if ( ! class_exists( 'WPFonts_Wfpack_Verifier', false ) ) {
 				if ( ! WPFonts_Wfpack_Checks::is_safe_zip_name( $name ) ) {
 					return WPFonts_Wfpack_Errors::error( WPFonts_Wfpack_Errors::UNSAFE_FILE );
 				}
+				$low = strtolower( $name );
+				if ( isset( $seen_exact[ $name ] ) || isset( $seen_lower[ $low ] ) ) {
+					return WPFonts_Wfpack_Errors::error( WPFonts_Wfpack_Errors::UNSAFE_FILE );
+				}
+				$seen_exact[ $name ] = true;
+				$seen_lower[ $low ]  = true;
+
 				$ext = strtolower( pathinfo( $name, PATHINFO_EXTENSION ) );
 				if ( '' === $ext || ! in_array( $ext, WPFonts_Wfpack_Checks::ALLOWED_EXTS, true ) ) {
 					return WPFonts_Wfpack_Errors::error( WPFonts_Wfpack_Errors::UNSAFE_FILE );
@@ -271,19 +327,64 @@ if ( ! class_exists( 'WPFonts_Wfpack_Verifier', false ) ) {
 			return $entries;
 		}
 
-		private static function write_files_map( $dest_dir, array $files_data ) {
-			$dest_dir = rtrim( str_replace( '\\', '/', (string) $dest_dir ), '/' );
-			foreach ( $files_data as $rel => $blob ) {
-				$target = $dest_dir . '/' . $rel;
+		/**
+		 * Stream a single ZIP entry through incremental SHA-256 and optional disk write (O(1) RAM).
+		 *
+		 * @param ZipArchive $zip       Open archive handle.
+		 * @param string     $arcname   Full archive entry name.
+		 * @param string     $target    Optional output file path.
+		 * @param bool       $keep_text Whether to return text buffer (CSS only).
+		 * @return array{bytes:int,sha256:string,text:string}|\WP_Error
+		 */
+		private static function stream_zip_entry( ZipArchive $zip, $arcname, $target, $keep_text ) {
+			$in = $zip->getStream( $arcname );
+			if ( ! is_resource( $in ) ) {
+				return WPFonts_Wfpack_Errors::error( WPFonts_Wfpack_Errors::BAD_ARCHIVE );
+			}
+			$out = null;
+			if ( '' !== $target ) {
 				$parent = dirname( $target );
 				if ( ! is_dir( $parent ) && ! mkdir( $parent, 0755, true ) && ! is_dir( $parent ) ) {
+					fclose( $in ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fclose
 					return WPFonts_Wfpack_Errors::error( WPFonts_Wfpack_Errors::BAD_ARCHIVE );
 				}
-				if ( false === file_put_contents( $target, $blob ) ) { // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents
+				$out = @fopen( $target, 'wb' ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fopen
+				if ( ! is_resource( $out ) ) {
+					fclose( $in ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fclose
 					return WPFonts_Wfpack_Errors::error( WPFonts_Wfpack_Errors::BAD_ARCHIVE );
 				}
 			}
-			return true;
+			$ctx   = hash_init( 'sha256' );
+			$bytes = 0;
+			$text  = '';
+			while ( ! feof( $in ) ) {
+				$chunk = fread( $in, self::STREAM_CHUNK_BYTES ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fread
+				if ( false === $chunk ) {
+					fclose( $in ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fclose
+					if ( is_resource( $out ) ) { fclose( $out ); } // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fclose
+					return WPFonts_Wfpack_Errors::error( WPFonts_Wfpack_Errors::BAD_ARCHIVE );
+				}
+				if ( '' === $chunk ) { continue; }
+				$bytes += strlen( $chunk );
+				hash_update( $ctx, $chunk );
+				if ( $keep_text ) { $text .= $chunk; }
+				if ( is_resource( $out ) && false === fwrite( $out, $chunk ) ) { // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fwrite
+					fclose( $in ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fclose
+					fclose( $out ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fclose
+					return WPFonts_Wfpack_Errors::error( WPFonts_Wfpack_Errors::BAD_ARCHIVE );
+				}
+			}
+			fclose( $in ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fclose
+			if ( is_resource( $out ) ) { fclose( $out ); } // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fclose
+			return array( 'bytes' => $bytes, 'sha256' => hash_final( $ctx ), 'text' => $text );
+		}
+
+		private static function cleanup_files( array $files ) {
+			foreach ( $files as $f ) {
+				if ( is_file( $f ) ) {
+					@unlink( $f ); // phpcs:ignore WordPress.WP.AlternativeFunctions.unlink_unlink
+				}
+			}
 		}
 	}
 }

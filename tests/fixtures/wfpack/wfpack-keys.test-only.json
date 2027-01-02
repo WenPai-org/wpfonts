@@ -1,7 +1,7 @@
 {
   "format": "wfpack-keys/v1",
   "env": "TEST_ONLY",
-  "updated_at": "2027-01-02T01:09:10Z",
+  "updated_at": "2027-01-02T06:37:00Z",
   "keys": [
     {
       "key_id": "wf-pack-ed25519-test-only-01",

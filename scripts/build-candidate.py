@@ -24,6 +24,7 @@ REQUIRED_RUNTIME_PATHS = (
     'data/wfpack-keys.json',
     'includes/link/trait-wpfonts-link-hosts.php',
     'includes/subset/class-wpfonts-precision-subset.php',
+    'includes/packages/class-wpfonts-wfpack-tail.php',
     'includes/packages/class-wpfonts-wfpack-verifier.php',
     'includes/class-wpfonts-windtype-bridge.php',
     'includes/admin/trait-wpfonts-admin-v2-fields.php',
