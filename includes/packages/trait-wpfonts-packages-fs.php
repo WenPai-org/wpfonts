@@ -279,7 +279,7 @@ trait WPFonts_Packages_FS_Trait {
 		if ( 0 === strpos( $clean, '文风' ) && 0 !== strpos( $clean, self::DISPLAY_PREFIX ) ) {
 			return true;
 		}
-		return 1 === preg_match( '/^(?:wenfeng|windfonts)(?:\b|[\s\-·])/i', $clean );
+		return 1 === preg_match( '/^(?:wenfeng|windfonts)(?:\b|[\s\-·])/iu', $clean );
 	}
 
 	/**
