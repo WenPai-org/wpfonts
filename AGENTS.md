@@ -2,6 +2,7 @@
 
 - 仓元唯一真源：`wenpai-plugin.json`（`slug=wpfonts` / `channel=wenpai` / `multisite_profile=M2`）。
 - 正式品牌口径：对外中文品牌统一为 **`文派字库`**，英文为 **`WPFonts`**（严禁写作「文派字体」）；字体双品牌谱系对外统一为 **`文风原创`**（`windfonts_original`）与 **`文风云系列`**（`wenfengyun_series`，必带 `upstream_lineage` 公开上游来源，严禁使用内部工程标签）。
+- 字体显示命名红线：自家字库（`windfonts_original` / `wenfengyun_series` 以及名称已带「文风 / Wenfeng」的字族）直接显示原名（如 `文风聚珍`、`文风云黑`），**严禁叠加 `文风·` 前缀**（并对已存旧记录自动剥离冗余 `文风·`）；仅第三方收录开源字体（如 `霞鹜文楷` → `文风·霞鹜文楷`）使用 `文风·` 收录前缀。
 - 文档链接规则：插件内所有面向用户的文档与帮助链接统一指向 `https://wpcy.com/document`（写作源在 `docs.cocobook.com`，经 `wpdocs` 渲染至 `wpcy.com`）；公开仓 `docs/` 目录仅按 `public-docs-gate.py` 规则维护。
 - 统一验证入口：
   - `bash scripts/gate.sh lint`

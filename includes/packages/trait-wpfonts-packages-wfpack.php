@@ -86,7 +86,7 @@ trait WPFonts_Packages_Wfpack_Trait {
 			return WPFonts_Wfpack_Errors::error( WPFonts_Wfpack_Errors::BAD_ARCHIVE );
 		}
 
-		$display = self::resolve_display_name( $meta['display_zh'], $slug, $local, $slug );
+		$display = self::resolve_display_name( $meta['display_zh'], $slug, $local, $slug, $meta['brand_line'] );
 		if ( '' === $display ) {
 			$display = $slug;
 		}

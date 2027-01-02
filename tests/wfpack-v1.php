@@ -157,12 +157,24 @@ foreach ( WPFonts_Packages::all() as $pkg ) {
 	$all[ $pkg['id'] ] = $pkg;
 }
 $assert( isset( $all['wenfeng-juzhen'] ) && '文风原创' === $all['wenfeng-juzhen']['brand_line_label'], 'juzhen brand_line_label mismatch' );
+$assert( '文风聚珍' === $all['wenfeng-juzhen']['name'], 'own-brand juzhen must not have 文风· prefix, got: ' . ( $all['wenfeng-juzhen']['name'] ?? '' ) );
 $assert( 'verified' === $all['wenfeng-juzhen']['sig_status'], 'juzhen sig_status not verified' );
 $assert( isset( $all['wenfeng-juzhen-vf'] ) && true === $all['wenfeng-juzhen-vf']['is_variable'], 'vf flag not persisted' );
+$assert( '文风聚珍可变版' === $all['wenfeng-juzhen-vf']['name'], 'own-brand juzhen-vf must not have 文风· prefix, got: ' . ( $all['wenfeng-juzhen-vf']['name'] ?? '' ) );
 $assert( array( 'opsz' => 16, 'wdth' => 92 ) === $all['wenfeng-juzhen-vf']['pinned_axes'], 'vf pinned_axes not persisted' );
 $assert( isset( $all['wenfeng-yun-hei'] ) && '文风云系列' === $all['wenfeng-yun-hei']['brand_line_label'], 'yun-hei brand_line_label mismatch' );
+$assert( '文风云黑' === $all['wenfeng-yun-hei']['name'], 'own-brand yun-hei must not have 文风· prefix, got: ' . ( $all['wenfeng-yun-hei']['name'] ?? '' ) );
 $assert( ! empty( $all['wenfeng-yun-hei']['upstream_lineage']['name'] ), 'yun-hei upstream_lineage missing' );
 $assert( isset( $all['wenfeng-legacy-demo'] ) && 'legacy_unsigned' === $all['wenfeng-legacy-demo']['sig_status'], 'legacy zip not marked legacy_unsigned' );
+$assert( '文风·示例旧版' === $all['wenfeng-legacy-demo']['name'], 'third-party legacy zip should keep 文风· prefix' );
+
+// Verify own-brand prefix suppression and self-healing of legacy double-prefixed rows.
+$assert( '文风聚珍' === WPFonts_Packages::healed_display_name( 'wenfeng-juzhen', '文风·文风聚珍', '', 'windfonts_original' ), 'failed to strip redundant 文风· from juzhen' );
+$assert( '文风云黑' === WPFonts_Packages::healed_display_name( 'wenfeng-yun-hei', '文风·文风云黑', '', 'wenfengyun_series' ), 'failed to strip redundant 文风· from yun-hei' );
+$assert( '文风长安' === WPFonts_Packages::resolve_display_name( '文风长安', 'wenfeng-changan', '', 'wenfeng-changan' ), 'own-brand name starting with 文风 got redundant prefix' );
+$assert( 'Wenfeng JuZhen' === WPFonts_Packages::resolve_display_name( 'Wenfeng JuZhen', 'wenfeng-juzhen', '', 'wenfeng-juzhen' ), 'English Wenfeng name got redundant prefix' );
+$assert( '聚珍专版' === WPFonts_Packages::resolve_display_name( '聚珍专版', 'wenfeng-juzhen-pro', '', 'wenfeng-juzhen-pro', 'windfonts_original' ), 'windfonts_original brand_line got redundant prefix' );
+$assert( '文风·霞鹜文楷' === WPFonts_Packages::resolve_display_name( '霞鹜文楷', 'wenfeng-xwwk', '', 'wenfeng-xwwk', 'third_party_open' ), 'third_party_open should keep 文风· prefix' );
 
 // WindType bridge links to installed .wfpack windtype_ready and strictly allows 4 live hosts.
 $wt_caps = WPFonts_WindType_Bridge::active_capabilities();

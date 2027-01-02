@@ -259,17 +259,50 @@ trait WPFonts_Packages_FS_Trait {
 	}
 
 	/**
-	 * Prefix a human title with 文风· unless it already has that prefix.
+	 * Whether a human font title belongs to Windfonts' own families (文风原创 / 文风云系列).
 	 *
-	 * @param string $name Human title.
+	 * Own-brand fonts never take the third-party `文风·` catalog prefix.
+	 *
+	 * @param string $name       Human title (without `文风·` prefix).
+	 * @param string $brand_line Optional manifest brand_line (`windfonts_original` / `wenfengyun_series` / `third_party_open`).
+	 * @return bool
+	 */
+	public static function is_own_brand_display_name( $name, $brand_line = '' ) {
+		$brand_line = strtolower( trim( (string) $brand_line ) );
+		if ( 'windfonts_original' === $brand_line || 'wenfengyun_series' === $brand_line ) {
+			return true;
+		}
+		$clean = trim( (string) $name );
+		if ( '' === $clean ) {
+			return false;
+		}
+		if ( 0 === strpos( $clean, '文风' ) && 0 !== strpos( $clean, self::DISPLAY_PREFIX ) ) {
+			return true;
+		}
+		return 1 === preg_match( '/^(?:wenfeng|windfonts)(?:\b|[\s\-·])/iu', $clean );
+	}
+
+	/**
+	 * Format a human title: own-brand fonts keep their native name without `文风·`,
+	 * while third-party open-source fonts carry the `文风·` catalog prefix.
+	 *
+	 * @param string $name       Human title.
+	 * @param string $brand_line Optional manifest brand_line.
 	 * @return string
 	 */
-	private static function prefix_display_name( $name ) {
+	private static function prefix_display_name( $name, $brand_line = '' ) {
 		$name = self::clip_label( $name );
 		if ( '' === $name || self::DISPLAY_PREFIX === $name || '' !== self::catalog_family( $name ) ) {
 			return '';
 		}
 		if ( 0 === strpos( $name, self::DISPLAY_PREFIX ) ) {
+			$stripped = trim( substr( $name, strlen( self::DISPLAY_PREFIX ) ) );
+			if ( '' !== $stripped && self::is_own_brand_display_name( $stripped, $brand_line ) ) {
+				return self::clip_label( $stripped );
+			}
+			return $name;
+		}
+		if ( self::is_own_brand_display_name( $name, $brand_line ) ) {
 			return $name;
 		}
 		return self::clip_label( self::DISPLAY_PREFIX . $name );
