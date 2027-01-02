@@ -198,8 +198,8 @@ trait WPFonts_Packages_Install_Trait {
 		if ( $size < 1 || $size > self::MAX_BYTES ) {
 			return new WP_Error( 'wpfonts_package', 'size' );
 		}
-		if ( ! preg_match( '/\.zip$/i', $name ) ) {
-			return new WP_Error( 'wpfonts_package', 'type' );
+		if ( ! preg_match( '/\.(?:wfpack|zip)$/i', $name ) ) {
+			return WPFonts_Wfpack_Errors::error( WPFonts_Wfpack_Errors::BAD_ARCHIVE );
 		}
 		return self::install_local_zip( $tmp, $name );
 	}
@@ -227,7 +227,7 @@ trait WPFonts_Packages_Install_Trait {
 		if ( false === $size || $size < 1 || $size > self::MAX_BYTES ) {
 			return new WP_Error( 'wpfonts_package', 'size' );
 		}
-		if ( ! preg_match( '/\.zip$/i', $name ) ) {
+		if ( ! preg_match( '/\.(?:wfpack|zip)$/i', $name ) ) {
 			return new WP_Error( 'wpfonts_package', 'type' );
 		}
 		if ( ! function_exists( 'wp_upload_dir' ) ) {
@@ -236,6 +236,9 @@ trait WPFonts_Packages_Install_Trait {
 		$uploads = wp_upload_dir();
 		if ( ! is_array( $uploads ) || ! empty( $uploads['error'] ) ) {
 			return new WP_Error( 'wpfonts_package', 'uploads' );
+		}
+		if ( preg_match( '/\.wfpack$/i', $name ) || WPFonts_Wfpack_Verifier::archive_has_wfpack_manifest( $path ) ) {
+			return self::install_wfpack_archive( $path, $name, $uploads );
 		}
 
 		require_once ABSPATH . 'wp-admin/includes/file.php';
@@ -349,6 +352,8 @@ trait WPFonts_Packages_Install_Trait {
 			'family'       => $family,
 			'enabled'      => $enabled,
 			'installed_at' => time(),
+			'format'       => 'legacy_zip',
+			'sig_status'   => 'legacy_unsigned',
 		);
 		$packages = self::all();
 		$written  = false;

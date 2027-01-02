@@ -111,6 +111,7 @@ class WPFonts_Abilities {
 						'precision_subset_breaker_open'      => array( 'type' => 'boolean' ),
 						'system_collections'                 => array( 'type' => 'object' ),
 						'eco_services'                       => array( 'type' => 'object' ),
+						'packages_summary'                   => array( 'type' => 'object' ),
 					),
 				),
 				'execute_callback'    => array( __CLASS__, 'execute_status' ),
@@ -203,6 +204,9 @@ class WPFonts_Abilities {
 			'precision_subset_breaker_open'      => $breaker_open,
 			'system_collections'                 => $system_collections,
 			'eco_services'                       => $eco_status,
+			'packages_summary'                   => class_exists( 'WPFonts_Packages', false ) && method_exists( 'WPFonts_Packages', 'status_summary' )
+				? WPFonts_Packages::status_summary()
+				: array( 'total' => 0, 'wfpack_count' => 0, 'verified_count' => 0, 'brand_lines' => array(), 'windtype_ready' => array( 'dark_antihalation' => false, 'a11y_zero_reflow' => false ) ),
 		);
 	}
 

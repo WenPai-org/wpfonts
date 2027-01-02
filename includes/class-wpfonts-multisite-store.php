@@ -140,6 +140,7 @@ if ( ! class_exists( 'WPFonts_Multisite_Store', false ) ) {
 				'wpfonts_api_key',
 				'wpfonts_subset_secret',
 				'wpfonts_packages',
+				'wpfonts_windtype_optical_guard',
 				'wpfonts_gs_slugs',
 				'wpfonts_usage',
 				'wpfonts_catalog_snapshot',

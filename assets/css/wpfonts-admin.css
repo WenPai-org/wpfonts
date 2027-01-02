@@ -277,6 +277,21 @@ body.wenpai-ui-page .wenpai-app .wpfonts-catalog-list .choice input[type="checkb
 	margin-top: var(--wenpai-space-3);
 }
 
+.wenpai-app .wpfonts-wfpack-meta,
+.wenpai-app .wpfonts-wfpack-lineage {
+	margin: var(--wenpai-space-2) 0 0;
+	font-weight: var(--wenpai-weight-regular);
+}
+
+.wenpai-app .wpfonts-pkg-verify-form {
+	margin: var(--wenpai-space-2) 0 var(--wenpai-space-3);
+}
+
+.wenpai-app #wpfonts-package-url {
+	width: 100%;
+	max-width: 560px;
+}
+
 .wenpai-app .wpfonts-compliance-md {
 	width: 100%;
 	font-family: var(--wenpai-font-mono);
