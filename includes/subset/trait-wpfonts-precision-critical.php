@@ -246,7 +246,7 @@ trait WPFonts_Precision_Critical_Trait {
 			$query .= '&vertical=1';
 		}
 		$url = 'https://' . $host . '/subset/' . rawurlencode( $slug ) . '.woff2?' . $query;
-		if ( ! WPFonts_Link::is_https_absolute_url( $url, $settings ) ) {
+		if ( strlen( $url ) > WPFonts_Precision_Subset::MAX_SUBSET_URL_BYTES || ! WPFonts_Link::is_https_absolute_url( $url, $settings ) ) {
 			return $empty;
 		}
 		return array(

@@ -400,20 +400,27 @@ trait WPFonts_Packages_FS_Trait {
 	}
 
 	/**
-	 * Whether every relative path is safe and not a script.
+	 * Whether every relative path passes strict path and extension allowlist checks.
 	 *
 	 * @param string[] $rels Relative paths.
 	 * @return bool
 	 */
 	private static function rels_are_safe( array $rels ) {
 		foreach ( $rels as $rel ) {
-			if ( ! self::is_safe_rel( $rel ) ) {
-				return false;
-			}
-			if ( preg_match( '/\.(?:php|phtml|phar|cgi|pl|exe|sh|htaccess)$/i', $rel ) ) {
+			if ( ! WPFonts_Zip_Guard::is_allowed_rel( $rel ) ) {
 				return false;
 			}
 		}
 		return true;
+	}
+
+	/**
+	 * Pre-validate every ZIP entry before extraction (traversal, symlinks, whitelist ext, Zip Bomb).
+	 *
+	 * @param string $path Absolute path to candidate ZIP archive.
+	 * @return true|WP_Error
+	 */
+	private static function validate_zip_before_extract( $path ) {
+		return WPFonts_Zip_Guard::validate_archive( $path, self::MAX_FILES, self::MAX_BYTES );
 	}
 }

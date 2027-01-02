@@ -24,6 +24,7 @@ if ( ! function_exists( 'wpfonts_uninstall_catalog' ) ) {
 			wp_clear_scheduled_hook( 'wpfonts_catalog_refresh' );
 			wp_clear_scheduled_hook( 'wpfonts_catalog_bootstrap' );
 			wp_clear_scheduled_hook( 'wenpai_core_usage_beacon_wpfonts' );
+			wp_clear_scheduled_hook( 'puc_cron_check_updates-wpfonts' );
 		}
 		if ( ! function_exists( 'wp_upload_dir' ) ) {
 			return;
