@@ -150,6 +150,7 @@ if ( ! class_exists( 'WPFonts_Wfpack_Remote', false ) ) {
 			if ( ! function_exists( 'wp_remote_get' ) ) {
 				return WPFonts_Wfpack_Errors::error( WPFonts_Wfpack_Errors::REMOTE_BLOCKED );
 			}
+			// wenpai-lint-disable-next-line no-sync-http-on-render -- triggered only by POST admin action or WP-CLI install, never on GET render.
 			$response = wp_remote_get(
 				$url,
 				array(

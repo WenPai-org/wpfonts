@@ -41,7 +41,7 @@ trait WPFonts_Admin_Wfpack_Trait {
 			return;
 		}
 		if ( 'verified_ok' === $note ) {
-			$msg = self::pull_verify_flash( __( '磁盘核验通过：签名有效，分片完整无损。', 'wpfonts' ) );
+			$msg = self::pull_verify_flash( __( '磁盘核验通过：签名有效，分片完整一致。', 'wpfonts' ) );
 			self::notice( 'ok', $msg );
 			return;
 		}

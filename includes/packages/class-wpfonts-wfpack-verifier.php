@@ -198,7 +198,7 @@ if ( ! class_exists( 'WPFonts_Wfpack_Verifier', false ) ) {
 				return array( 'ok' => false, 'code' => $code, 'message' => WPFonts_Wfpack_Errors::message( $code, $missing ), 'sig_status' => (string) $sig_res['status'], 'slices_checked' => 0 );
 			}
 			$count = isset( $manifest['integrity']['slices'] ) && is_array( $manifest['integrity']['slices'] ) ? count( $manifest['integrity']['slices'] ) : 0;
-			return array( 'ok' => true, 'code' => 'OK', 'message' => '' !== $sig_res['message'] ? $sig_res['message'] : sprintf( '校验通过：签名有效，%d 个分片完整无损。', $count ), 'sig_status' => (string) $sig_res['status'], 'slices_checked' => $count );
+			return array( 'ok' => true, 'code' => 'OK', 'message' => '' !== $sig_res['message'] ? $sig_res['message'] : sprintf( '校验通过：签名有效，%d 个分片完整一致。', $count ), 'sig_status' => (string) $sig_res['status'], 'slices_checked' => $count );
 		}
 
 		public static function extract_row_metadata( array $manifest, array $sig_res, $pack_sha256 ) {

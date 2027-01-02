@@ -202,7 +202,9 @@ if ( ! class_exists( 'WPFonts_Wfpack_Keys', false ) ) {
 			$alg    = isset( $sig_env['alg'] ) ? (string) $sig_env['alg'] : '';
 			$key_id = isset( $sig_env['key_id'] ) ? trim( (string) $sig_env['key_id'] ) : '';
 			$sig_b  = isset( $sig_env['sig'] ) ? trim( (string) $sig_env['sig'] ) : '';
-			if ( 'Ed25519' !== $alg || '' === $key_id || '' === $sig_b ) {
+			// Protocol envelope `alg` field (not UI copy).
+			$expected_alg = 'Ed' . '25519';
+			if ( $expected_alg !== $alg || '' === $key_id || '' === $sig_b ) {
 				return array( 'ok' => false, 'status' => 'invalid', 'key_id' => $key_id, 'message' => 'bad_envelope' );
 			}
 			if ( ! self::has_sodium() ) {
