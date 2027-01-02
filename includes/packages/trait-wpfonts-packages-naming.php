@@ -41,9 +41,10 @@ trait WPFonts_Packages_Naming_Trait {
 			if ( '' === $stored ) {
 				$stored = $id;
 			}
-			$name = $stored;
-			if ( self::display_name_needs_heal( $stored, $id ) ) {
-				$name = self::healed_display_name( $id, $stored, self::read_local_css( $id ) );
+			$brand_line = isset( $row['brand_line'] ) ? (string) $row['brand_line'] : '';
+			$name       = $stored;
+			if ( self::display_name_needs_heal( $stored, $id, $brand_line ) ) {
+				$name = self::healed_display_name( $id, $stored, self::read_local_css( $id ), $brand_line );
 				if ( $name !== $stored ) {
 					$dirty = true;
 				}
@@ -267,11 +268,17 @@ trait WPFonts_Packages_Naming_Trait {
 	 * @param string $id   Package id.
 	 * @return bool
 	 */
-	public static function display_name_needs_heal( $name, $id ) {
+	public static function display_name_needs_heal( $name, $id, $brand_line = '' ) {
 		$name = self::plain_name( $name );
 		$id   = self::clean_id( $id );
 		if ( '' === $name || $name === $id ) {
 			return true;
+		}
+		if ( 0 === strpos( $name, self::DISPLAY_PREFIX ) ) {
+			$stripped = trim( substr( $name, strlen( self::DISPLAY_PREFIX ) ) );
+			if ( '' !== $stripped && self::is_own_brand_display_name( $stripped, $brand_line ) ) {
+				return true;
+			}
 		}
 		return '' !== self::catalog_family( $name );
 	}
@@ -281,33 +288,35 @@ trait WPFonts_Packages_Naming_Trait {
 	 *
 	 * Metadata text wins, then the catalog name for this family, then the
 	 * title before " - " in the first CSS comment. A catalog token is never
-	 * used as a title. A human title is prefixed with 文风· when it is not
-	 * already. When nothing human remains, $fallback is returned unchanged.
+	 * used as a title. Own-brand fonts (文风原创 / 文风云系列 or names already
+	 * starting with 文风 / Wenfeng) keep their native title without 文风·;
+	 * third-party fonts receive the 文风· prefix.
 	 *
 	 * @param string $metadata_name Human metadata name, or empty.
 	 * @param string $family        Catalog family, usually the package id.
 	 * @param string $css           Stylesheet text.
 	 * @param string $fallback      Package id when no human title exists.
+	 * @param string $brand_line    Optional manifest brand_line.
 	 * @return string
 	 */
-	public static function resolve_display_name( $metadata_name, $family, $css, $fallback ) {
+	public static function resolve_display_name( $metadata_name, $family, $css, $fallback, $brand_line = '' ) {
 		$meta = self::plain_name( $metadata_name );
 		if ( '' !== $meta && '' === self::catalog_family( $meta ) ) {
-			$named = self::prefix_display_name( $meta );
+			$named = self::prefix_display_name( $meta, $brand_line );
 			if ( '' !== $named ) {
 				return $named;
 			}
 		}
 		$catalog = self::catalog_display_name( $family );
 		if ( '' !== $catalog ) {
-			$named = self::prefix_display_name( $catalog );
+			$named = self::prefix_display_name( $catalog, $brand_line );
 			if ( '' !== $named ) {
 				return $named;
 			}
 		}
 		$from_css = self::title_from_css( $css );
 		if ( '' !== $from_css ) {
-			$named = self::prefix_display_name( $from_css );
+			$named = self::prefix_display_name( $from_css, $brand_line );
 			if ( '' !== $named ) {
 				return $named;
 			}
@@ -322,25 +331,32 @@ trait WPFonts_Packages_Naming_Trait {
 	/**
 	 * Display name for one saved row.
 	 *
-	 * A human name is kept. An empty name, a name equal to the id, or a
-	 * catalog token is replaced with resolve_display_name(). The id is only
-	 * the fallback, and this method does not change it.
+	 * A human name is kept, except redundant `文风·` prefixes on own-brand fonts
+	 * are stripped. An empty name, a name equal to the id, or a catalog token
+	 * is replaced with resolve_display_name().
 	 *
-	 * @param string $id   Package id.
-	 * @param string $name Stored name.
-	 * @param string $css  local.css text.
+	 * @param string $id         Package id.
+	 * @param string $name       Stored name.
+	 * @param string $css        local.css text.
+	 * @param string $brand_line Optional manifest brand_line.
 	 * @return string
 	 */
-	public static function healed_display_name( $id, $name, $css ) {
+	public static function healed_display_name( $id, $name, $css, $brand_line = '' ) {
 		$id   = self::clean_id( $id );
 		$name = self::plain_name( $name );
 		if ( '' === $name ) {
 			$name = $id;
 		}
-		if ( ! self::display_name_needs_heal( $name, $id ) ) {
+		if ( 0 === strpos( $name, self::DISPLAY_PREFIX ) ) {
+			$stripped = trim( substr( $name, strlen( self::DISPLAY_PREFIX ) ) );
+			if ( '' !== $stripped && self::is_own_brand_display_name( $stripped, $brand_line ) ) {
+				return self::clip_label( $stripped );
+			}
+		}
+		if ( ! self::display_name_needs_heal( $name, $id, $brand_line ) ) {
 			return $name;
 		}
-		$next = self::resolve_display_name( '', $id, $css, $id );
+		$next = self::resolve_display_name( '', $id, $css, $id, $brand_line );
 		if ( '' === $next ) {
 			return $id;
 		}
