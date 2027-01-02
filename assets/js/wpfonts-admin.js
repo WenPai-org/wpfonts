@@ -7,15 +7,15 @@
 		return;
 	}
 
-	function isZip(file) {
-		return !!(file && /\.zip$/i.test(file.name));
+	function isPackOrZip(file) {
+		return !!(file && /\.(?:wfpack|zip)$/i.test(file.name));
 	}
 
 	var busy = false;
 
 	function install() {
 		var file = input.files && input.files[0];
-		if (busy || !isZip(file)) {
+		if (busy || !isPackOrZip(file)) {
 			return;
 		}
 		busy = true;

@@ -1,0 +1,18 @@
+{
+  "format": "wfpack-keys/v1",
+  "env": "production",
+  "updated_at": "2027-01-02T01:25:00Z",
+  "keys": [
+    {
+      "key_id": "wf-pack-ed25519-2027-01",
+      "alg": "Ed25519",
+      "public_key_b64": "VTlRbYDZTvEkp9GK/i1D8gYmOQoEp0sDikNzPZo8bhE=",
+      "sha256_fingerprint": "2a91457c6e2baa4f27a0e3e4126114a04dc4578f2f7d895075ed5eff08547d79",
+      "status": "active",
+      "valid_from": "2027-01-02T00:00:00Z",
+      "valid_until": "2029-12-31T23:59:59Z"
+    }
+  ],
+  "revoked_packs": [],
+  "note": "Official Windfonts wfpack/v1 Ed25519 public key ring and advisory revocation ledger."
+}

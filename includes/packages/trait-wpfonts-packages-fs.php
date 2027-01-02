@@ -126,14 +126,17 @@ trait WPFonts_Packages_FS_Trait {
 		}
 		$clean = array_values( array_unique( $clean ) );
 		sort( $clean, SORT_STRING );
+		$split = self::partition_package_files( $clean );
 		return array(
-			'action'      => (string) $action,
-			'slug'        => (string) $id,
-			'package_id'  => (string) $id,
-			'dir'         => $dir,
-			'uploads_rel' => 'wpfonts/packages/' . $id,
-			'local_css'   => $local_css,
-			'files'       => $clean,
+			'action'            => (string) $action,
+			'slug'              => (string) $id,
+			'package_id'        => (string) $id,
+			'dir'               => $dir,
+			'uploads_rel'       => 'wpfonts/packages/' . $id,
+			'local_css'         => $local_css,
+			'files'             => $clean,
+			'public_files'      => $split['public'],
+			'attestation_files' => $split['attestation'],
 		);
 	}
 

@@ -34,7 +34,7 @@ trait WPFonts_Admin_Packages_Actions_Trait {
 				'icon'       => 'download',
 				'state'      => 'active' === $presence ? 'ok' : '',
 				'title'      => __( '文风字体包', 'wpfonts' ),
-				'tip'        => __( '上传文风已切好的字体包 zip，字体文件保存在本站，无需依赖远程 CDN。', 'wpfonts' ),
+				'tip'        => __( '上传文风官方 .wfpack 或兼容 .zip 字体包，字体文件保存在本站，无需依赖远程 CDN。', 'wpfonts' ),
 				'desc'       => $desc,
 				'pill'       => array(
 					'text'  => $label,
@@ -54,19 +54,7 @@ trait WPFonts_Admin_Packages_Actions_Trait {
 		$note     = self::query_key( 'wpfonts_pkg', '' );
 		$packages = WPFonts_Packages::all();
 		echo '<div class="wenpai-stack">';
-		if ( 'installed' === $note ) {
-			self::notice( 'ok', __( '已安装。前台会加载本站这份字体样式，也会出现在全站样式里。', 'wpfonts' ) );
-		} elseif ( 'reinstalled' === $note ) {
-			self::notice( 'ok', __( '已替换本站这份字体。前台会加载新的样式。', 'wpfonts' ) );
-		} elseif ( 'enabled' === $note ) {
-			self::notice( 'ok', __( '前台会加载本站这份字体样式，也会出现在全站样式里。', 'wpfonts' ) );
-		} elseif ( 'disabled' === $note ) {
-			self::notice( 'info', __( '已停用。前台和全站样式不再使用这份字体，文件仍保留在本站。', 'wpfonts' ) );
-		} elseif ( 'deleted' === $note ) {
-			self::notice( 'ok', __( '已删除这份字体包。前台和全站样式不再使用它，本站文件也已移除。', 'wpfonts' ) );
-		} elseif ( 'failed' === $note ) {
-			self::notice( 'bad', __( '暂时无法安装字体包，请上传文风已切好的 zip（内含样式和 woff2）。', 'wpfonts' ) );
-		}
+		self::render_wfpack_notice( $note );
 		if ( array() === $packages ) {
 			self::render_install_zone( true );
 		} else {
@@ -75,6 +63,7 @@ trait WPFonts_Admin_Packages_Actions_Trait {
 			}
 			self::render_install_zone( false );
 		}
+		self::render_remote_install_zone();
 		echo '</div>';
 	}
 
@@ -90,15 +79,15 @@ trait WPFonts_Admin_Packages_Actions_Trait {
 		wp_nonce_field( 'wpfonts_install_package' );
 		echo '<input type="hidden" name="action" value="wpfonts_install_package">';
 		echo '<span class="wenpai-file" data-wenpai-file data-wenpai-file-local data-multiple="0" data-name="wpfonts_package" data-remove="' . esc_attr__( '移除', 'wpfonts' ) . '">';
-		echo '<span class="wenpai-file__drop" role="button" tabindex="0" aria-label="' . esc_attr__( '拖入字体包 zip，或点击选择', 'wpfonts' ) . '">';
+		echo '<span class="wenpai-file__drop" role="button" tabindex="0" aria-label="' . esc_attr__( '拖入字体包 .wfpack 或 .zip，或点击选择', 'wpfonts' ) . '">';
 		self::icon( 'upload' );
-		echo '<span>' . esc_html( $blank ? __( '把 zip 拖到这里，或点击选择文件', 'wpfonts' ) : __( '拖入 zip 安装，或点击选择', 'wpfonts' ) ) . '</span>';
-		echo '<input type="file" class="wenpai-file__input" id="wpfonts-package-file" name="wpfonts_package" accept=".zip,application/zip" hidden>';
+		echo '<span>' . esc_html( $blank ? __( '把 .wfpack 或 .zip 拖到这里，或点击选择文件', 'wpfonts' ) : __( '拖入 .wfpack 或 .zip 安装，或点击选择', 'wpfonts' ) ) . '</span>';
+		echo '<input type="file" class="wenpai-file__input" id="wpfonts-package-file" name="wpfonts_package" accept=".wfpack,.zip,application/vnd.windfonts.pack+zip,application/zip" hidden>';
 		echo '</span>';
 		echo '<span class="wenpai-file__list"></span>';
 		echo '</span>';
 		if ( ! $blank ) {
-			echo '<p class="meta wpfonts-install-note">' . esc_html__( '安装后由本站托管、直接加载。', 'wpfonts' ) . '</p>';
+			echo '<p class="meta wpfonts-install-note">' . esc_html__( '安装后由本站托管、直接加载；.wfpack 自动核验签名与分片哈希。', 'wpfonts' ) . '</p>';
 		}
 		echo '<p class="meta" id="wpfonts-install-status" data-busy="' . esc_attr__( '正在安装', 'wpfonts' ) . '" hidden></p>';
 		echo '</form>';
@@ -137,6 +126,8 @@ trait WPFonts_Admin_Packages_Actions_Trait {
 				'control_html' => $wpfonts_toggle,
 			)
 		);
+		self::render_package_wfpack_meta( $package );
+		self::render_package_verify_form( $package );
 		self::render_package_preview( $package );
 		echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '">';
 		wp_nonce_field( 'wpfonts_package_delete' );
@@ -272,23 +263,7 @@ trait WPFonts_Admin_Packages_Actions_Trait {
 			$file = wp_unslash( $_FILES['wpfonts_package'] );
 		}
 		$result = WPFonts_Packages::install_uploaded_file( $file );
-		if ( is_wp_error( $result ) ) {
-			$code = 'failed';
-		} elseif ( is_array( $result ) && isset( $result['action'] ) && 'reinstall' === $result['action'] ) {
-			$code = 'reinstalled';
-		} else {
-			$code = 'installed';
-		}
-		wp_safe_redirect(
-			self::page_url(
-				array(
-					'tab'         => 'tools',
-					'section'     => 'packages',
-					'wpfonts_pkg' => $code,
-				)
-			)
-		);
-		exit;
+		self::redirect_after_install( $result );
 	}
 
 	/**

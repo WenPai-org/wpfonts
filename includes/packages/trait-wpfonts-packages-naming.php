@@ -52,13 +52,19 @@ trait WPFonts_Packages_Naming_Trait {
 			if ( '' === $family ) {
 				$family = $stored;
 			}
-			$out[] = array(
+			$item = array(
 				'id'           => $id,
 				'name'         => $name,
 				'family'       => $family,
 				'enabled'      => empty( $row['enabled'] ) ? 0 : 1,
 				'installed_at' => isset( $row['installed_at'] ) ? (int) $row['installed_at'] : 0,
 			);
+			foreach ( array( 'format', 'version', 'pack_sha256', 'brand_line', 'brand_line_label', 'upstream_lineage', 'is_variable', 'axes', 'pinned_axes', 'metric_override', 'windtype_ready', 'sig_status', 'signer_key_id' ) as $extra_key ) {
+				if ( array_key_exists( $extra_key, $row ) ) {
+					$item[ $extra_key ] = $row[ $extra_key ];
+				}
+			}
+			$out[] = $item;
 		}
 		if ( $dirty && ! self::$persisting && self::can_store_display_names() && function_exists( 'update_option' ) ) {
 			self::$persisting = true;

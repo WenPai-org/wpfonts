@@ -22,6 +22,7 @@ require_once __DIR__ . '/admin/trait-wpfonts-admin-catalog-fields.php';
 require_once __DIR__ . '/admin/trait-wpfonts-admin-v2-fields.php';
 require_once __DIR__ . '/admin/trait-wpfonts-admin-preview-status.php';
 require_once __DIR__ . '/admin/trait-wpfonts-admin-packages-actions.php';
+require_once __DIR__ . '/admin/trait-wpfonts-admin-wfpack.php';
 
 class WPFonts_Admin {
 
@@ -34,6 +35,7 @@ class WPFonts_Admin {
 	use WPFonts_Admin_V2_Fields_Trait;
 	use WPFonts_Admin_Preview_Status_Trait;
 	use WPFonts_Admin_Packages_Actions_Trait;
+	use WPFonts_Admin_Wfpack_Trait;
 
 	/**
 	 * Register hooks.
@@ -49,6 +51,8 @@ class WPFonts_Admin {
 		add_action( 'wp_ajax_wpfonts_catalog', array( __CLASS__, 'ajax_catalog' ) );
 		add_action( 'wp_ajax_wpfonts_compliance_scan', array( 'WPFonts_Compliance_Scanner', 'ajax_scan' ) );
 		add_action( 'admin_post_wpfonts_install_package', array( __CLASS__, 'install_package' ) );
+		add_action( 'admin_post_wpfonts_install_package_url', array( __CLASS__, 'install_package_url' ) );
+		add_action( 'admin_post_wpfonts_package_verify', array( __CLASS__, 'verify_package' ) );
 		add_action( 'admin_post_wpfonts_package_toggle', array( __CLASS__, 'toggle_package' ) );
 		add_action( 'admin_post_wpfonts_package_delete', array( __CLASS__, 'delete_package' ) );
 		add_action( 'admin_post_wpfonts_export', array( __CLASS__, 'export_migration' ) );

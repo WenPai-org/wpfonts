@@ -17,31 +17,41 @@ if ( ! defined( 'ABSPATH' ) ) {
 class WPFonts_CLI {
 
 	/**
-	 * Install a font package from a zip on disk.
+	 * Install a font package from a local `.wfpack` / `.zip` path or an official HTTPS URL.
 	 *
 	 * ## OPTIONS
 	 *
-	 * <zip>
-	 * : Path to the zip file.
+	 * <path-or-url>
+	 * : Path to a local `.wfpack` / `.zip` file, or an official HTTPS URL.
 	 *
 	 * ## EXAMPLES
 	 *
-	 *     wp fonts package install /path/to/package.zip
+	 *     wp fonts package install /path/to/wenfeng-juzhen-1.0.0.wfpack
+	 *     wp fonts package install https://cn.windfonts.com/fonts-packages/juzhen/pack/wenfeng-juzhen-1.0.0.wfpack
 	 *
-	 * @param string[] $args       Positional arguments. First is the zip path.
+	 * @param string[] $args       Positional arguments. First is the path or HTTPS URL.
 	 * @param array    $assoc_args Associative arguments. Unused.
 	 * @return void
 	 */
 	public function install( $args, $assoc_args ) {
 		unset( $assoc_args );
-		$path = isset( $args[0] ) ? (string) $args[0] : '';
-		if ( '' === $path || ! is_file( $path ) || ! is_readable( $path ) ) {
-			WP_CLI::error( __( '找不到这个 zip。', 'wpfonts' ) );
+		$target = isset( $args[0] ) ? trim( (string) $args[0] ) : '';
+		if ( '' === $target ) {
+			WP_CLI::error( __( '请提供 .wfpack/.zip 文件路径或官方 HTTPS 链接。', 'wpfonts' ) );
 		}
-		$name   = function_exists( 'sanitize_file_name' ) ? sanitize_file_name( basename( $path ) ) : basename( $path );
-		$result = WPFonts_Packages::install_local_zip( $path, $name );
+		if ( 1 === preg_match( '#^https?://#i', $target ) ) {
+			$result = WPFonts_Packages::install_remote_url( $target );
+		} else {
+			if ( ! is_file( $target ) || ! is_readable( $target ) ) {
+				WP_CLI::error( __( '找不到这个字体包文件。', 'wpfonts' ) );
+			}
+			$name   = function_exists( 'sanitize_file_name' ) ? sanitize_file_name( basename( $target ) ) : basename( $target );
+			$result = WPFonts_Packages::install_local_zip( $target, $name );
+		}
 		if ( is_wp_error( $result ) ) {
-			WP_CLI::error( self::failure_message( $result->get_error_message() ) );
+			$data    = method_exists( $result, 'get_error_data' ) ? $result->get_error_data() : array();
+			$missing = is_array( $data ) && isset( $data['missing'] ) ? (int) $data['missing'] : 0;
+			WP_CLI::error( self::failure_message( $result->get_error_message(), $missing ) );
 		}
 		$id = '';
 		if ( is_array( $result ) && isset( $result['package_id'] ) ) {
@@ -54,6 +64,62 @@ class WPFonts_CLI {
 		}
 		/* translators: %s: package id */
 		WP_CLI::success( sprintf( __( '已安装 %s。', 'wpfonts' ), $id ) );
+	}
+
+	/**
+	 * Verify integrity and Ed25519 signature of installed font package(s) on disk.
+	 *
+	 * ## OPTIONS
+	 *
+	 * [<slug>]
+	 * : Optional package slug or id to check; omits to verify all installed packages.
+	 *
+	 * [--format=<format>]
+	 * : Output format (`table`, `json`, `csv`, `yaml`).
+	 *
+	 * @param string[] $args       Positional arguments.
+	 * @param array    $assoc_args Associative arguments.
+	 * @return void
+	 */
+	public function verify( $args, $assoc_args ) {
+		$slug   = isset( $args[0] ) ? trim( (string) $args[0] ) : '';
+		$rows   = array();
+		$failed = false;
+		if ( '' !== $slug ) {
+			$res    = WPFonts_Packages::verify_installed( $slug );
+			$rows[] = array(
+				'id'             => $res['id'],
+				'status'         => ! empty( $res['ok'] ) ? 'ok' : 'fail',
+				'code'           => $res['code'],
+				'sig_status'     => $res['sig_status'],
+				'slices_checked' => (string) $res['slices_checked'],
+				'message'        => $res['message'],
+			);
+			$failed = empty( $res['ok'] );
+		} else {
+			foreach ( WPFonts_Packages::verify_all_installed() as $res ) {
+				$rows[] = array(
+					'id'             => $res['id'],
+					'status'         => ! empty( $res['ok'] ) ? 'ok' : 'fail',
+					'code'           => $res['code'],
+					'sig_status'     => $res['sig_status'],
+					'slices_checked' => (string) $res['slices_checked'],
+					'message'        => $res['message'],
+				);
+				if ( empty( $res['ok'] ) ) {
+					$failed = true;
+				}
+			}
+		}
+		$format = isset( $assoc_args['format'] ) && is_string( $assoc_args['format'] ) ? $assoc_args['format'] : 'table';
+		if ( array() === $rows && 'table' === $format ) {
+			WP_CLI::log( __( '还没有字体包。', 'wpfonts' ) );
+			return;
+		}
+		\WP_CLI\Utils\format_items( $format, $rows, array( 'id', 'status', 'code', 'sig_status', 'slices_checked', 'message' ) );
+		if ( $failed ) {
+			WP_CLI::error( __( '部分字体包完整性核验未通过。', 'wpfonts' ) );
+		}
 	}
 
 	/**
@@ -167,7 +233,13 @@ class WPFonts_CLI {
 	 * @param string $code Machine code from WP_Error.
 	 * @return string
 	 */
-	private static function failure_message( $code ) {
+	private static function failure_message( $code, $missing = 0 ) {
+		if ( class_exists( 'WPFonts_Wfpack_Errors', false ) ) {
+			$norm = WPFonts_Wfpack_Errors::normalize_code( (string) $code );
+			if ( WPFonts_Wfpack_Errors::is_wfpack_code( $norm ) ) {
+				return WPFonts_Wfpack_Errors::message( $norm, $missing );
+			}
+		}
 		switch ( (string) $code ) {
 			case 'size':
 				return __( '这个 zip 太大，或是空的。', 'wpfonts' );

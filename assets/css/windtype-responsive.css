@@ -1,0 +1,96 @@
+/* WindType Responsive CSS v1.0: Dark-Mode Optical Compensation & Viewport Fluidity
+ * Compatible with Windfonts 3-Axis VF (wght/opsz/wdth) and future GRAD zero-reflow axis.
+ * Ready for WPFonts, Bisheng, CocoBook, and windfonts.com. SIL OFL-1.1 / MIT.
+ */
+
+:root {
+  color-scheme: light dark;
+  --wf-wght-base: 400;
+  --wf-wght-heading: 650;
+  --wf-opsz-body: 16;
+  --wf-opsz-heading: 60;
+  --wf-wdth-body: 100;
+  --wf-wdth-heading: 100;
+  --wf-grad-body: 0;
+  --wf-grad-heading: 0;
+  /* Dark-mode anti-halation offsets (1x standard DPI defaults: conservative to avoid thin strokes) */
+  --wf-dark-wght-delta-sans: -15;
+  --wf-dark-wght-delta-serif: -20;
+  --wf-dark-wght-delta-heading: -20;
+  --wf-dark-grad-delta: -20;
+}
+
+/* Retina 2x/3x screens tolerate stronger anti-halation compensation without losing crispness */
+@media (min-resolution: 2dppx) {
+  :root {
+    --wf-dark-wght-delta-sans: -30;
+    --wf-dark-wght-delta-serif: -35;
+    --wf-dark-wght-delta-heading: -40;
+    --wf-dark-grad-delta: -35;
+  }
+}
+
+/* Viewport-fluid width & optical size (narrow mobile -> crisp desktop -> spacious 4K) */
+@media (max-width: 480px) {
+  :root {
+    --wf-wdth-body: 94;
+    --wf-opsz-body: 14;
+    --wf-wdth-heading: 92;
+    --wf-opsz-heading: 36;
+  }
+}
+
+@media (min-width: 1920px) {
+  :root {
+    --wf-wdth-heading: 104;
+    --wf-opsz-heading: 68;
+  }
+}
+
+/* Dark mode triggers: both OS preference and explicit [data-theme="dark"] */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --wf-wght-active-sans: calc(var(--wf-wght-base) + var(--wf-dark-wght-delta-sans));
+    --wf-wght-active-serif: calc(var(--wf-wght-base) + var(--wf-dark-wght-delta-serif));
+    --wf-wght-active-heading: calc(var(--wf-wght-heading) + var(--wf-dark-wght-delta-heading));
+    --wf-grad-body: var(--wf-dark-grad-delta);
+  }
+}
+
+[data-theme="dark"] {
+  --wf-wght-active-sans: calc(var(--wf-wght-base) + var(--wf-dark-wght-delta-sans));
+  --wf-wght-active-serif: calc(var(--wf-wght-base) + var(--wf-dark-wght-delta-serif));
+  --wf-wght-active-heading: calc(var(--wf-wght-heading) + var(--wf-dark-wght-delta-heading));
+  --wf-grad-body: var(--wf-dark-grad-delta);
+}
+
+/* Zero-reflow Accessibility Clarity Mode (WindA11y): bumps contrast weight & small-size opsz without enlarging font-size */
+[data-wf-a11y="clarity"] {
+  --wf-wght-base: 500;
+  --wf-opsz-body: 12;
+  --wf-grad-body: 40;
+}
+
+.wf-vf-serif {
+  font-optical-sizing: auto;
+  font-variation-settings:
+    "wght" var(--wf-wght-active-serif, var(--wf-wght-base)),
+    "opsz" var(--wf-opsz-body),
+    "wdth" var(--wf-wdth-body);
+}
+
+.wf-vf-sans {
+  font-optical-sizing: auto;
+  font-variation-settings:
+    "wght" var(--wf-wght-active-sans, var(--wf-wght-base)),
+    "opsz" var(--wf-opsz-body),
+    "wdth" var(--wf-wdth-body);
+}
+
+.wf-vf-heading {
+  font-optical-sizing: auto;
+  font-variation-settings:
+    "wght" var(--wf-wght-active-heading, var(--wf-wght-heading)),
+    "opsz" var(--wf-opsz-heading),
+    "wdth" var(--wf-wdth-heading);
+}
