@@ -104,15 +104,17 @@ trait WPFonts_Admin_Packages_Actions_Trait {
 		$on = ! empty( $package['enabled'] );
 		echo Wenpai_Admin_UI::card_open_html();
 		ob_start();
+		echo '<div class="wpfonts-pkg-controls">';
+		self::render_package_verify_form( $package );
 		echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '">';
 		wp_nonce_field( 'wpfonts_package_toggle' );
 		echo '<input type="hidden" name="action" value="wpfonts_package_toggle">';
 		echo '<input type="hidden" name="id" value="' . esc_attr( $package['id'] ) . '">';
 		echo '<input type="hidden" name="enabled" value="' . esc_attr( $on ? '0' : '1' ) . '">';
 		echo '<button type="submit" class="btn btn-secondary">' . esc_html( $on ? __( '停用', 'wpfonts' ) : __( '启用', 'wpfonts' ) ) . '</button>';
-		echo '</form>';
-		$wpfonts_toggle = (string) ob_get_clean();
-		$health         = WPFonts_Packages::health( $package );
+		echo '</form></div>';
+		$wpfonts_controls = (string) ob_get_clean();
+		$health           = WPFonts_Packages::health( $package );
 		echo Wenpai_Admin_UI::row_html(
 			array(
 				'icon'         => 'download',
@@ -123,11 +125,10 @@ trait WPFonts_Admin_Packages_Actions_Trait {
 					'text'  => $on ? __( '使用中', 'wpfonts' ) : __( '已停用', 'wpfonts' ),
 					'state' => $on ? 'ok' : 'mute',
 				),
-				'control_html' => $wpfonts_toggle,
+				'control_html' => $wpfonts_controls,
 			)
 		);
 		self::render_package_wfpack_meta( $package );
-		self::render_package_verify_form( $package );
 		self::render_package_preview( $package );
 		echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '">';
 		wp_nonce_field( 'wpfonts_package_delete' );

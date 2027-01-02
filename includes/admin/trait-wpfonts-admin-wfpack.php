@@ -113,8 +113,15 @@ trait WPFonts_Admin_Wfpack_Trait {
 	 * @return void
 	 */
 	private static function render_package_wfpack_meta( array $package ) {
-		$bits = array();
-		if ( ! empty( $package['brand_line_label'] ) ) {
+		$bits  = array();
+		$bline = isset( $package['brand_line'] ) ? (string) $package['brand_line'] : '';
+		if ( 'windfonts_original' === $bline ) {
+			$bits[] = __( '系列：', 'wpfonts' ) . __( '文风原创', 'wpfonts' );
+		} elseif ( 'wenfengyun_series' === $bline ) {
+			$bits[] = __( '系列：', 'wpfonts' ) . __( '文风云系列', 'wpfonts' );
+		} elseif ( 'third_party_open' === $bline ) {
+			$bits[] = __( '系列：', 'wpfonts' ) . __( '收录开源', 'wpfonts' );
+		} elseif ( ! empty( $package['brand_line_label'] ) ) {
 			$bits[] = __( '系列：', 'wpfonts' ) . (string) $package['brand_line_label'];
 		}
 		if ( ! empty( $package['version'] ) ) {
@@ -137,7 +144,7 @@ trait WPFonts_Admin_Wfpack_Trait {
 		if ( array() !== $bits ) {
 			echo '<p class="meta wpfonts-wfpack-meta">' . esc_html( implode( ' · ', $bits ) ) . '</p>';
 		}
-		if ( isset( $package['brand_line'] ) && 'wenfengyun_series' === $package['brand_line'] && ! empty( $package['upstream_lineage']['name'] ) ) {
+		if ( 'wenfengyun_series' === $bline && ! empty( $package['upstream_lineage']['name'] ) ) {
 			$up = $package['upstream_lineage'];
 			$tx = sprintf(
 				/* translators: 1: upstream name, 2: upstream version, 3: SPDX id. */
@@ -146,12 +153,12 @@ trait WPFonts_Admin_Wfpack_Trait {
 				isset( $up['version'] ) ? (string) $up['version'] : '',
 				isset( $up['spdx'] ) ? (string) $up['spdx'] : ''
 			);
-			echo '<p class="hint wpfonts-wfpack-lineage">' . esc_html( $tx ) . '</p>';
+			echo '<p class="meta wpfonts-wfpack-lineage">' . esc_html( $tx ) . '</p>';
 		}
 	}
 
 	/**
-	 * Render standalone disk integrity verification button form for one installed package.
+	 * Render compact inline disk integrity verification button form inside the card header action bar.
 	 *
 	 * @param array $package Package row.
 	 * @return void

@@ -1686,6 +1686,198 @@ msgstr "Uses the device's built-in Japanese fonts; no download needed."
 msgid "使用设备自带的韩文字体，无需下载。"
 msgstr "Uses the device's built-in Korean fonts; no download needed."
 
+#: includes/admin/trait-wpfonts-admin-wfpack.php
+msgid "磁盘核验通过：签名有效，分片完整一致。"
+msgstr "Disk verification passed: signature is valid and all slices match."
+
+#: includes/admin/trait-wpfonts-admin-wfpack.php
+msgid "磁盘核验未通过，请重新安装官方 .wfpack 字体包。"
+msgstr "Disk verification failed. Please reinstall the official .wfpack font package."
+
+#: includes/admin/trait-wpfonts-admin-wfpack.php
+msgid "暂时无法安装字体包，请上传文风官方 .wfpack 或兼容 .zip 字体包。"
+msgstr "Could not install this package. Upload an official Windfonts .wfpack or compatible .zip package."
+
+#: includes/admin/trait-wpfonts-admin-wfpack.php
+msgid "官方链接拉取安装"
+msgstr "Install from official URL"
+
+#: includes/admin/trait-wpfonts-admin-wfpack.php
+msgid "主机限制上传大小时，粘贴文风官方 HTTPS 字体包链接，由服务器直接拉取并离线验签安装。"
+msgstr "When host upload limits block large files, paste an official Windfonts HTTPS URL to fetch, verify offline, and install."
+
+#: includes/admin/trait-wpfonts-admin-wfpack.php
+msgid "字体包链接"
+msgstr "Package URL"
+
+#: includes/admin/trait-wpfonts-admin-wfpack.php
+msgid "仅支持 wenfeng.org 与 cn/hk/en/jp.windfonts.com 的 HTTPS .wfpack 或 .zip 链接。"
+msgstr "Only HTTPS .wfpack or .zip URLs from wenfeng.org and cn/hk/en/jp.windfonts.com are allowed."
+
+#: includes/admin/trait-wpfonts-admin-wfpack.php
+msgid "拉取后在临时目录校验签名与分片，通过后原子替换。"
+msgstr "Downloaded to a staging directory, verified for signature and slice hashes, then swapped atomically."
+
+#: includes/admin/trait-wpfonts-admin-wfpack.php
+msgid "拉取并安装"
+msgstr "Fetch and install"
+
+#: includes/admin/trait-wpfonts-admin-wfpack.php
+msgid "系列："
+msgstr "Series: "
+
+#: includes/admin/trait-wpfonts-admin-wfpack.php
+msgid "文风原创"
+msgstr "Windfonts Original"
+
+#: includes/admin/trait-wpfonts-admin-wfpack.php
+msgid "文风云系列"
+msgstr "Wenfengyun Series"
+
+#: includes/admin/trait-wpfonts-admin-wfpack.php
+msgid "收录开源"
+msgstr "Open Source Catalog"
+
+#: includes/admin/trait-wpfonts-admin-wfpack.php
+msgid "版本："
+msgstr "Version: "
+
+#: includes/admin/trait-wpfonts-admin-wfpack.php
+msgid "官方签名已核验"
+msgstr "Official signature verified"
+
+#: includes/admin/trait-wpfonts-admin-wfpack.php
+msgid "分片已核验（未启用 libsodium）"
+msgstr "Slices verified (libsodium unavailable)"
+
+#: includes/admin/trait-wpfonts-admin-wfpack.php
+msgid "兼容旧版未签名包"
+msgstr "Legacy unsigned package"
+
+#: includes/admin/trait-wpfonts-admin-wfpack.php
+msgid "可变字体"
+msgstr "Variable font"
+
+#: includes/admin/trait-wpfonts-admin-wfpack.php
+msgid "支持响应式排版护眼"
+msgstr "Responsive optical guard ready"
+
+#: includes/admin/trait-wpfonts-admin-wfpack.php
+msgid "上游来源：%1$s %2$s（%3$s）"
+msgstr "Upstream lineage: %1$s %2$s (%3$s)"
+
+#: includes/admin/trait-wpfonts-admin-wfpack.php
+msgid "核验完整性"
+msgstr "Verify integrity"
+
+#: includes/admin/trait-wpfonts-admin-packages-actions.php
+msgid "上传文风官方 .wfpack 或兼容 .zip 字体包，字体文件保存在本站，无需依赖远程 CDN。"
+msgstr "Upload an official Windfonts .wfpack or compatible .zip package to self-host fonts on this site."
+
+#: includes/admin/trait-wpfonts-admin-packages-actions.php
+msgid "拖入字体包 .wfpack 或 .zip，或点击选择"
+msgstr "Drop a .wfpack or .zip font package here, or click to select"
+
+#: includes/admin/trait-wpfonts-admin-packages-actions.php
+msgid "把 .wfpack 或 .zip 拖到这里，或点击选择文件"
+msgstr "Drop a .wfpack or .zip package here, or click to choose a file"
+
+#: includes/admin/trait-wpfonts-admin-packages-actions.php
+msgid "拖入 .wfpack 或 .zip 安装，或点击选择"
+msgstr "Drop .wfpack or .zip to install, or click to choose"
+
+#: includes/admin/trait-wpfonts-admin-packages-actions.php
+msgid "安装后由本站托管、直接加载；.wfpack 自动核验签名与分片哈希。"
+msgstr "Self-hosted and loaded directly from this site; .wfpack packages verify signatures and slice hashes automatically."
+
+#: includes/admin/trait-wpfonts-admin-packages-actions.php
+msgid "正在安装"
+msgstr "Installing"
+
+#: includes/packages/class-wpfonts-wfpack-errors.php
+msgid "文件无法读取，请确认下载完整后重试。"
+msgstr "File could not be read. Verify the download completed and try again."
+
+#: includes/packages/class-wpfonts-wfpack-errors.php
+msgid "这不是文风字体包，请勿上传主题、插件或其他压缩包。"
+msgstr "This is not a Windfonts package. Do not upload themes, plugins, or other archives."
+
+#: includes/packages/class-wpfonts-wfpack-errors.php
+msgid "压缩包内包含非字体文件或异常路径，出于安全原因已拒绝导入。"
+msgstr "Archive contains disallowed files or unsafe paths and was rejected for security."
+
+#: includes/packages/class-wpfonts-wfpack-errors.php
+msgid "字体包体积或文件数量超出限制，可改用「官方链接拉取安装」绕过主机上传限制。"
+msgstr "Package size or file count exceeds limits. Try installing from an official URL to bypass host upload caps."
+
+#: includes/packages/class-wpfonts-wfpack-errors.php
+msgid "官方签名校验未通过，该字体包可能已被修改，已停止安装。"
+msgstr "Official signature verification failed. The package may have been modified and installation stopped."
+
+#: includes/packages/class-wpfonts-wfpack-errors.php
+msgid "字体包不完整（缺少 %d 个字体分片），请重新下载后再上传。"
+msgstr "Font package is incomplete (%d slice(s) missing). Please download it again and re-upload."
+
+#: includes/packages/class-wpfonts-wfpack-errors.php
+msgid "字体包不完整，请重新下载后再上传。"
+msgstr "Font package is incomplete. Please download it again and re-upload."
+
+#: includes/packages/class-wpfonts-wfpack-errors.php
+msgid "字体包校验未通过，部分文件可能已损坏，请重新下载。"
+msgstr "Package integrity check failed. Some files may be corrupted; please re-download."
+
+#: includes/packages/class-wpfonts-wfpack-errors.php
+msgid "文件包含异常密钥字段，出于安全原因已拒绝导入。"
+msgstr "Manifest contains disallowed secret fields and was rejected for security."
+
+#: includes/packages/class-wpfonts-wfpack-errors.php
+msgid "当前插件版本较旧，无法读取新版字体包，请先更新文派字库插件。"
+msgstr "Your WPFonts plugin is outdated for this package format. Please update WPFonts first."
+
+#: includes/packages/class-wpfonts-wfpack-errors.php
+msgid "仅支持从文风官方 HTTPS 链接直接拉取字体包。"
+msgstr "Only official Windfonts HTTPS package URLs are supported for remote installation."
+
+#: includes/packages/class-wpfonts-wfpack-keys.php
+msgid "当前服务器未启用 libsodium，已完成全量分片完整性校验，跳过官方签名核验。"
+msgstr "PHP libsodium is disabled on this server. All slice hashes passed; official signature check was skipped."
+
+#: includes/packages/class-wpfonts-wfpack-verifier.php
+msgid "旧版未签名字体包（无官方清单，仅基础文件检查）。"
+msgstr "Legacy unsigned font package (no official manifest; basic file check only)."
+
+#: includes/packages/class-wpfonts-wfpack-verifier.php
+msgid "校验通过：签名有效，%d 个分片完整一致。"
+msgstr "Verification passed: signature valid and %d slice(s) intact."
+
+#: includes/packages/class-wpfonts-wfpack-health.php
+msgid "文派字库本地字体包完整性"
+msgstr "WPFonts local font package integrity"
+
+#: includes/packages/class-wpfonts-wfpack-health.php
+msgid "部分本地字体包校验未通过"
+msgstr "Some local font packages failed verification"
+
+#: includes/packages/class-wpfonts-wfpack-health.php
+msgid "以下字体包存在分片缺失或文件异常：%s。请重新安装官方 .wfpack 包。"
+msgstr "The following font packages have missing slices or altered files: %s. Please reinstall the official .wfpack package."
+
+#: includes/packages/class-wpfonts-wfpack-health.php
+msgid "本地字体包分片完整（未启用 libsodium）"
+msgstr "Local font package slices intact (libsodium disabled)"
+
+#: includes/packages/class-wpfonts-wfpack-health.php
+msgid "全部本地字体包分片哈希核对正常，但当前 PHP 未启用 libsodium，跳过了官方签名校验。"
+msgstr "All local font package slice hashes match, but PHP libsodium is disabled so official signature verification was skipped."
+
+#: includes/packages/class-wpfonts-wfpack-health.php
+msgid "本地字体包完整性正常（已检查 %d 个）"
+msgstr "Local font package integrity is healthy (%d checked)"
+
+#: includes/packages/class-wpfonts-wfpack-health.php
+msgid "已安装的本地字体包通过完整性检查。"
+msgstr "All installed local font packages passed integrity verification."
+
 #~ msgid "申请 API Key"
 #~ msgstr "Apply for an API Key"
 
