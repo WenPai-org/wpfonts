@@ -28,6 +28,7 @@ require_once __DIR__ . '/packages/class-wpfonts-wfpack-checks.php';
 require_once __DIR__ . '/packages/class-wpfonts-wfpack-verifier.php';
 require_once __DIR__ . '/packages/class-wpfonts-wfpack-remote.php';
 require_once __DIR__ . '/packages/class-wpfonts-wfpack-health.php';
+require_once __DIR__ . '/packages/class-wpfonts-zip-guard.php';
 require_once __DIR__ . '/packages/trait-wpfonts-packages-wfpack.php';
 require_once __DIR__ . '/packages/trait-wpfonts-packages-naming.php';
 require_once __DIR__ . '/packages/trait-wpfonts-packages-css.php';

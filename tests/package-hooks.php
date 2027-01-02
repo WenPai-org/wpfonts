@@ -35,7 +35,15 @@ file_put_contents( $fixture . '/result.css', $css );
 file_put_contents( $fixture . '/meta.json', '{"fontFamily":"WF-Fzss","family":"方正书宋"}' );
 file_put_contents( $fixture . '/WF-Fzss-1.woff2', 'woff2' );
 $zip = $work . '/demo.zip';
-file_put_contents( $zip, 'zip-bytes' );
+$za  = new ZipArchive();
+if ( true !== $za->open( $zip, ZipArchive::CREATE | ZipArchive::OVERWRITE ) ) {
+	fwrite( STDERR, "Could not create demo zip archive.\n" );
+	exit( 1 );
+}
+$za->addFromString( 'result.css', $css );
+$za->addFromString( 'meta.json', '{"fontFamily":"WF-Fzss","family":"方正书宋"}' );
+$za->addFromString( 'WF-Fzss-1.woff2', 'woff2' );
+$za->close();
 
 $GLOBALS['wpfonts_options']   = array();
 $GLOBALS['wpfonts_hooks']     = array();

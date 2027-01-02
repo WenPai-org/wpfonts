@@ -266,6 +266,9 @@ trait WPFonts_Catalog_API_Trait {
 		if ( ! self::schedule_context() ) {
 			return;
 		}
+		if ( function_exists( 'wp_next_scheduled' ) && function_exists( 'wp_clear_scheduled_hook' ) && wp_next_scheduled( 'puc_cron_check_updates-wpfonts' ) ) {
+			wp_clear_scheduled_hook( 'puc_cron_check_updates-wpfonts' );
+		}
 		if ( function_exists( 'wp_next_scheduled' ) && function_exists( 'wp_schedule_event' ) && ! wp_next_scheduled( self::CRON_HOOK ) ) {
 			wp_schedule_event( self::now() + self::MONTH_INTERVAL, 'monthly', self::CRON_HOOK );
 		}
@@ -290,6 +293,7 @@ trait WPFonts_Catalog_API_Trait {
 		if ( function_exists( 'wp_clear_scheduled_hook' ) ) {
 			wp_clear_scheduled_hook( self::CRON_HOOK );
 			wp_clear_scheduled_hook( self::BOOTSTRAP_HOOK );
+			wp_clear_scheduled_hook( 'puc_cron_check_updates-wpfonts' );
 		}
 		self::release_inflight_lock();
 	}

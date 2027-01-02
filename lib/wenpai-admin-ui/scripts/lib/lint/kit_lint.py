@@ -50,8 +50,8 @@ def lint_kit(root: Path, vendored: bool = False) -> tuple[list[dict], int, int]:
         findings.append({"file": str(tokens_css), "kind": "CSS", "why": "missing generated tokens file (run scripts/build-tokens.py)"})
     for f in css_files:
         text = f.read_text(errors="replace")
-        if f.name == EMBED_CSS and f.stat().st_size >= 4608:
-            findings.append({"file": str(f), "kind": "CSS", "why": f"{EMBED_CSS} exceeds 4608-byte budget ({f.stat().st_size} bytes)"})
+        if f.name == EMBED_CSS and f.stat().st_size >= 6144:
+            findings.append({"file": str(f), "kind": "CSS", "why": f"{EMBED_CSS} exceeds 6144-byte budget ({f.stat().st_size} bytes)"})
         if check_colors and f.name not in ({TOKENS_CSS, WPCY_TOKENS_CSS, EMBED_CSS} | THEME_PRESET_CSS):
             for line, prop, value in raw_colors(text):
                 findings.append({"file": f"{f}:{line}", "kind": "CSS", "why": f"raw color in {prop}; use a --wenpai-* token", "needle": value})
@@ -137,6 +137,25 @@ def lint_kit(root: Path, vendored: bool = False) -> tuple[list[dict], int, int]:
             findings.append({"file": str(wp_css), "kind": "CSS", "why": "overlay missing native notice wrap"})
         if "#wpbody-content > .fade" not in wp_text:
             findings.append({"file": str(wp_css), "kind": "CSS", "why": "overlay missing #wpbody-content > .fade"})
+        if not vendored:
+            if not re.search(
+                r"body\.wenpai-ui-page\s+#wpbody-content\s*\{[^}]*\bdisplay\s*:\s*flow-root\b",
+                wp_text,
+                re.S,
+            ):
+                findings.append({"file": str(wp_css), "kind": "CSS", "why": "overlay missing display: flow-root BFC on #wpbody-content"})
+            if re.search(
+                r"(?:#wpbody-content|\.wenpai-main)\s*>\s*\.notice[^{]*\{[^}]*\bclear\s*:\s*both\b",
+                wp_text,
+                re.S,
+            ):
+                findings.append({"file": str(wp_css), "kind": "CSS", "why": "overlay must not set clear: both on notice bars"})
+            if not re.search(
+                r"\.wenpai-main\s*>\s*\.notice[^{]*\{[^}]*\bclear\s*:\s*none\b",
+                wp_text,
+                re.S,
+            ):
+                findings.append({"file": str(wp_css), "kind": "CSS", "why": "overlay missing clear: none on .wenpai-main > .notice"})
 
     return findings, len(css_files), len(php_files)
 

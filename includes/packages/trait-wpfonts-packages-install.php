@@ -241,6 +241,11 @@ trait WPFonts_Packages_Install_Trait {
 			return self::install_wfpack_archive( $path, $name, $uploads );
 		}
 
+		$precheck = self::validate_zip_before_extract( $path );
+		if ( is_wp_error( $precheck ) ) {
+			return $precheck;
+		}
+
 		require_once ABSPATH . 'wp-admin/includes/file.php';
 		WP_Filesystem();
 		global $wp_filesystem;
